@@ -39,7 +39,8 @@ ENV PORT=3000
 ENV HOSTNAME="0.0.0.0"
 ENV NODE_OPTIONS="--max-old-space-size=512"
 
-RUN addgroup -g 1001 -S nodejs && \
+RUN apk add --no-cache libc6-compat && \
+    addgroup -g 1001 -S nodejs && \
     adduser -S nextjs -u 1001
 
 COPY --from=builder --chown=nextjs:nodejs /app/public ./public
