@@ -36,7 +36,7 @@ export function ClassNav({ classId, isJoined, isAdmin }: ClassNavProps) {
     <div className="sticky top-16 z-30 w-full bg-muted/70 dark:bg-slate-900/85 backdrop-blur-md border-b border-border/80 transition-all shadow-xs">
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <nav
-          className="flex items-center justify-start md:justify-center gap-1 sm:gap-2 h-12 overflow-x-auto no-scrollbar"
+          className="flex items-center justify-start lg:justify-between gap-1 sm:gap-2 h-12 overflow-x-auto no-scrollbar scroll-smooth"
           aria-label="Classroom navigation tabs"
         >
           {tabs.map((tab) => {
