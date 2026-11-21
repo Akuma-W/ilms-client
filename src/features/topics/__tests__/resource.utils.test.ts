@@ -1,9 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import {
-  getYouTubeEmbedUrl,
-  formatDateVi,
-  getMaterialBadgeConfig,
-} from '../utils/resource.utils';
+import { getYouTubeEmbedUrl, formatDateVi, getMaterialBadgeConfig } from '../utils/resource.utils';
 import { FileType } from '@/types/enum';
 
 describe('resource.utils Unit Tests', () => {

@@ -34,9 +34,7 @@ describe('StudentSubmissionWorkCard Component Integration Tests', () => {
       />,
     );
 
-    expect(
-      screen.getByPlaceholderText(/nhập nội dung giải bài tập/i),
-    ).toBeInTheDocument();
+    expect(screen.getByPlaceholderText(/nhập nội dung giải bài tập/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /nộp bài tập/i })).toBeInTheDocument();
   });
 

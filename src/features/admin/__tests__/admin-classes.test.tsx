@@ -131,8 +131,6 @@ describe('AdminClassesTable Component Integration', () => {
       />,
     );
 
-    expect(
-      screen.getByText('Không tìm thấy lớp học nào phù hợp với bộ lọc'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('Không tìm thấy lớp học nào phù hợp với bộ lọc')).toBeInTheDocument();
   });
 });

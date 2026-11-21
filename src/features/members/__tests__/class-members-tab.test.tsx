@@ -26,12 +26,7 @@ describe('MemberStudentTable Component Integration Tests', () => {
 
   it('should render student table with headers and member details', () => {
     render(
-      <MemberStudentTable
-        members={mockMembers}
-        isTeacher={true}
-        page={1}
-        onPageChange={vi.fn()}
-      />,
+      <MemberStudentTable members={mockMembers} isTeacher={true} page={1} onPageChange={vi.fn()} />,
     );
 
     expect(screen.getByText('Nguyễn Văn An')).toBeInTheDocument();
@@ -39,14 +34,7 @@ describe('MemberStudentTable Component Integration Tests', () => {
   });
 
   it('should display empty message when member list is empty', () => {
-    render(
-      <MemberStudentTable
-        members={[]}
-        isTeacher={false}
-        page={1}
-        onPageChange={vi.fn()}
-      />,
-    );
+    render(<MemberStudentTable members={[]} isTeacher={false} page={1} onPageChange={vi.fn()} />);
 
     expect(screen.getByText('Không tìm thấy thành viên nào')).toBeInTheDocument();
   });

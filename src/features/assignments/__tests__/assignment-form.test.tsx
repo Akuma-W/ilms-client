@@ -12,13 +12,7 @@ vi.mock('@/components/resources/resource-topic-select', () => ({
 
 describe('AssignmentForm Component Integration Tests', () => {
   it('should render assignment title, max score, and due date inputs in create mode', () => {
-    render(
-      <AssignmentForm
-        mode="create"
-        classId="cls-assign-1"
-        topics={[]}
-      />,
-    );
+    render(<AssignmentForm mode="create" classId="cls-assign-1" topics={[]} />);
 
     expect(screen.getByPlaceholderText(/btvn 01/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /giao bài tập/i })).toBeInTheDocument();

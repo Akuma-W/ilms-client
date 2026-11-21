@@ -77,7 +77,11 @@ describe('GradeSubmissionDialog Component Integration Tests', () => {
         score: 9.5,
         feedback: 'Bài làm rất tốt',
       },
-    } as unknown as { success: boolean; message: string; data: import('@/types/assignment').Submission });
+    } as unknown as {
+      success: boolean;
+      message: string;
+      data: import('@/types/assignment').Submission;
+    });
 
     render(
       <GradeSubmissionDialog

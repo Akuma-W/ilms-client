@@ -25,7 +25,9 @@ describe('QuizPlay Cosmic Arena Component Integration Tests', () => {
     expect(screen.getByText('Câu 1')).toBeInTheDocument();
     expect(screen.getByText('1 đáp án đúng')).toBeInTheDocument();
     expect(screen.getByText('2 điểm')).toBeInTheDocument();
-    expect(screen.getByText('Đâu là đặc trưng của React 19 Server Components?')).toBeInTheDocument();
+    expect(
+      screen.getByText('Đâu là đặc trưng của React 19 Server Components?'),
+    ).toBeInTheDocument();
   });
 
   it('should render play options and toggle selection when option is clicked', async () => {

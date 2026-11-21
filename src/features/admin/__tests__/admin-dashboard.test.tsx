@@ -54,9 +54,7 @@ describe('Admin Dashboard Components Integration', () => {
     render(<AdminRecentActivitiesCard activities={mockActivities} isLoading={false} />);
 
     expect(screen.getByText('Nhật ký Hoạt động Hệ thống Gần đây')).toBeInTheDocument();
-    expect(
-      screen.getByText('nguyenvana@gmail.com vừa tạo tài khoản học sinh'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('nguyenvana@gmail.com vừa tạo tài khoản học sinh')).toBeInTheDocument();
     expect(screen.getByText('Nguyễn Văn A')).toBeInTheDocument();
   });
 });

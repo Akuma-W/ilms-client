@@ -28,7 +28,9 @@ describe('useClasses Hook Unit Tests', () => {
     const { result } = renderHook(() =>
       useClasses({
         tab: 'discovery' as ClassTabs,
-        initialData: mockInitialData as unknown as import('@/types/api').PaginatedResult<import('@/types/class').Class>,
+        initialData: mockInitialData as unknown as import('@/types/api').PaginatedResult<
+          import('@/types/class').Class
+        >,
       }),
     );
 

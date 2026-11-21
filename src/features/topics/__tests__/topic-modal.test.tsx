@@ -72,9 +72,7 @@ describe('TopicModal Component Integration Tests', () => {
       title: 'Chương 1: Kiến trúc Client-Server',
       description: undefined,
     });
-    expect(toast.success).toHaveBeenCalledWith(
-      'Tạo chủ đề và đính kèm tài liệu thành công!',
-    );
+    expect(toast.success).toHaveBeenCalledWith('Tạo chủ đề và đính kèm tài liệu thành công!');
     expect(onSuccess).toHaveBeenCalledTimes(1);
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });

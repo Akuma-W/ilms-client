@@ -375,7 +375,12 @@ export async function setupApiMocks(page: Page, currentUser: UserSession) {
                 id: 'cls-1',
                 title: 'Lập Trình Web Next.js 2026',
                 courseCode: 'WEB2026',
-                teacher: { id: 'u-teacher-1', fullName: 'TS. Nguyễn Văn Toàn', email: 'toan@lms.edu.vn', avatarUrl: null },
+                teacher: {
+                  id: 'u-teacher-1',
+                  fullName: 'TS. Nguyễn Văn Toàn',
+                  email: 'toan@lms.edu.vn',
+                  avatarUrl: null,
+                },
                 school: { id: 'sch-1', name: 'Đại học Bách Khoa', shortname: 'HCMUT' },
                 subjectRef: { id: 'sub-1', code: 'IT101', name: 'Lập trình Web' },
                 totalStudents: 35,

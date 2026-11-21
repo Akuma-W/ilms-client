@@ -32,9 +32,7 @@ Giải thích: Server Component giúp giảm kích thước JS bundle cho client
     expect(q1.options).toHaveLength(4);
     expect(q1.options[0].isCorrect).toBe(true);
     expect(q1.options[1].isCorrect).toBe(false);
-    expect(q1.explanation).toBe(
-      'Server Component giúp giảm kích thước JS bundle cho client.',
-    );
+    expect(q1.explanation).toBe('Server Component giúp giảm kích thước JS bundle cho client.');
   });
 
   it('should detect multiple select question type from explicit tag', () => {

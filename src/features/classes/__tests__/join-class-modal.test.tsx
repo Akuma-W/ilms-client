@@ -64,9 +64,7 @@ describe('JoinClassModal Component Integration Tests', () => {
       />,
     );
 
-    expect(
-      screen.getByRole('heading', { name: /yêu cầu tham gia lớp học/i }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /yêu cầu tham gia lớp học/i })).toBeInTheDocument();
     expect(screen.getByText('Lập trình Go và Microservices')).toBeInTheDocument();
   });
 

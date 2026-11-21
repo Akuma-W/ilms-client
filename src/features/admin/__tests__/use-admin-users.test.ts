@@ -28,9 +28,7 @@ describe('useAdminUsers Hook Unit Tests', () => {
       }),
     );
 
-    const { result } = renderHook(() =>
-      useAdminUsers({ page: 1, limit: 10, role: 'teacher' }),
-    );
+    const { result } = renderHook(() => useAdminUsers({ page: 1, limit: 10, role: 'teacher' }));
 
     await waitFor(() => {
       expect(result.current.isLoading).toBe(false);
@@ -47,9 +45,7 @@ describe('useAdminUsers Hook Unit Tests', () => {
       }),
     );
 
-    const { result } = renderHook(() =>
-      useAdminUsers({ page: 1, limit: 10 }),
-    );
+    const { result } = renderHook(() => useAdminUsers({ page: 1, limit: 10 }));
 
     await waitFor(() => {
       expect(result.current.isLoading).toBe(false);

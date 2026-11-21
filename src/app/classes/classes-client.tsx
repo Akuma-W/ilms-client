@@ -15,6 +15,7 @@ import { useCallback, useMemo } from 'react';
 import { ClassList } from '@/features/classes/components/ui/class-list';
 import { useCurrentUser } from '@/features/user/hooks/use-current-user';
 import { SubjectFilterCombobox } from '@/features/subjects/components/subject-filter-combobox';
+import { UrgentAlertsSection } from '@/features/notifications/components/urgent-alerts-section';
 
 interface ClassesClientProps {
   initialData: PaginatedResult<Class> | null;
@@ -112,6 +113,9 @@ export default function ClassesClient({ initialData, initialParams }: ClassesCli
           </div>
         </div>
       </div>
+
+      {/* 24h Urgent Action Alerts Section */}
+      <UrgentAlertsSection />
 
       {/* Search, Subject Filter & Action Modals */}
       <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-3.5">

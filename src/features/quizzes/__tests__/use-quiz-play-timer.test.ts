@@ -16,9 +16,7 @@ describe('useQuizPlayTimer Hook Unit Tests', () => {
     const timeLimit = 30; // 30 minutes
     const onTimeUp = vi.fn();
 
-    const { result } = renderHook(() =>
-      useQuizPlayTimer({ startedAt, timeLimit, onTimeUp }),
-    );
+    const { result } = renderHook(() => useQuizPlayTimer({ startedAt, timeLimit, onTimeUp }));
 
     expect(result.current.isTimeLimitActive).toBe(true);
     expect(result.current.remainingSeconds).toBe(1800);
@@ -33,9 +31,7 @@ describe('useQuizPlayTimer Hook Unit Tests', () => {
     const timeLimit = 10;
     const onTimeUp = vi.fn();
 
-    const { result } = renderHook(() =>
-      useQuizPlayTimer({ startedAt, timeLimit, onTimeUp }),
-    );
+    const { result } = renderHook(() => useQuizPlayTimer({ startedAt, timeLimit, onTimeUp }));
 
     expect(result.current.remainingSeconds).toBe(2);
     expect(result.current.isUrgent).toBe(true);
@@ -54,9 +50,7 @@ describe('useQuizPlayTimer Hook Unit Tests', () => {
     const timeLimit = 0;
     const onTimeUp = vi.fn();
 
-    const { result } = renderHook(() =>
-      useQuizPlayTimer({ startedAt, timeLimit, onTimeUp }),
-    );
+    const { result } = renderHook(() => useQuizPlayTimer({ startedAt, timeLimit, onTimeUp }));
 
     expect(result.current.isTimeLimitActive).toBe(false);
     expect(result.current.remainingSeconds).toBe(0);

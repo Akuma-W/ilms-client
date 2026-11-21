@@ -42,9 +42,7 @@ describe('useMemberActions Hook Unit Tests', () => {
       message: 'Đã phê duyệt sinh viên vào lớp học!',
     });
 
-    const { result } = renderHook(() =>
-      useMemberActions({ classId, setMembers }),
-    );
+    const { result } = renderHook(() => useMemberActions({ classId, setMembers }));
 
     await act(async () => {
       await result.current.handleApprove('mem-1');
@@ -61,9 +59,7 @@ describe('useMemberActions Hook Unit Tests', () => {
       message: 'Đã từ chối sinh viên!',
     });
 
-    const { result } = renderHook(() =>
-      useMemberActions({ classId, setMembers }),
-    );
+    const { result } = renderHook(() => useMemberActions({ classId, setMembers }));
 
     await act(async () => {
       await result.current.handleReject('mem-1');
@@ -80,9 +76,7 @@ describe('useMemberActions Hook Unit Tests', () => {
       message: 'Đã xóa thành viên khỏi lớp học!',
     });
 
-    const { result } = renderHook(() =>
-      useMemberActions({ classId, setMembers }),
-    );
+    const { result } = renderHook(() => useMemberActions({ classId, setMembers }));
 
     await act(async () => {
       await result.current.handleRemove('mem-1');

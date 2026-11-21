@@ -2,8 +2,11 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import useSWR from 'swr';
 import { CLASSROOM_NAV_TABS } from '@/config';
 import { cn } from '@/lib/utils';
+import { enrollmentService } from '@/features/classes/services/enrollment.service';
+import type { Enrollment } from '@/types/enrollment';
 
 interface ClassNavProps {
   classId: string;
@@ -14,7 +17,20 @@ interface ClassNavProps {
 export function ClassNav({ classId, isJoined, isAdmin }: ClassNavProps) {
   const pathname = usePathname();
 
-  const tabs = CLASSROOM_NAV_TABS.filter((tab) => !tab.joinedOnly || isJoined || isAdmin);
+  const { data: relation } = useSWR<Enrollment | null>(
+    classId ? `/enrollments/me/${classId}` : null,
+    () => enrollmentService.getMyRelationInClass(classId),
+    {
+      fallbackData: isJoined ? ({ status: 'approved' } as Enrollment) : null,
+      revalidateOnFocus: true,
+    },
+  );
+
+  const effectiveIsJoined = Boolean(
+    (relation && relation.status === 'approved') || isJoined || isAdmin,
+  );
+
+  const tabs = CLASSROOM_NAV_TABS.filter((tab) => !tab.joinedOnly || effectiveIsJoined);
 
   return (
     <div className="sticky top-16 z-30 w-full bg-muted/70 dark:bg-slate-900/85 backdrop-blur-md border-b border-border/80 transition-all shadow-xs">

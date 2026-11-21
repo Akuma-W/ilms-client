@@ -14,7 +14,7 @@ export const authHandlers = [
     }
     return HttpResponse.json(
       { success: false, message: 'Email hoặc mật khẩu không chính xác' },
-      { status: 401 }
+      { status: 401 },
     );
   }),
 

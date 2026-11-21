@@ -15,6 +15,7 @@ import { ArrowLeft, ChevronLeft, ChevronRight, Star } from 'lucide-react';
 import { DeadlineWidget } from './deadline-widget';
 import useSidebarStore from '@/stores/sidebar-store';
 import { useStarredClasses } from '../../hooks/use-starred-classes';
+import { useCurrentUser } from '@/features/user/hooks/use-current-user';
 import { getClassTheme } from '@/lib/ui/utils';
 
 interface ClassSidebarProps {
@@ -31,6 +32,8 @@ export function ClassSidebar({ initialStarredClasses }: ClassSidebarProps) {
 
   const { starredClasses, total } = useStarredClasses({ initialData: initialStarredClasses });
   const { isCollapsed, toggle } = useSidebarStore();
+  const { user } = useCurrentUser();
+  const isTeacher = user?.role === 'teacher';
 
   const classId = params?.id as string | undefined;
 
@@ -83,7 +86,7 @@ export function ClassSidebar({ initialStarredClasses }: ClassSidebarProps) {
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Link
-                    href="/classes?tab=joined"
+                    href={isTeacher ? '/classes?tab=created' : '/classes?tab=joined'}
                     className={cn(
                       'flex items-center gap-2.5 rounded-xl text-xs font-bold text-indigo-950 bg-indigo-100/70 dark:bg-indigo-950/40 hover:bg-white border border-indigo-200/80 shadow-2xs transition-all group',
                       isCollapsed ? 'justify-center p-2.5' : 'px-3 py-2',
@@ -111,12 +114,16 @@ export function ClassSidebar({ initialStarredClasses }: ClassSidebarProps) {
             )}
 
             {CLASS_SIDEBAR_NAV.map((item) => {
-              const active = isGlobalNavActive(item.href);
+              const targetHref =
+                item.href === '/classes?tab=joined' && isTeacher
+                  ? '/classes?tab=created'
+                  : item.href;
+              const active = isGlobalNavActive(targetHref);
               return (
                 <Tooltip key={item.label}>
                   <TooltipTrigger asChild>
                     <Link
-                      href={item.href}
+                      href={targetHref}
                       className={cn(
                         'flex items-center gap-3 rounded-xl transition-all relative group',
                         isCollapsed ? 'justify-center p-2.5' : 'px-3 py-2.5',
@@ -234,12 +241,12 @@ export function ClassSidebar({ initialStarredClasses }: ClassSidebarProps) {
           {!isCollapsed && (
             <>
               <Separator className="bg-indigo-200/70" />
-              <div className="px-1 pt-1">
-                <h3 className="text-[11px] font-black uppercase tracking-wider text-indigo-950/80 mb-2.5 px-2">
-                  Hạn nộp sắp tới
+              <div className="px-1 pt-1 w-full max-w-full overflow-hidden">
+                <h3 className="text-[11px] font-black uppercase tracking-wider text-indigo-950/80 mb-2 px-1 truncate">
+                  {isTeacher ? 'Tiến độ & Cột mốc' : 'Hạn nộp sắp tới'}
                 </h3>
                 <Suspense
-                  fallback={<div className="h-14 w-full rounded-xl bg-white/70 animate-pulse" />}
+                  fallback={<div className="h-10 w-full rounded-lg bg-white/70 animate-pulse" />}
                 >
                   <DeadlineWidget classId={classId} />
                 </Suspense>

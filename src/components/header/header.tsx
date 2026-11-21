@@ -2,7 +2,8 @@
 
 import { Button } from '../ui/button';
 import { Logo } from '../common/logo';
-import { Bell, LogIn, Menu, MessageCircle, UserPlus } from 'lucide-react';
+import { LogIn, Menu, MessageCircle, UserPlus } from 'lucide-react';
+import { NotificationBell } from '@/features/notifications/components/notification-bell';
 import { AvatarDropdown } from './avatar-dropdown';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -73,15 +74,7 @@ export function Header({ initialUser }: HeaderProps) {
             </div>
           ) : (
             <div className="hidden sm:flex items-center gap-2.5">
-              <Button
-                variant="ghost"
-                size="icon"
-                className="relative text-slate-600 hover:text-slate-900 hover:bg-white/80 border border-slate-200 size-9 rounded-xl transition-all"
-                title="Thông báo"
-              >
-                <Bell className="w-4.5 h-4.5" />
-                <span className="absolute top-2 right-2 w-2 h-2 bg-rose-500 rounded-full ring-2 ring-white" />
-              </Button>
+              <NotificationBell />
               <Button
                 variant="ghost"
                 size="icon"

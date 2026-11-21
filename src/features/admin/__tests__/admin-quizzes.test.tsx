@@ -99,8 +99,6 @@ describe('AdminQuizzesTable Component Integration', () => {
       />,
     );
 
-    expect(
-      screen.getByText('Không tìm thấy đề thi nào phù hợp với bộ lọc'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('Không tìm thấy đề thi nào phù hợp với bộ lọc')).toBeInTheDocument();
   });
 });

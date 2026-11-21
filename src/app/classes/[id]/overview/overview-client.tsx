@@ -17,6 +17,7 @@ import { topicsService } from '@/features/topics/services/topics.service';
 import { materialsService } from '@/features/materials/services/materials.service';
 import { referencesService } from '@/features/references/services/references.service';
 import { OverviewMeetingBanner } from '@/features/meetings/components/overview-meeting-banner';
+import { UrgentAlertsSection } from '@/features/notifications/components/urgent-alerts-section';
 import type { ResourceCreationType, Topic, UnifiedResource } from '@/types/topic';
 import type { Material } from '@/types/material';
 import type { Reference } from '@/types/reference';
@@ -211,6 +212,9 @@ export function OverviewClient({
     <div className="w-full space-y-6">
       {/* 0. Live or Upcoming Virtual Meeting Session Banner */}
       <OverviewMeetingBanner classId={classId} isTeacher={roleCanEdit} isArchived={isArchived} />
+
+      {/* 0.1 Urgent Action Alerts Section for this classroom */}
+      <UrgentAlertsSection classId={classId} />
 
       {/* 1. Topic Header Toolbar (Unified ClassTabToolbar) */}
       <ClassTabToolbar
