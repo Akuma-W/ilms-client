@@ -107,7 +107,12 @@ function StudentSubmissionForm({
 
       const payload = {
         textAnswer: textAnswer.trim() || null,
-        files: uploadedFiles,
+        files: uploadedFiles.map((f) => ({
+          fileUrl: f.fileUrl,
+          fileType: f.fileType,
+          fileName: f.fileName,
+          fileSize: f.fileSize,
+        })),
       };
 
       if (mode === 'create') {
