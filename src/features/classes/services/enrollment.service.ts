@@ -81,14 +81,14 @@ export const enrollmentService = {
     return null;
   },
 
-  async toggleStar(enrollmentId: string) {
+  async toggleStar(enrollmentId: string): Promise<boolean> {
     try {
       const result = await clientApiClient(`/enrollments/${enrollmentId}/star`, {
         method: 'PATCH',
       });
-      return result.success;
+      return Boolean(result.success);
     } catch {
-      return true;
+      return false;
     }
   },
 

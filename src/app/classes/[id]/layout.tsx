@@ -31,10 +31,14 @@ export default async function ClassDetailLayout({
   const isJoined = Boolean((relation && relation.status === 'approved') || isTeacher);
   const isAdmin = currentUser?.role === 'admin';
 
+  if (!classData.enrollment && relation) {
+    classData.enrollment = relation;
+  }
+
   return (
     <div className="min-h-screen bg-background w-full flex flex-col">
       {/* 1. Seamless Hero Section without rounded corners */}
-      <ClassHero classData={classData} />
+      <ClassHero classData={classData} relation={relation} isJoined={isJoined} />
 
       {/* 2. Refined Class Tabs Navigation (all 8 tabs) */}
       <ClassNav classId={classData.id} isJoined={isJoined} isAdmin={isAdmin} />

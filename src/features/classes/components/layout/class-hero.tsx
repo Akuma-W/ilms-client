@@ -6,22 +6,36 @@ import useSWR from 'swr';
 import { Calendar, ArrowLeft, Copy, Check, Star, Video } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import { Class } from '@/types/class';
+import type { Class } from '@/types/class';
+import type { Enrollment } from '@/types/enrollment';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { enrollmentService } from '@/features/classes/services/enrollment.service';
+import { useStarredClasses } from '../../hooks/use-starred-classes';
 import { meetingsService } from '@/features/meetings/services/meetings.service';
 import { getClassTheme, getSubjectTheme } from '@/lib/ui/utils';
 import { cn } from '@/lib/utils';
 
 interface ClassHeroProps {
   classData: Class;
+  relation?: Enrollment | null;
+  isJoined?: boolean;
 }
 
-export function ClassHero({ classData }: ClassHeroProps) {
+export function ClassHero({ classData, relation, isJoined }: ClassHeroProps) {
   const router = useRouter();
   const [copied, setCopied] = useState(false);
-  const [isStarred, setIsStarred] = useState(classData.enrollment?.isStarred ?? false);
+  const { starredClasses, mutateStar } = useStarredClasses();
+
+  const isInitiallyStarred = Boolean(
+    classData.enrollment?.isStarred ??
+    relation?.isStarred ??
+    starredClasses.some((c) => c.id === classData.id),
+  );
+  const [isStarred, setIsStarred] = useState(isInitiallyStarred);
+
+  const effectiveEnrollmentId = classData.enrollment?.id || relation?.id;
+  const canStar = Boolean(isJoined && effectiveEnrollmentId);
 
   const { data: meetings = [] } = useSWR(
     classData.id ? `classes/${classData.id}/live-status` : null,
@@ -48,22 +62,33 @@ export function ClassHero({ classData }: ClassHeroProps) {
 
   const handleToggleStar = async (e: React.MouseEvent) => {
     e.stopPropagation();
+
+    if (!canStar || !effectiveEnrollmentId) {
+      toast.info('Bạn cần tham gia lớp học để có thể lưu vào danh sách yêu thích.');
+      return;
+    }
+
     const nextStarred = !isStarred;
     setIsStarred(nextStarred);
 
-    if (nextStarred) {
-      toast.success('Đã thêm lớp vào danh sách yêu thích!');
-    } else {
-      toast.info('Đã bỏ lưu lớp khỏi danh sách yêu thích.');
-    }
-
-    if (classData.enrollment?.id) {
-      try {
-        await enrollmentService.toggleStar(classData.enrollment.id);
-      } catch {
+    try {
+      const success = await enrollmentService.toggleStar(effectiveEnrollmentId);
+      if (!success) {
         setIsStarred(!nextStarred);
         toast.error('Không thể cập nhật trạng thái lưu lớp.');
+        return;
       }
+
+      await mutateStar();
+
+      if (nextStarred) {
+        toast.success('Đã thêm lớp vào danh sách yêu thích!');
+      } else {
+        toast.info('Đã bỏ lưu lớp khỏi danh sách yêu thích.');
+      }
+    } catch {
+      setIsStarred(!nextStarred);
+      toast.error('Không thể cập nhật trạng thái lưu lớp.');
     }
   };
 
@@ -132,7 +157,11 @@ export function ClassHero({ classData }: ClassHeroProps) {
                 </Button>
               </TooltipTrigger>
               <TooltipContent side="bottom">
-                {isStarred ? 'Đã lưu vào danh sách yêu thích' : 'Lưu lớp vào mục yêu thích'}
+                {!canStar
+                  ? 'Tham gia lớp để lưu vào mục yêu thích'
+                  : isStarred
+                    ? 'Đã lưu vào danh sách yêu thích'
+                    : 'Lưu lớp vào mục yêu thích'}
               </TooltipContent>
             </Tooltip>
           </div>
