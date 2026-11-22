@@ -1,7 +1,8 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { HelpCircle, Plus, Sparkles } from 'lucide-react';
+import Link from 'next/link';
+import { HelpCircle, Plus, Sparkles, Zap } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { DataPagination } from '@/components/shared/data-pagination';
@@ -158,16 +159,29 @@ export function QuizzesClient({
         onSearchChange={handleSearchChange}
         searchPlaceholder="Tìm kiếm đề thi, chủ đề bài học..."
         actions={
-          roleCanEdit &&
-          !isArchived && (
+          <div className="flex items-center gap-2">
             <Button
-              onClick={() => setIsPublishModalOpen(true)}
-              className="h-9 px-3.5 text-sm font-semibold rounded-lg gap-1.5 shadow-xs bg-rose-600 hover:bg-rose-700 text-white shrink-0"
+              asChild
+              variant="outline"
+              size="sm"
+              className="h-9 px-3 text-sm font-semibold rounded-lg gap-1.5 border-rose-500/30 text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 shrink-0"
+              title="Vào phòng đấu trực tiếp bằng mã PIN"
             >
-              <Plus className="size-4" />
-              Xuất bản bài mới
+              <Link href="/live">
+                <Zap className="size-4 text-amber-500" />
+                <span>Vào phòng thi Live</span>
+              </Link>
             </Button>
-          )
+            {roleCanEdit && !isArchived && (
+              <Button
+                onClick={() => setIsPublishModalOpen(true)}
+                className="h-9 px-3.5 text-sm font-semibold rounded-lg gap-1.5 shadow-xs bg-rose-600 hover:bg-rose-700 text-white shrink-0"
+              >
+                <Plus className="size-4" />
+                Xuất bản bài mới
+              </Button>
+            )}
+          </div>
         }
       />
 

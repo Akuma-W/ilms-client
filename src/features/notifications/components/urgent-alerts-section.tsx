@@ -167,7 +167,11 @@ export function UrgentAlertsSection({ classId, className = '' }: UrgentAlertsSec
           title={isExpanded ? 'Thu gọn danh sách cảnh báo' : 'Mở rộng danh sách cảnh báo'}
         >
           <span>{isExpanded ? 'Thu gọn' : 'Mở rộng'}</span>
-          {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+          {isExpanded ? (
+            <ChevronUp className="w-3.5 h-3.5" />
+          ) : (
+            <ChevronDown className="w-3.5 h-3.5" />
+          )}
         </button>
       </div>
 

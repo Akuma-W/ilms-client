@@ -252,19 +252,21 @@ export function CreateQuizClient() {
       />
 
       {/* Save & Publish Settings Modal */}
-      <QuizSaveSettingsModal
-        open={isSaveModalOpen}
-        onOpenChange={setIsSaveModalOpen}
-        initialValues={{
-          title,
-          description,
-          timeLimit,
-          reviewMode,
-        }}
-        questions={questions}
-        isSaving={isSaving}
-        onConfirmSave={handleConfirmSave}
-      />
+      {isSaveModalOpen && (
+        <QuizSaveSettingsModal
+          open={isSaveModalOpen}
+          onOpenChange={setIsSaveModalOpen}
+          initialValues={{
+            title,
+            description,
+            timeLimit,
+            reviewMode,
+          }}
+          questions={questions}
+          isSaving={isSaving}
+          onConfirmSave={handleConfirmSave}
+        />
+      )}
     </div>
   );
 }

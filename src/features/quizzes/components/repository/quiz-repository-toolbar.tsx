@@ -3,7 +3,7 @@
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Search, Plus, Compass, BookOpen } from 'lucide-react';
+import { Search, Plus, Compass, BookOpen, Zap } from 'lucide-react';
 import Link from 'next/link';
 
 interface QuizRepositoryToolbarProps {
@@ -71,6 +71,19 @@ export function QuizRepositoryToolbar({
             className="pl-9 h-10 text-sm rounded-md border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
           />
         </div>
+
+        <Button
+          asChild
+          variant="outline"
+          size="default"
+          className="text-sm font-medium h-10 rounded-md border-rose-500/30 text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 shadow-xs shrink-0 flex items-center gap-1.5 px-3.5"
+          title="Tham gia đấu trường trực tiếp bằng mã PIN"
+        >
+          <Link href="/live">
+            <Zap className="h-4 w-4 text-amber-500" />
+            <span>Đấu trường Live</span>
+          </Link>
+        </Button>
 
         <Button
           asChild

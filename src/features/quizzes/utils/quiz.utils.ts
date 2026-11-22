@@ -73,6 +73,7 @@ export function mapQuizPublicationToClassItem(
     topicName: publication.topic?.title ?? null,
     openAt: normalizeDateTime(publication.openAt),
     closeAt: normalizeDateTime(publication.closeAt),
+    isLive: publication.isLive ?? false,
     submittedCount: publication.submittedCount,
     totalStudents: publication.totalStudents,
     currentUserAttempt: publication.latestUserAttempt,

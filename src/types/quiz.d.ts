@@ -98,6 +98,7 @@ export interface QuizPublication {
   openAt?: string | null;
   closeAt?: string | null;
   isPublic: boolean;
+  isLive?: boolean;
   reviewMode?: ReviewMode;
   publishedAt?: string;
   quizId: string;
@@ -146,6 +147,7 @@ export interface QuizClassItem extends Pick<Quiz, 'id' | 'title' | 'timeLimit'> 
   topicName?: string | null;
   openAt?: string | null;
   closeAt?: string | null;
+  isLive?: boolean;
   reviewMode?: ReviewMode;
   questionCount?: number;
   totalQuestions?: number;
@@ -168,6 +170,7 @@ export interface PublishQuizInput {
   topicId?: string | null;
   openAt?: string | null;
   closeAt?: string | null;
+  isLive?: boolean;
   reviewMode?: ReviewMode;
   isPublic?: boolean;
 }
@@ -176,6 +179,7 @@ export interface UpdatePublicationInput {
   topicId?: string | null;
   openAt?: string | null;
   closeAt?: string | null;
+  isLive?: boolean;
   reviewMode?: ReviewMode;
   isPublic?: boolean;
 }

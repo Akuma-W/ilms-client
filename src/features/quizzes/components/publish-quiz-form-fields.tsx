@@ -1,6 +1,6 @@
 'use client';
 
-import { BookOpen, Calendar, Eye, HelpCircle, Lock } from 'lucide-react';
+import { BookOpen, Calendar, Eye, HelpCircle, Lock, Zap } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import {
@@ -21,30 +21,26 @@ interface PublishQuizFormFieldsProps {
   onSelectQuizId: (id: string) => void;
   availableQuizzes: Quiz[];
   isLoadingQuizzes: boolean;
-
   preselectedClassId?: string;
   preselectedClassName?: string;
   selectedClassId: string;
   onSelectClassId: (id: string) => void;
   teacherClasses: Class[];
   isLoadingClasses: boolean;
-
   selectedTopicId: string;
   onSelectTopicId: (id: string) => void;
   classTopics: Topic[];
   isLoadingTopics: boolean;
-
   openAt: string;
   onOpenAtChange: (val: string) => void;
   closeAt: string;
   onCloseAtChange: (val: string) => void;
-
   reviewMode: ReviewMode;
   onReviewModeChange: (val: ReviewMode) => void;
-
+  isLive: boolean;
+  onIsLiveChange: (val: boolean) => void;
   isPublic: boolean;
   onIsPublicChange: (val: boolean) => void;
-
   errors: { quiz?: boolean; class?: boolean; topic?: boolean };
 }
 
@@ -70,6 +66,8 @@ export function PublishQuizFormFields({
   onCloseAtChange,
   reviewMode,
   onReviewModeChange,
+  isLive,
+  onIsLiveChange,
   isPublic,
   onIsPublicChange,
   errors,
@@ -218,62 +216,130 @@ export function PublishQuizFormFields({
         </div>
       </div>
 
-      {/* Field 4: Open & Close Time Window */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-        <div className="space-y-1.5">
-          <Label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1">
-            <Calendar className="w-3.5 h-3.5 text-slate-500" />
-            Thời gian mở bài
-          </Label>
-          <Input
-            type="datetime-local"
-            value={openAt}
-            onChange={(e) => onOpenAtChange(e.target.value)}
-            className="text-xs h-9 rounded-md"
-          />
-        </div>
-        <div className="space-y-1.5">
-          <Label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1">
-            <Calendar className="w-3.5 h-3.5 text-slate-500" />
-            Thời gian đóng bài
-          </Label>
-          <Input
-            type="datetime-local"
-            value={closeAt}
-            onChange={(e) => onCloseAtChange(e.target.value)}
-            className="text-xs h-9 rounded-md"
-          />
-        </div>
-      </div>
-
-      {/* Field 5: Review Mode */}
+      {/* Field 4: Delivery Mode (Thi tự do vs Thi trực tiếp Live) */}
       <div className="space-y-1.5 pt-1">
         <Label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1">
-          <Eye className="w-3.5 h-3.5 text-slate-500" />
-          Chế độ xem đáp án & kết quả
+          <Zap className="w-3.5 h-3.5 text-amber-500" />
+          Hình thức tổ chức thi
         </Label>
-        <Select value={reviewMode} onValueChange={(val) => onReviewModeChange(val as ReviewMode)}>
-          <SelectTrigger className="w-full text-xs h-9 rounded-md">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent className="rounded-md">
-            <SelectItem value={ReviewMode.after_submission} className="text-xs">
-              Xem đáp án sau khi nộp bài
-            </SelectItem>
-            <SelectItem value={ReviewMode.immediate} className="text-xs">
-              Xem đáp án sau mỗi câu trả lời
-            </SelectItem>
-            <SelectItem value={ReviewMode.after_closed} className="text-xs">
-              Chỉ xem đáp án sau khi hết hạn đợt thi
-            </SelectItem>
-            <SelectItem value={ReviewMode.never} className="text-xs">
-              Không cho xem đáp án
-            </SelectItem>
-          </SelectContent>
-        </Select>
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => onIsLiveChange(false)}
+            className={`p-2.5 rounded-md border text-left transition-all cursor-pointer ${
+              !isLive
+                ? 'border-indigo-600 bg-indigo-50/60 dark:bg-indigo-950/30 dark:border-indigo-500'
+                : 'border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-900'
+            }`}
+          >
+            <div className="flex items-center gap-1.5">
+              <span
+                className={`w-2 h-2 rounded-full ${!isLive ? 'bg-indigo-600' : 'bg-slate-400'}`}
+              />
+              <span className="text-xs font-bold text-slate-800 dark:text-slate-100">
+                Thi tự do
+              </span>
+            </div>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
+              Sinh viên tự làm bài theo hạn mở/đóng.
+            </p>
+          </button>
+          <button
+            type="button"
+            onClick={() => onIsLiveChange(true)}
+            className={`p-2.5 rounded-md border text-left transition-all cursor-pointer ${
+              isLive
+                ? 'border-rose-600 bg-rose-50/60 dark:bg-rose-950/30 dark:border-rose-500'
+                : 'border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-900'
+            }`}
+          >
+            <div className="flex items-center gap-1.5">
+              <span
+                className={`w-2 h-2 rounded-full ${isLive ? 'bg-rose-600 animate-pulse' : 'bg-slate-400'}`}
+              />
+              <span className="text-xs font-bold text-slate-800 dark:text-slate-100">
+                Trực tiếp (Live)
+              </span>
+            </div>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
+              Đấu trường theo PIN, bảng điểm realtime.
+            </p>
+          </button>
+        </div>
       </div>
 
-      {/* Field 6: Public Outside Classroom Checkbox */}
+      {/* Conditional Fields: Free Test vs Live Arena */}
+      {isLive ? (
+        <div className="p-3.5 rounded-lg border border-rose-500/30 bg-rose-50/50 dark:bg-rose-950/20 text-xs text-rose-800 dark:text-rose-300 space-y-1">
+          <div className="flex items-center gap-1.5 font-bold">
+            <Zap className="w-4 h-4 text-rose-500 shrink-0" />
+            <span>Cơ chế Đấu trường Trực tiếp (Live Arena)</span>
+          </div>
+          <p className="text-[11px] text-muted-foreground leading-relaxed">
+            Thời gian bắt đầu do Giảng viên kích hoạt khi bấm <strong>Bắt đầu</strong>. Đáp án và
+            kết quả hiển thị trực tiếp sau mỗi câu hỏi. Trận đấu hoàn tất đồng nghĩa với việc đóng
+            bài thi.
+          </p>
+        </div>
+      ) : (
+        <>
+          {/* Field 5: Open & Close Time Window */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1">
+                <Calendar className="w-3.5 h-3.5 text-slate-500" />
+                Thời gian mở bài
+              </Label>
+              <Input
+                type="datetime-local"
+                value={openAt}
+                onChange={(e) => onOpenAtChange(e.target.value)}
+                className="text-xs h-9 rounded-md"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1">
+                <Calendar className="w-3.5 h-3.5 text-slate-500" />
+                Thời gian đóng bài
+              </Label>
+              <Input
+                type="datetime-local"
+                value={closeAt}
+                onChange={(e) => onCloseAtChange(e.target.value)}
+                className="text-xs h-9 rounded-md"
+              />
+            </div>
+          </div>
+
+          {/* Field 6: Review Mode */}
+          <div className="space-y-1.5 pt-1">
+            <Label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1">
+              <Eye className="w-3.5 h-3.5 text-slate-500" />
+              Chế độ xem đáp án & kết quả
+            </Label>
+            <Select
+              value={reviewMode}
+              onValueChange={(val) => onReviewModeChange(val as ReviewMode)}
+            >
+              <SelectTrigger className="w-full text-xs h-9 rounded-md">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="rounded-md text-xs">
+                <SelectItem value={ReviewMode.after_submission}>
+                  Xem đáp án sau khi nộp bài
+                </SelectItem>
+                <SelectItem value={ReviewMode.immediate}>Xem đáp án sau mỗi câu trả lời</SelectItem>
+                <SelectItem value={ReviewMode.after_closed}>
+                  Chỉ xem đáp án sau khi hết hạn đợt thi
+                </SelectItem>
+                <SelectItem value={ReviewMode.never}>Không cho xem đáp án</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </>
+      )}
+
+      {/* Field 7: Public Outside Classroom Checkbox */}
       <div className="flex items-center gap-2 pt-1">
         <input
           type="checkbox"

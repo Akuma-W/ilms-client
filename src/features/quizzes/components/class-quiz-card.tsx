@@ -13,6 +13,7 @@ import {
   Play,
   Trash2,
   Users,
+  Zap,
 } from 'lucide-react';
 import Link from 'next/link';
 import { Card, CardContent } from '@/components/ui/card';
@@ -52,6 +53,15 @@ export function ClassQuizCard({
 
   // Determine badge styling based on status
   const getStatusBadge = () => {
+    if (quiz.isLive) {
+      return (
+        <Badge className="text-xs px-2.5 py-0.5 bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30 gap-1 font-semibold">
+          <Zap className="size-3 text-rose-500 fill-rose-500" />
+          <span>Live Arena</span>
+        </Badge>
+      );
+    }
+
     if (isTeacher) {
       if (displayStatus === 'upcoming') {
         return (
@@ -306,8 +316,12 @@ export function ClassQuizCard({
                   className="w-full h-9 text-sm font-semibold rounded-xl gap-1.5 shadow-xs bg-rose-600 hover:bg-rose-700 text-white"
                 >
                   <Link href={`/classes/${classId}/quizzes/${quiz.publicationId}`}>
-                    <Play className="size-4 fill-white" />
-                    <span>Vào làm bài kiểm tra</span>
+                    {quiz.isLive ? (
+                      <Zap className="size-4 fill-white" />
+                    ) : (
+                      <Play className="size-4 fill-white" />
+                    )}
+                    <span>{quiz.isLive ? 'Vào phòng thi Live' : 'Vào làm bài kiểm tra'}</span>
                   </Link>
                 </Button>
               )

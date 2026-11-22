@@ -46,6 +46,7 @@ export function PublishQuizModal({
   const [selectedClassId, setSelectedClassId] = useState(preselectedClassId || '');
   const [selectedTopicId, setSelectedTopicId] = useState<string>('');
   const [reviewMode, setReviewMode] = useState<ReviewMode>(ReviewMode.after_submission);
+  const [isLive, setIsLive] = useState(false);
   const [isPublic, setIsPublic] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<{ quiz?: boolean; class?: boolean; topic?: boolean }>({});
@@ -89,6 +90,7 @@ export function PublishQuizModal({
       setSelectedClassId(preselectedClassId || '');
       setSelectedTopicId('');
       setReviewMode(ReviewMode.after_submission);
+      setIsLive(false);
       setErrors({});
       setIsPublic(false);
       setOpenAt(formatDateTimeLocal(new Date()));
@@ -110,15 +112,20 @@ export function PublishQuizModal({
       return;
     }
 
-    const openingTime = new Date(openAt);
-    const closingTime = new Date(closeAt);
-    if (
-      Number.isNaN(openingTime.getTime()) ||
-      Number.isNaN(closingTime.getTime()) ||
-      closingTime <= openingTime
-    ) {
-      toast.error('Thời gian đóng bài phải sau thời gian mở bài');
-      return;
+    const openingTime = isLive ? new Date() : new Date(openAt);
+    const closingTime = isLive
+      ? new Date(Date.now() + 365 * 24 * 60 * 60 * 1000)
+      : new Date(closeAt);
+
+    if (!isLive) {
+      if (
+        Number.isNaN(openingTime.getTime()) ||
+        Number.isNaN(closingTime.getTime()) ||
+        closingTime <= openingTime
+      ) {
+        toast.error('Thời gian đóng bài phải sau thời gian mở bài');
+        return;
+      }
     }
 
     try {
@@ -128,7 +135,8 @@ export function PublishQuizModal({
         topicId: selectedTopicId === 'none' ? null : selectedTopicId,
         openAt: openingTime.toISOString(),
         closeAt: closingTime.toISOString(),
-        reviewMode,
+        reviewMode: isLive ? ReviewMode.immediate : reviewMode,
+        isLive,
         isPublic,
       });
 
@@ -187,6 +195,8 @@ export function PublishQuizModal({
           onCloseAtChange={setCloseAt}
           reviewMode={reviewMode}
           onReviewModeChange={setReviewMode}
+          isLive={isLive}
+          onIsLiveChange={setIsLive}
           isPublic={isPublic}
           onIsPublicChange={setIsPublic}
           errors={errors}

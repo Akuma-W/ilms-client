@@ -159,7 +159,12 @@ export function DeadlineWidget({ classId }: DeadlineWidgetProps) {
     if (!classId) {
       return (globalAlerts?.items || []).slice(0, 4).map((alert) => ({
         id: alert.id,
-        type: (alert.type || 'assignment') as 'assignment' | 'quiz' | 'meeting' | 'grading' | 'forum',
+        type: (alert.type || 'assignment') as
+          | 'assignment'
+          | 'quiz'
+          | 'meeting'
+          | 'grading'
+          | 'forum',
         title: alert.title,
         dueTimestamp: alert.deadline ? new Date(alert.deadline).getTime() : 0,
         due:
