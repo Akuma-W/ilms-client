@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/breadcrumb';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { resolveStorageUrl } from '@/features/upload/utils/file.utils';
 import { User } from '@/types/user';
 
 interface AdminTopbarProps {
@@ -75,7 +76,7 @@ export function AdminTopbar({ user }: AdminTopbarProps) {
         <div className="flex items-center gap-3 pl-3 sm:border-l border-slate-200 dark:border-slate-800">
           <div className="flex items-center gap-2.5">
             <Avatar className="size-8.5 ring-2 ring-blue-500/20">
-              <AvatarImage src={user?.avatarUrl || ''} alt={user?.fullName || 'Admin'} />
+              <AvatarImage src={resolveStorageUrl(user?.avatarUrl) || ''} alt={user?.fullName || 'Admin'} />
               <AvatarFallback className="bg-blue-600 text-white font-semibold text-xs">
                 {user?.fullName?.charAt(0).toUpperCase() || 'A'}
               </AvatarFallback>

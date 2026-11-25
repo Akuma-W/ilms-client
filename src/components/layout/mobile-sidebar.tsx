@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 import { AvatarImage, AvatarFallback, Avatar } from '../ui/avatar';
 import { Button } from '../ui/button';
 import { MAIN_NAV_ITEMS, ROLE_CONFIG } from '@/config';
+import { resolveStorageUrl } from '@/features/upload/utils/file.utils';
 import Link from 'next/link';
 
 interface MobileSidebarProps {
@@ -36,7 +37,10 @@ export function MobileSidebar({ user, logout }: MobileSidebarProps) {
           <div className="p-6 bg-slate-850/60 border-b border-slate-800">
             <div className="flex items-center gap-3 mb-4">
               <Avatar className="h-10 w-10 border border-slate-700">
-                <AvatarImage src={user.avatar || user.avatarUrl || undefined} alt={user.fullName} />
+                <AvatarImage
+                  src={resolveStorageUrl(user.avatar || user.avatarUrl) || undefined}
+                  alt={user.fullName}
+                />
                 <AvatarFallback className="bg-linear-to-br from-blue-600 to-indigo-600 text-white text-xs font-bold">
                   {user.fullName.substring(0, 2).toUpperCase()}
                 </AvatarFallback>

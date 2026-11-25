@@ -15,6 +15,7 @@ import { cn } from '@/lib/utils';
 import { Role } from '@/types/enum';
 import { ROLE_CONFIG } from '@/config';
 import Link from 'next/link';
+import { resolveStorageUrl } from '@/features/upload/utils/file.utils';
 
 interface AvatarDropdownProps {
   user: User;
@@ -23,7 +24,7 @@ interface AvatarDropdownProps {
 
 export function AvatarDropdown({ user, onLogout: logout }: AvatarDropdownProps) {
   const roleConfig = ROLE_CONFIG[user.role];
-  const avatarSrc = user.avatar || user.avatarUrl || undefined;
+  const avatarSrc = resolveStorageUrl(user.avatar || user.avatarUrl) || undefined;
 
   return (
     <DropdownMenu>
