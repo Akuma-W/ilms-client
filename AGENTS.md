@@ -221,12 +221,13 @@ To avoid Docker network loopbacks, prevent server action latency, and ensure str
 
 - **Mandatory Hook Encapsulation:** Page and UI components MUST NOT call service methods directly to read data. Every data query MUST be encapsulated in a custom hook (e.g., `useClasses`, `useTopics`, `useAssignments`).
 - **Request Deduplication & Cache Sharing:** Using dedicated SWR hooks ensures multiple sibling components consuming the same dataset fire only one network request and share unified cache.
-- **Initial Data Hydration:** Always accept `initialData` from Server Components and configure `fallbackData: initialData` with `revalidateOnMount: false` to eliminate layout flicker.
+- **Initial Data Hydration:** Always accept `initialData` from Server Components and pass `fallbackData: initialData` to `useSWR`. Do NOT blindly set `revalidateOnMount: false` on dynamic data pages (only use it for genuinely static datasets) so client state stays synchronized with mutations and server updates.
 
-### 5.4. Zustand Stores (`src/stores/`)
+### 5.4. Zustand Stores (`src/stores/` & Realtime Ephemeral Stores)
 
-- Use Zustand ONLY for genuine client-side global state (e.g., sidebar collapsed state, floating modal toggles, current active tool).
-- DO NOT duplicate backend data caching in Zustand; SWR already handles caching, revalidation, and optimistic updates.
+- Use Zustand for genuine client-side global UI state (e.g., sidebar collapsed state, modal toggles) AND for **ephemeral realtime session state** driven by WebSockets/SSE (e.g., `live-quiz.store.ts`, `chat.store.ts`) where high-frequency updates must be decoupled from SWR REST caches.
+- DO NOT duplicate standard REST entity caches into Zustand; SWR already handles REST caching, revalidation, and optimistic updates.
+- For realtime socket hooks, memoize callbacks/selectors carefully to prevent `Maximum update depth exceeded` render loops, and always clean up socket listeners on unmount.
 - Keep store definitions minimal and typed:
 
   ```typescript
@@ -296,13 +297,14 @@ To avoid Docker network loopbacks, prevent server action latency, and ensure str
 
 ## 9. QUALITY ASSURANCE & VERIFICATION
 
-Automated test runners (Jest/Vitest) are currently not configured in `ilms-client`. Before completing any frontend development or refactoring task, perform:
+`ilms-client` includes a 4-tier automated testing suite (**Vitest 3 + React Testing Library 16 + MSW 2 + Playwright E2E**). Before completing any frontend development or refactoring task, perform:
 
-### 9.1. Automated Three-Step Toolchain Verification
+### 9.1. Automated Verification Toolchain
 
-1. **Prettier Format Check:** Run `npm run format` in `ilms-client/` to automatically format all files according to project standards.
-2. **TypeScript Strict Typecheck:** Run `npm run typecheck` (`tsc --noEmit`). Must exit with code 0 and zero type errors.
-3. **ESLint Verification:** Run `npm run lint` (or `npm run lint:fix`). Must exit with code 0 with zero runtime or syntax warnings.
+1. **Prettier Format Check:** Run `npm run format` in `ilms-client/`.
+2. **TypeScript Strict Typecheck:** Run `npm run typecheck` (`tsc --noEmit`). Must exit with code 0.
+3. **ESLint Verification:** Run `npm run lint` (or `npm run fix`). Must exit with code 0.
+4. **Unit & Component Tests:** Write or update Vitest + RTL tests in `src/features/{feature}/__tests__/` (mocking network via MSW handlers in `src/tests/mocks/handlers/`), and run `npm test` (or targeted test path) to confirm 100% pass rate. Run `npm run test:e2e` for critical cross-page journeys when applicable.
 
 ### 9.2. Manual UI/UX Verification
 
