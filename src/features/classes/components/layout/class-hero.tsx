@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import useSWR from 'swr';
-import { Calendar, ArrowLeft, Copy, Check, Star, Video } from 'lucide-react';
+import { Calendar, ArrowLeft, Copy, Check, Star, Video, QrCode } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import type { Class } from '@/types/class';
@@ -13,6 +13,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { enrollmentService } from '@/features/classes/services/enrollment.service';
 import { useStarredClasses } from '../../hooks/use-starred-classes';
 import { meetingsService } from '@/features/meetings/services/meetings.service';
+import { ClassQrModal } from '../modals/class-qr-modal';
 import { getClassTheme, getSubjectTheme } from '@/lib/ui/utils';
 import { cn } from '@/lib/utils';
 
@@ -25,6 +26,7 @@ interface ClassHeroProps {
 export function ClassHero({ classData, relation, isJoined }: ClassHeroProps) {
   const router = useRouter();
   const [copied, setCopied] = useState(false);
+  const [isQrOpen, setIsQrOpen] = useState(false);
   const { starredClasses, mutateStar } = useStarredClasses();
 
   const isInitiallyStarred = Boolean(
@@ -184,30 +186,46 @@ export function ClassHero({ classData, relation, isJoined }: ClassHeroProps) {
             )}
 
             {classData.courseCode && (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    type="button"
-                    onClick={handleCopyCode}
-                    className={cn(
-                      'group inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-sm font-mono transition-all border cursor-pointer',
-                      copied
-                        ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-600 dark:text-emerald-400 font-semibold'
-                        : 'bg-muted/60 hover:bg-muted/90 border-border/70 hover:border-cyan-500/50 text-muted-foreground hover:text-foreground',
-                    )}
-                  >
-                    <span>{classData.courseCode}</span>
-                    {copied ? (
-                      <Check className="size-3.5 text-emerald-500 animate-in zoom-in-50" />
-                    ) : (
-                      <Copy className="size-3.5 text-muted-foreground group-hover:text-cyan-600 dark:group-hover:text-cyan-400 transition-colors" />
-                    )}
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent side="top">
-                  {copied ? 'Đã sao chép mã lớp!' : 'Nhấp để sao chép mã lớp'}
-                </TooltipContent>
-              </Tooltip>
+              <div className="inline-flex items-center gap-1.5">
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      type="button"
+                      onClick={handleCopyCode}
+                      className={cn(
+                        'group inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-sm font-mono transition-all border cursor-pointer',
+                        copied
+                          ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-600 dark:text-emerald-400 font-semibold'
+                          : 'bg-muted/60 hover:bg-muted/90 border-border/70 hover:border-cyan-500/50 text-muted-foreground hover:text-foreground',
+                      )}
+                    >
+                      <span>{classData.courseCode}</span>
+                      {copied ? (
+                        <Check className="size-3.5 text-emerald-500 animate-in zoom-in-50" />
+                      ) : (
+                        <Copy className="size-3.5 text-muted-foreground group-hover:text-cyan-600 dark:group-hover:text-cyan-400 transition-colors" />
+                      )}
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent side="top">
+                    {copied ? 'Đã sao chép mã lớp!' : 'Nhấp để sao chép mã lớp'}
+                  </TooltipContent>
+                </Tooltip>
+
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      type="button"
+                      onClick={() => setIsQrOpen(true)}
+                      aria-label="Mở mã QR lớp học"
+                      className="inline-flex items-center justify-center p-1.5 rounded-md border border-border/70 bg-muted/60 hover:bg-muted/90 hover:border-cyan-500/50 text-muted-foreground hover:text-cyan-600 dark:hover:text-cyan-400 transition-all cursor-pointer"
+                    >
+                      <QrCode className="size-4" />
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent side="top">Hiển thị mã QR tham gia lớp</TooltipContent>
+                </Tooltip>
+              </div>
             )}
           </div>
 
@@ -245,6 +263,15 @@ export function ClassHero({ classData, relation, isJoined }: ClassHeroProps) {
           </div>
         </div>
       </div>
+
+      {classData.courseCode && (
+        <ClassQrModal
+          isOpen={isQrOpen}
+          onOpenChange={setIsQrOpen}
+          classTitle={classData.title}
+          courseCode={classData.courseCode}
+        />
+      )}
     </div>
   );
 }

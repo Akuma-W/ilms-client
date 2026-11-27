@@ -38,15 +38,14 @@ export function ClassList({ initialData, params, onPageChange }: ClassListProps)
       await enrollmentService.toggleStar(enrollmentId);
       mutateStar();
       mutateClasses();
-    } catch (error) {
-      console.error('Error toggling star:', error);
+    } catch {
+      // Handled gracefully without noisy console logs
     }
   };
 
   if (isLoading && !classes) return <ClassListSkeleton />;
 
   if (error) {
-    console.log('SWR error: ', error);
     return (
       <Alert variant="destructive">
         <AlertDescription>Không thể tải danh sách lớp. Vui lòng thử lại.</AlertDescription>

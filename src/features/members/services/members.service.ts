@@ -18,8 +18,8 @@ export const membersService = {
           return Object.values(res.data) as ClassMember[];
         }
       }
-    } catch (err: unknown) {
-      console.error('Failed to fetch class members:', err);
+    } catch {
+      // Fallback to empty array on request failure
     }
     return [];
   },

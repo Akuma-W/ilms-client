@@ -22,9 +22,8 @@ export default function GoogleCallback() {
         setTimeout(() => {
           router.replace('/classes');
         }, 800);
-      } catch (error) {
+      } catch {
         setStatus('error');
-        console.error(error);
       }
     };
 

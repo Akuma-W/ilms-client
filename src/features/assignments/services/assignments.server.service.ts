@@ -14,7 +14,6 @@ export const assignmentsServerService = {
       const res = await serverApiClient<Assignment[]>(`/assignments/classes/${classId}`, {
         ignoreAuthError: true,
       });
-      console.log('res', res.data);
       if (res.success !== false && res.data !== null && res.data !== undefined) {
         return Array.isArray(res.data) ? res.data : [];
       }

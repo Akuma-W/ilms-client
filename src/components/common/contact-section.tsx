@@ -64,9 +64,8 @@ export function ContactSection({ defaultType = 'contact' }: ContactSectionProps)
 
       toast.success('Gửi thành công');
       form.reset();
-    } catch (error) {
+    } catch {
       toast.error('Gửi thất bại');
-      console.error(error);
     }
   }
 

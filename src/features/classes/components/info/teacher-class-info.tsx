@@ -12,6 +12,7 @@ import {
   GraduationCap,
   Info,
   Pencil,
+  QrCode,
   Trash2,
   User2,
   Users,
@@ -25,6 +26,7 @@ import { InfoItem } from '@/features/classes/components/items/info-item';
 import { classService } from '@/features/classes/services/class.service';
 import { EditClassModal } from '../modals/edit-class-modal';
 import { ArchiveClassDialog } from '../modals/archive-class-dialog';
+import { ClassQrModal } from '../modals/class-qr-modal';
 import { getClassTheme, getSubjectTheme } from '@/lib/ui/utils';
 import { cn } from '@/lib/utils';
 import type { Class } from '@/types/class';
@@ -45,6 +47,7 @@ export function TeacherClassInfo({ classData, userData, onClassUpdated }: Teache
   const [isArchiving, setIsArchiving] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isQrModalOpen, setIsQrModalOpen] = useState(false);
 
   const classTheme = getClassTheme(currentClass);
   const subjectTheme = getSubjectTheme(currentClass?.subject);
@@ -163,6 +166,18 @@ export function TeacherClassInfo({ classData, userData, onClassUpdated }: Teache
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {currentClass.courseCode && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setIsQrModalOpen(true)}
+              className="border-cyan-500/30 text-cyan-600 dark:text-cyan-400 bg-cyan-500/10 hover:bg-cyan-500/20 font-semibold h-9 px-3.5 text-sm rounded-xl gap-1.5 shadow-xs"
+            >
+              <QrCode className="size-3.5" />
+              <span>Mã QR lớp</span>
+            </Button>
+          )}
+
           <Button
             type="button"
             onClick={() => setIsEditModalOpen(true)}
@@ -318,6 +333,15 @@ export function TeacherClassInfo({ classData, userData, onClassUpdated }: Teache
         isDeleting={isDeleting}
         onConfirm={handleDeleteClass}
       />
+
+      {currentClass.courseCode && (
+        <ClassQrModal
+          isOpen={isQrModalOpen}
+          onOpenChange={setIsQrModalOpen}
+          classTitle={currentClass.title}
+          courseCode={currentClass.courseCode}
+        />
+      )}
     </div>
   );
 }

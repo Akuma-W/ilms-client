@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useCallback, useEffect, useId, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { BookOpen, KeyRound, Loader2, Search, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -26,17 +26,21 @@ import { cn } from '@/lib/utils';
 
 interface FindClassModalProps {
   trigger?: React.ReactNode;
+  defaultCode?: string;
+  onCloseComplete?: () => void;
 }
 
-export function FindClassModal({ trigger }: FindClassModalProps) {
+export function FindClassModal({ trigger, defaultCode, onCloseComplete }: FindClassModalProps) {
   const router = useRouter();
   const inputId = useId();
 
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(Boolean(defaultCode));
   const [activeTab, setActiveTab] = useState<'code' | 'subject'>('code');
 
   // Search by code state
-  const [codeInput, setCodeInput] = useState('');
+  const [codeInput, setCodeInput] = useState(
+    defaultCode ? defaultCode.toUpperCase().slice(0, COURSE_CODE_LENGTH) : '',
+  );
   const [status, setStatus] = useState<SearchStatus>('idle');
   const [result, setResult] = useState<Class | null>(null);
 
@@ -49,24 +53,11 @@ export function FindClassModal({ trigger }: FindClassModalProps) {
   const isLoading = status === 'loading';
   const canSubmit = isValidLength && !isLoading;
 
-  const handleOpenChange = (open: boolean) => {
-    setIsOpen(open);
-    if (!open) {
-      setCodeInput('');
-      setStatus('idle');
-      setResult(null);
-      setSelectedSubjectId('');
-      setSubjectClasses([]);
-    }
-  };
-
-  const handleSearchCode = async () => {
-    if (!canSubmit) return;
-
+  const lookupCode = useCallback(async (code: string) => {
     setStatus('loading');
     setResult(null);
 
-    const { data, statusCode, success } = await classService.getClassByCourseCode(codeInput);
+    const { data, statusCode, success } = await classService.getClassByCourseCode(code);
 
     if (!success) {
       setStatus(statusCode === 404 ? 'not_found' : 'error');
@@ -75,6 +66,34 @@ export function FindClassModal({ trigger }: FindClassModalProps) {
 
     setResult(data);
     setStatus('found');
+  }, []);
+
+  useEffect(() => {
+    if (!defaultCode) return;
+    const normalized = defaultCode.toUpperCase().slice(0, COURSE_CODE_LENGTH);
+    setIsOpen(true);
+    setActiveTab('code');
+    setCodeInput(normalized);
+    if (normalized.length === COURSE_CODE_LENGTH) {
+      void lookupCode(normalized);
+    }
+  }, [defaultCode, lookupCode]);
+
+  const handleOpenChange = (open: boolean) => {
+    setIsOpen(open);
+    if (!open) {
+      setCodeInput('');
+      setStatus('idle');
+      setResult(null);
+      setSelectedSubjectId('');
+      setSubjectClasses([]);
+      onCloseComplete?.();
+    }
+  };
+
+  const handleSearchCode = async () => {
+    if (!canSubmit) return;
+    await lookupCode(codeInput);
   };
 
   const handleSubjectChange = async (subjectId: string) => {

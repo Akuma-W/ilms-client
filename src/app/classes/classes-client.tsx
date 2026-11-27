@@ -34,6 +34,7 @@ export default function ClassesClient({ initialData, initialParams }: ClassesCli
     : initialParams.tab || ClassTabs.DISCOVERY;
   const search = searchParams.get('search') ?? initialParams.search ?? '';
   const subjectId = searchParams.get('subjectId') ?? initialParams.subjectId ?? undefined;
+  const joinCode = searchParams.get('joinCode') ?? undefined;
   const page = Number(searchParams.get('page') ?? initialParams.page);
   const limit = Number(searchParams.get('limit') ?? initialParams.limit);
 
@@ -138,7 +139,14 @@ export default function ClassesClient({ initialData, initialParams }: ClassesCli
         {/* Action Modals */}
         <div className="flex items-center gap-2.5 shrink-0">
           {/* Find Class by Code */}
-          <FindClassModal />
+          <FindClassModal
+            defaultCode={joinCode}
+            onCloseComplete={() => {
+              if (joinCode) {
+                updateParams({ joinCode: null });
+              }
+            }}
+          />
           {/* Create Class (Teacher) */}
           {user?.role === 'teacher' && <CreateClassModal />}
         </div>

@@ -144,8 +144,8 @@ export function TopicModal({
                 fileUrl: fileUrl || item.fileUrl || undefined,
                 externalUrl: item.externalUrl || undefined,
               });
-            } catch (err) {
-              console.error('Error attaching resource:', err);
+            } catch {
+              toast.error(`Không thể đính kèm tài liệu "${item.title}"`);
             }
           }
         }
