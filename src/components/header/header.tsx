@@ -1,18 +1,19 @@
 'use client';
 
-import { Button } from '../ui/button';
-import { Logo } from '../common/logo';
-import { LogIn, Menu, MessageCircle, UserPlus } from 'lucide-react';
-import { NotificationBell } from '@/features/notifications/components/notification-bell';
-import { AvatarDropdown } from './avatar-dropdown';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { LogIn, Menu, MessageCircle, UserPlus } from 'lucide-react';
+import { NotificationBell } from '@/features/notifications/components/notification-bell';
 import { useCurrentUser } from '@/features/user/hooks/use-current-user';
-import { Sheet, SheetTrigger } from '../ui/sheet';
-import { MobileSidebar } from '../layout/mobile-sidebar';
-import { AvatarSkeleton } from './avatar-skeleton';
 import { logoutAction } from '@/features/auth/actions/logout.action';
-import { User } from '@/types/user';
+import type { User } from '@/types/user';
+import { Logo } from '../common/logo';
+import { ThemeToggle } from '../common/theme-toggle';
+import { MobileSidebar } from '../layout/mobile-sidebar';
+import { Button } from '../ui/button';
+import { Sheet, SheetTrigger } from '../ui/sheet';
+import { AvatarDropdown } from './avatar-dropdown';
+import { AvatarSkeleton } from './avatar-skeleton';
 
 interface HeaderProps {
   initialUser?: User | null;
@@ -31,24 +32,24 @@ export function Header({ initialUser }: HeaderProps) {
       // Ignore network errors during logout
     }
 
-    // Clear user cache and refresh page state
     await mutateUser(null, false);
     router.push('/login');
     router.refresh();
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-indigo-100/80 bg-linear-to-r from-sky-100/95 via-indigo-100/90 to-purple-100/95 text-slate-800 shadow-xs backdrop-blur-md h-16">
+    <header className="sticky top-0 z-50 w-full border-b border-indigo-100/80 dark:border-slate-800 bg-linear-to-r from-sky-100/95 via-indigo-100/90 to-purple-100/95 dark:from-slate-950/95 dark:via-indigo-950/90 dark:to-slate-950/95 text-slate-800 dark:text-slate-100 shadow-xs backdrop-blur-md h-16 transition-colors">
       {/* Subtle Galaxy Accent Border Line */}
       <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-linear-to-r from-cyan-500 via-indigo-500 to-purple-500 opacity-80 pointer-events-none" />
 
       <div className="container mx-auto flex h-full px-4 max-w-7xl items-center justify-between">
-        {/* Brand Logo with Galaxy signature styling */}
         <Logo variant="light" withText withSlogan className="hidden sm:flex" />
         <Logo variant="light" withText size="md" className="flex sm:hidden" />
 
         {/* Toolbar Actions */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 sm:gap-3">
+          <ThemeToggle className="hidden sm:inline-flex" />
+
           {isLoading ? (
             <AvatarSkeleton />
           ) : !user ? (
@@ -56,9 +57,9 @@ export function Header({ initialUser }: HeaderProps) {
               <Link href="/login">
                 <Button
                   variant="secondary"
-                  className="border border-indigo-400 hover:bg-indigo-100/80 text-indigo-800 hover:text-indigo-900 hover:border-indigo-600 font-bold shadow-xs px-4 h-9.5 rounded-xl transition-all"
+                  className="border border-indigo-400 dark:border-indigo-700 hover:bg-indigo-100/80 dark:hover:bg-indigo-950 text-indigo-800 dark:text-indigo-200 font-bold shadow-xs px-4 h-9.5 rounded-xl transition-all"
                 >
-                  <LogIn className="w-4 h-4 mr-1.5 text-indigo-600" />
+                  <LogIn className="w-4 h-4 mr-1.5 text-indigo-600 dark:text-indigo-400" />
                   Đăng nhập
                 </Button>
               </Link>
@@ -78,7 +79,7 @@ export function Header({ initialUser }: HeaderProps) {
               <Button
                 variant="ghost"
                 size="icon"
-                className="text-slate-600 hover:text-slate-900 hover:bg-white/80 border border-slate-200 size-9 rounded-xl transition-all"
+                className="text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 size-9 rounded-xl transition-all"
                 title="Tin nhắn"
               >
                 <MessageCircle className="w-4.5 h-4.5" />
@@ -93,7 +94,7 @@ export function Header({ initialUser }: HeaderProps) {
               <Button
                 variant="ghost"
                 size="icon"
-                className="md:hidden text-slate-700 hover:text-slate-900 hover:bg-white/80 size-9 rounded-xl"
+                className="md:hidden text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-800 size-9 rounded-xl"
               >
                 <Menu className="w-5 h-5" />
               </Button>

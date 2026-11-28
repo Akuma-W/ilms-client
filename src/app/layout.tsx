@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import './globals.css';
 import { Toaster } from '@/components/ui/sonner';
+import { ThemeProvider } from '@/components/providers/theme-provider';
 import { SWRProvider } from '@/components/providers/swr-provider';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { BackendConnectionModal } from '@/components/common/backend-connection-modal';
@@ -36,14 +37,21 @@ export default function RootLayout({
   return (
     <html lang="vi" suppressHydrationWarning>
       <body className={`${inter.variable} font-sans antialiased`}>
-        <SWRProvider>
-          <TooltipProvider>
-            {children}
-            <BackendConnectionModal />
-            <MustChangePasswordModal />
-          </TooltipProvider>
-        </SWRProvider>
-        <Toaster position="top-right" richColors theme="light" duration={2000} />
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="light"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <SWRProvider>
+            <TooltipProvider>
+              {children}
+              <BackendConnectionModal />
+              <MustChangePasswordModal />
+            </TooltipProvider>
+          </SWRProvider>
+          <Toaster position="top-right" richColors duration={2000} />
+        </ThemeProvider>
       </body>
     </html>
   );

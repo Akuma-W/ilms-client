@@ -1,16 +1,17 @@
 'use client';
 
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { MAIN_NAV_ITEMS } from '@/config';
+import { cn } from '@/lib/utils';
 import {
   NavigationMenu,
   NavigationMenuItem,
   NavigationMenuLink,
   NavigationMenuList,
 } from '../ui/navigation-menu';
-import Link from 'next/link';
-import { cn } from '@/lib/utils';
-import { MAIN_NAV_ITEMS } from '@/config';
 
+// Renders fixed system primary navigation links configured by developers
 export function Navbar() {
   const pathname = usePathname().replace(/\/$/, '');
 

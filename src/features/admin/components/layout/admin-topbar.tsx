@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/breadcrumb';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { ThemeToggle } from '@/components/common/theme-toggle';
 import { resolveStorageUrl } from '@/features/upload/utils/file.utils';
 import { User } from '@/types/user';
 
@@ -26,6 +27,7 @@ const BREADCRUMB_MAP: Record<string, string> = {
   '/admin/classes': 'Quản lý Lớp học Hệ thống',
   '/admin/quizzes': 'Quản trị Đề thi & Bản quyền',
   '/admin/users': 'Quản trị Người dùng Toàn Hệ thống',
+  '/admin/appearance': 'Quản lý Giao diện & Nội dung CMS',
 };
 
 export function AdminTopbar({ user }: AdminTopbarProps) {
@@ -65,18 +67,23 @@ export function AdminTopbar({ user }: AdminTopbarProps) {
       </div>
 
       {/* Right Container: System Health & Admin Profile Actions */}
-      <div className="flex items-center gap-4 shrink-0">
+      <div className="flex items-center gap-3 sm:gap-4 shrink-0">
         {/* System Health Pill */}
         <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-xs font-medium text-emerald-700 dark:text-emerald-400">
           <Activity className="size-3.5 animate-pulse text-emerald-500" />
           <span>Hệ thống: Hoạt động tốt</span>
         </div>
 
+        <ThemeToggle />
+
         {/* Profile Card and Action */}
         <div className="flex items-center gap-3 pl-3 sm:border-l border-slate-200 dark:border-slate-800">
           <div className="flex items-center gap-2.5">
             <Avatar className="size-8.5 ring-2 ring-blue-500/20">
-              <AvatarImage src={resolveStorageUrl(user?.avatarUrl) || ''} alt={user?.fullName || 'Admin'} />
+              <AvatarImage
+                src={resolveStorageUrl(user?.avatarUrl) || ''}
+                alt={user?.fullName || 'Admin'}
+              />
               <AvatarFallback className="bg-blue-600 text-white font-semibold text-xs">
                 {user?.fullName?.charAt(0).toUpperCase() || 'A'}
               </AvatarFallback>
@@ -86,7 +93,7 @@ export function AdminTopbar({ user }: AdminTopbarProps) {
               <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 leading-tight">
                 {user?.fullName || 'Administrator'}
               </span>
-              <span className="text-[10px] text-slate-500 dark:text-slate-400">
+              <span className="text-xs text-slate-500 dark:text-slate-400">
                 {user?.email || 'admin@ilms.local'}
               </span>
             </div>

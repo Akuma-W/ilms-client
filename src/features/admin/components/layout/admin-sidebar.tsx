@@ -9,6 +9,7 @@ import {
   BookOpen,
   FileQuestion,
   Users,
+  Palette,
   ArrowLeft,
   ChevronLeft,
   ChevronRight,
@@ -65,6 +66,15 @@ const ADMIN_NAV_ITEMS = [
     iconColor: 'text-rose-400',
     pulseColor: 'bg-rose-400',
   },
+  {
+    title: 'Giao diện & CMS',
+    href: '/admin/appearance',
+    icon: Palette,
+    exact: false,
+    activeClasses: 'bg-cyan-600/20 text-cyan-400 border-cyan-500',
+    iconColor: 'text-cyan-400',
+    pulseColor: 'bg-cyan-400',
+  },
 ];
 
 export function AdminSidebar() {
@@ -112,7 +122,7 @@ export function AdminSidebar() {
       {/* Navigation Menu */}
       <div className="flex-1 py-4 px-2.5 overflow-y-auto space-y-1">
         {!collapsed && (
-          <div className="px-3 pb-2 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
+          <div className="px-3 pb-2 text-xs font-semibold text-slate-400 uppercase tracking-wider">
             Phân hệ Quản trị
           </div>
         )}
@@ -167,7 +177,7 @@ export function AdminSidebar() {
             <span>Quyền hạn</span>
             <Badge
               variant="outline"
-              className="text-[10px] bg-red-500/10 text-red-400 border-red-500/30 font-semibold"
+              className="text-xs bg-red-500/10 text-red-400 border-red-500/30 font-semibold"
             >
               SUPER ADMIN
             </Badge>
