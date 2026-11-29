@@ -2,7 +2,7 @@
 
 import { Award, CheckCircle2, Clock, EyeOff } from 'lucide-react';
 import type { QuizAttemptResult } from '@/types/quiz';
-import { formatTimeRemaining } from '../../utils/quiz-taking.utils';
+import { formatDurationClock } from '@/lib/formatters';
 import { formatQuizDateTime } from '../../utils/quiz.utils';
 
 interface QuizResultSummaryCardProps {
@@ -125,7 +125,7 @@ export function QuizResultSummaryCard({
           <div>
             <div className="text-xs text-muted-foreground font-medium">Thời gian hoàn thành</div>
             <div className="text-2xl font-extrabold text-foreground">
-              {durationSeconds > 0 ? formatTimeRemaining(durationSeconds) : '< 1 phút'}
+              {durationSeconds > 0 ? formatDurationClock(durationSeconds) : '< 1 phút'}
             </div>
             <div className="text-xs text-muted-foreground">Thời gian nộp bài</div>
           </div>

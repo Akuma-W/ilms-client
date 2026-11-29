@@ -3,7 +3,7 @@
 import { ArrowLeft, Clock, Send, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { formatTimeRemaining } from '../../utils/quiz-taking.utils';
+import { formatDurationClock } from '@/lib/formatters';
 
 interface QuizPlayHeaderProps {
   title: string;
@@ -95,7 +95,7 @@ export function QuizPlayHeader({
             }`}
           >
             <Clock className={`w-3.5 h-3.5 ${isUrgent ? 'text-rose-400' : 'text-slate-400'}`} />
-            <span>{formatTimeRemaining(remainingSeconds)}</span>
+            <span>{formatDurationClock(remainingSeconds)}</span>
           </div>
         )}
 

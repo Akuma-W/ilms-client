@@ -16,8 +16,8 @@ import { AdminUser } from '@/types/admin';
 import {
   getRoleBadgeConfig,
   getUserStatusBadgeConfig,
-  formatDateTime,
 } from '@/features/admin/utils/admin-formatters';
+import { formatDateTimeVi } from '@/lib/formatters';
 
 interface AdminUserStatusReasonModalProps {
   user: AdminUser | null;
@@ -112,7 +112,7 @@ export function AdminUserStatusReasonModal({
           {user.updatedAt && (
             <div className="flex items-center gap-1.5 text-[11px] text-slate-400 px-1">
               <Clock className="size-3" />
-              <span>Cập nhật lần cuối: {formatDateTime(user.updatedAt)}</span>
+              <span>Cập nhật lần cuối: {formatDateTimeVi(user.updatedAt, '-')}</span>
             </div>
           )}
         </div>

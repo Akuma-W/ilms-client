@@ -7,20 +7,6 @@ export function calcRemainingSeconds(startedAt: string | Date, timeLimitMinutes:
   return Math.max(0, remaining);
 }
 
-// Format seconds into mm:ss or hh:mm:ss
-export function formatTimeRemaining(seconds: number): string {
-  if (seconds <= 0) return '00:00';
-  const hours = Math.floor(seconds / 3600);
-  const minutes = Math.floor((seconds % 3600) / 60);
-  const secs = seconds % 60;
-
-  const pad = (n: number) => n.toString().padStart(2, '0');
-  if (hours > 0) {
-    return `${pad(hours)}:${pad(minutes)}:${pad(secs)}`;
-  }
-  return `${pad(minutes)}:${pad(secs)}`;
-}
-
 export interface QuizDraftData {
   answers: Record<string, string[]>;
   currentIndex: number;

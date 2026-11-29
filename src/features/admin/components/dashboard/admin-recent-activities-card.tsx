@@ -4,7 +4,8 @@ import { History } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { AdminRecentActivity } from '@/types/admin';
-import { formatDateTime, getActivityIconConfig } from '@/features/admin/utils/admin-formatters';
+import { getActivityIconConfig } from '@/features/admin/utils/admin-formatters';
+import { formatDateTimeVi } from '@/lib/formatters';
 
 interface AdminRecentActivitiesCardProps {
   activities: AdminRecentActivity[];
@@ -58,7 +59,7 @@ export function AdminRecentActivitiesCard({
           <div className="space-y-3">
             {activities.slice(0, 8).map((act) => {
               const { icon: EventIcon, colorClass } = getActivityIconConfig(act.type);
-              const timeFormatted = formatDateTime(act.createdAt);
+              const timeFormatted = formatDateTimeVi(act.createdAt, '-');
 
               return (
                 <div

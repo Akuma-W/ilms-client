@@ -6,32 +6,6 @@ export function formatNumber(value?: number | null): string {
   return value.toLocaleString('vi-VN');
 }
 
-// Formats timestamp strings into localized Vietnamese date format
-export function formatDate(date?: string | Date | null): string {
-  if (!date) return '-';
-  const d = typeof date === 'string' ? new Date(date) : date;
-  if (isNaN(d.getTime())) return '-';
-  return d.toLocaleDateString('vi-VN', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  });
-}
-
-// Formats timestamp strings into localized time and calendar date
-export function formatDateTime(date?: string | Date | null): string {
-  if (!date) return '-';
-  const d = typeof date === 'string' ? new Date(date) : date;
-  if (isNaN(d.getTime())) return '-';
-  return d.toLocaleString('vi-VN', {
-    hour: '2-digit',
-    minute: '2-digit',
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  });
-}
-
 // Returns badge label and visual styling classes for user roles
 export function getRoleBadgeConfig(roleName?: string): { label: string; className: string } {
   switch (roleName) {

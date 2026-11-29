@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
+import { formatDurationClock } from '@/lib/formatters';
 import {
   calcRemainingSeconds,
-  formatTimeRemaining,
   saveQuizDraft,
   loadQuizDraft,
   clearQuizDraft,
@@ -28,15 +28,15 @@ describe('quiz-taking.utils Unit Tests', () => {
     });
   });
 
-  describe('formatTimeRemaining', () => {
+  describe('formatDurationClock', () => {
     it('should format seconds into mm:ss format when under 1 hour', () => {
-      expect(formatTimeRemaining(65)).toBe('01:05');
-      expect(formatTimeRemaining(0)).toBe('00:00');
-      expect(formatTimeRemaining(-10)).toBe('00:00');
+      expect(formatDurationClock(65)).toBe('01:05');
+      expect(formatDurationClock(0)).toBe('00:00');
+      expect(formatDurationClock(-10)).toBe('00:00');
     });
 
     it('should format seconds into hh:mm:ss format when 1 hour or more', () => {
-      expect(formatTimeRemaining(3665)).toBe('01:01:05');
+      expect(formatDurationClock(3665)).toBe('01:01:05');
     });
   });
 
