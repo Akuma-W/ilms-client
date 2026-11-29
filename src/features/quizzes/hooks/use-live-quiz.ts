@@ -270,10 +270,7 @@ export function useLiveQuiz() {
   const submitAnswer = useCallback((optionIds: string[], elapsedMs: number) => {
     const state = useLiveQuizStore.getState();
     const activePin =
-      state.pin ||
-      (typeof window !== 'undefined'
-        ? sessionStorage.getItem('ilms_live_pin')
-        : null);
+      state.pin || (typeof window !== 'undefined' ? sessionStorage.getItem('ilms_live_pin') : null);
     if (!activePin || !state.currentQuestion) return;
     state.setAnswerSubmitted(true);
     socketRef.current.emit('player_submit_answer', {

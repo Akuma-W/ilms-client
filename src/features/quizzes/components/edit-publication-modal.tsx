@@ -177,7 +177,9 @@ export function EditPublicationModal({
                 <span>Cơ chế Đấu trường Trực tiếp (Live Arena)</span>
               </div>
               <p className="text-[11px] text-muted-foreground leading-relaxed">
-                Thời gian bắt đầu do Giảng viên kích hoạt khi bấm <strong>Bắt đầu</strong>. Đáp án và kết quả hiển thị trực tiếp sau mỗi câu hỏi. Trận đấu hoàn tất đồng nghĩa với việc đóng bài thi.
+                Thời gian bắt đầu do Giảng viên kích hoạt khi bấm <strong>Bắt đầu</strong>. Đáp án
+                và kết quả hiển thị trực tiếp sau mỗi câu hỏi. Trận đấu hoàn tất đồng nghĩa với việc
+                đóng bài thi.
               </p>
             </div>
           ) : (

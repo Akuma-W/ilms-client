@@ -57,15 +57,11 @@ export function LivePlayerClient({ pin }: LivePlayerClientProps) {
     const classId =
       meta?.classId ||
       searchParams.get('classId') ||
-      (typeof window !== 'undefined'
-        ? sessionStorage.getItem('ilms_live_class_id')
-        : null);
+      (typeof window !== 'undefined' ? sessionStorage.getItem('ilms_live_class_id') : null);
     const pubId =
       meta?.publicationId ||
       searchParams.get('publicationId') ||
-      (typeof window !== 'undefined'
-        ? sessionStorage.getItem('ilms_live_pub_id')
-        : null);
+      (typeof window !== 'undefined' ? sessionStorage.getItem('ilms_live_pub_id') : null);
 
     if (classId && pubId) {
       router.push(`/classes/${classId}/quizzes/${pubId}`);

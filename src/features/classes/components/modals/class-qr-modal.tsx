@@ -20,12 +20,7 @@ interface ClassQrModalProps {
   courseCode: string;
 }
 
-export function ClassQrModal({
-  isOpen,
-  onOpenChange,
-  classTitle,
-  courseCode,
-}: ClassQrModalProps) {
+export function ClassQrModal({ isOpen, onOpenChange, classTitle, courseCode }: ClassQrModalProps) {
   const qrWrapperRef = useRef<HTMLDivElement>(null);
   const [copiedType, setCopiedType] = useState<'code' | 'link' | null>(null);
 

@@ -195,17 +195,11 @@ export const useLiveQuizStore = create<LiveQuizState>((set) => ({
   setQuestionResult: (result) =>
     set((state) => {
       let updatedPlayer = state.myPlayer;
-      if (
-        updatedPlayer &&
-        !state.myAnswerResult &&
-        state.selectedOptionIds.length > 0
-      ) {
+      if (updatedPlayer && !state.myAnswerResult && state.selectedOptionIds.length > 0) {
         const isMatch =
           result.correctOptionIds.length === state.selectedOptionIds.length &&
           result.correctOptionIds.every((id) =>
-            state.selectedOptionIds
-              .map((s) => s.toLowerCase())
-              .includes(id.toLowerCase()),
+            state.selectedOptionIds.map((s) => s.toLowerCase()).includes(id.toLowerCase()),
           );
         if (isMatch) {
           updatedPlayer = {
