@@ -1,6 +1,8 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
+import { useForm, type Resolver } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { Clock, Loader2, Edit3 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
@@ -12,11 +14,20 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
+import { formatDatetimeLocalInput } from '@/lib/formatters';
 import { meetingsService } from '../services/meetings.service';
+import { editMeetingSchema, type EditMeetingFormValues } from '../schemas/meeting.schema';
 import type { MeetingSession, UpdateMeetingInput } from '@/types/meeting';
 
 interface EditMeetingModalProps {
@@ -26,46 +37,53 @@ interface EditMeetingModalProps {
   onSuccess?: () => void;
 }
 
+// Dialog editing an existing meeting session using shadcn Form and Zod validation
 export function EditMeetingModal({
   meeting,
   isOpen,
   onOpenChange,
   onSuccess,
 }: EditMeetingModalProps) {
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [startTime, setStartTime] = useState('');
-  const [isGraded, setIsGraded] = useState(true);
+  const form = useForm<EditMeetingFormValues>({
+    resolver: zodResolver(editMeetingSchema) as unknown as Resolver<EditMeetingFormValues>,
+    defaultValues: {
+      title: '',
+      description: '',
+      startTime: '',
+      expectedMinutes: 60,
+      isGraded: true,
+    },
+  });
+
+  const {
+    handleSubmit,
+    control,
+    reset,
+    formState: { isSubmitting },
+  } = form;
 
   useEffect(() => {
     if (meeting) {
-      setTitle(meeting.title || '');
-      setDescription(meeting.description || '');
-      setIsGraded(meeting.isGraded ?? true);
-      if (meeting.startTime) {
-        const d = new Date(meeting.startTime);
-        const tzOffset = d.getTimezoneOffset() * 60000;
-        setStartTime(new Date(d.getTime() - tzOffset).toISOString().slice(0, 16));
-      }
+      reset({
+        title: meeting.title || '',
+        description: meeting.description || '',
+        startTime: meeting.startTime ? formatDatetimeLocalInput(meeting.startTime) : '',
+        expectedMinutes: Math.round((meeting.expectedDurationSeconds ?? 3600) / 60),
+        isGraded: meeting.isGraded ?? true,
+      });
     }
-  }, [meeting]);
+  }, [meeting, reset]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const onSubmit = async (values: EditMeetingFormValues) => {
     if (!meeting) return;
-    if (!title.trim()) {
-      toast.error('Vui lòng nhập tiêu đề buổi họp');
-      return;
-    }
-
     try {
-      setIsSubmitting(true);
+      const minsNum = Math.min(480, Math.max(5, Number(values.expectedMinutes) || 60));
       const payload: UpdateMeetingInput = {
-        title: title.trim(),
-        description: description.trim() || undefined,
-        startTime: startTime ? new Date(startTime).toISOString() : undefined,
-        isGraded,
+        title: values.title.trim(),
+        description: values.description?.trim() || undefined,
+        startTime: values.startTime ? new Date(values.startTime).toISOString() : undefined,
+        isGraded: values.isGraded,
+        expectedDurationSeconds: minsNum * 60,
       };
 
       await meetingsService.updateMeeting(meeting.id, payload);
@@ -74,8 +92,6 @@ export function EditMeetingModal({
       onSuccess?.();
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : 'Không thể cập nhật buổi họp');
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
@@ -98,90 +114,142 @@ export function EditMeetingModal({
           </div>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4 py-2">
-          {/* Title */}
-          <div className="space-y-1.5">
-            <Label htmlFor="edit-meeting-title" className="text-xs font-medium">
-              Tiêu đề buổi họp <span className="text-red-500">*</span>
-            </Label>
-            <Input
-              id="edit-meeting-title"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              disabled={isSubmitting}
-              maxLength={200}
-              required
-              className="text-sm"
+        <Form {...form}>
+          <form
+            onSubmit={handleSubmit(onSubmit, (errs) => {
+              const firstErr = errs.title?.message || errs.startTime?.message;
+              if (firstErr) toast.error(firstErr);
+            })}
+            className="space-y-4 py-2"
+            noValidate
+          >
+            <FormField
+              control={control}
+              name="title"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="text-xs font-medium">
+                    Tiêu đề buổi họp <span className="text-red-500">*</span>
+                  </FormLabel>
+                  <FormControl>
+                    <Input disabled={isSubmitting} maxLength={200} className="text-sm" {...field} />
+                  </FormControl>
+                  <FormMessage className="text-xs" />
+                </FormItem>
+              )}
             />
-          </div>
 
-          {/* Description */}
-          <div className="space-y-1.5">
-            <Label htmlFor="edit-meeting-desc" className="text-xs font-medium">
-              Ghi chú & Nội dung chuẩn bị
-            </Label>
-            <Textarea
-              id="edit-meeting-desc"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              disabled={isSubmitting}
-              rows={3}
-              maxLength={1000}
-              className="text-sm resize-none"
+            <FormField
+              control={control}
+              name="description"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="text-xs font-medium">Ghi chú & Nội dung chuẩn bị</FormLabel>
+                  <FormControl>
+                    <Textarea
+                      disabled={isSubmitting}
+                      rows={3}
+                      maxLength={1000}
+                      className="field-sizing-fixed h-24 text-sm resize-none overflow-y-auto"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage className="text-xs" />
+                </FormItem>
+              )}
             />
-          </div>
 
-          {/* Start Time */}
-          <div className="space-y-1.5">
-            <Label
-              htmlFor="edit-meeting-start-time"
-              className="text-xs font-medium flex items-center gap-1.5"
-            >
-              <Clock className="size-3.5 text-muted-foreground" />
-              <span>Thời gian bắt đầu</span>
-            </Label>
-            <Input
-              id="edit-meeting-start-time"
-              type="datetime-local"
-              value={startTime}
-              onChange={(e) => setStartTime(e.target.value)}
-              disabled={isSubmitting}
-              className="text-sm"
-            />
-          </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <FormField
+                control={control}
+                name="startTime"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-xs font-medium flex items-center gap-1.5">
+                      <Clock className="size-3.5 text-muted-foreground" />
+                      <span>Thời gian bắt đầu</span>
+                    </FormLabel>
+                    <FormControl>
+                      <Input
+                        type="datetime-local"
+                        disabled={isSubmitting}
+                        className="text-sm"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage className="text-xs" />
+                  </FormItem>
+                )}
+              />
 
-          {/* isGraded Switch */}
-          <div className="flex items-center justify-between p-3 rounded-xl border border-border/80 bg-muted/20">
-            <div className="space-y-0.5">
-              <Label className="text-xs font-medium cursor-pointer">Tính điểm chuyên cần</Label>
-              <p className="text-[11px] text-muted-foreground">
-                Bật để buổi học được tính vào tỷ lệ chuyên cần tự động của lớp.
-              </p>
+              <FormField
+                control={control}
+                name="expectedMinutes"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-xs font-medium">Thời lượng dự kiến (phút)</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        min={5}
+                        max={480}
+                        disabled={isSubmitting}
+                        className="text-sm"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage className="text-xs" />
+                  </FormItem>
+                )}
+              />
             </div>
-            <Switch checked={isGraded} onCheckedChange={setIsGraded} disabled={isSubmitting} />
-          </div>
 
-          <DialogFooter className="pt-2 gap-2 sm:gap-0">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => onOpenChange(false)}
-              disabled={isSubmitting}
-            >
-              Hủy
-            </Button>
-            <Button
-              type="submit"
-              size="sm"
-              disabled={isSubmitting}
-              className="bg-purple-600 hover:bg-purple-700 text-white font-medium gap-1.5"
-            >
-              {isSubmitting && <Loader2 className="size-3.5 animate-spin" />}
-              <span>Lưu thay đổi</span>
-            </Button>
-          </DialogFooter>
-        </form>
+            <FormField
+              control={control}
+              name="isGraded"
+              render={({ field }) => (
+                <FormItem className="flex items-center justify-between p-3 rounded-xl border border-border/80 bg-muted/20 space-y-0">
+                  <div className="space-y-0.5 pr-2">
+                    <FormLabel className="text-xs font-medium cursor-pointer">
+                      Tính điểm chuyên cần
+                    </FormLabel>
+                    <p className="text-xs text-muted-foreground">
+                      Bật để buổi học được tính vào tỷ lệ chuyên cần tự động của lớp.
+                    </p>
+                  </div>
+                  <FormControl>
+                    <Switch
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                      disabled={isSubmitting}
+                    />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+
+            <DialogFooter className="pt-2 gap-2 sm:gap-0">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => onOpenChange(false)}
+                disabled={isSubmitting}
+              >
+                Hủy
+              </Button>
+              <Button
+                type="submit"
+                size="sm"
+                disabled={isSubmitting}
+                className="bg-purple-600 hover:bg-purple-700 text-white font-medium gap-1.5"
+              >
+                {isSubmitting && <Loader2 className="size-3.5 animate-spin" />}
+                <span>Lưu thay đổi</span>
+              </Button>
+            </DialogFooter>
+          </form>
+        </Form>
       </DialogContent>
     </Dialog>
   );

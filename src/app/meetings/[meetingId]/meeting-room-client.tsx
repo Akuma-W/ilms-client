@@ -2,12 +2,14 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { LogLevel, setLogLevel } from 'livekit-client';
 import { LiveKitRoom, VideoConference, RoomAudioRenderer } from '@livekit/components-react';
 import '@livekit/components-styles';
 import { PhoneOff, Users, Loader2, Clock, ShieldCheck, AlertCircle, LogOut } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { formatDurationClock } from '@/lib/formatters';
 import { CloseMeetingModal } from '@/features/meetings/components/close-meeting-modal';
 import { MeetingAttendeesSheet } from '@/features/meetings/components/meeting-attendees-sheet';
 import { MeetingPrejoin } from '@/features/meetings/components/meeting-prejoin';
@@ -16,6 +18,7 @@ import {
   MeetingClosedDialog,
 } from '@/features/meetings/components/meeting-waiting-room';
 import { meetingsService } from '@/features/meetings/services/meetings.service';
+import { useMeetingHeartbeat } from '@/features/meetings/hooks/use-meeting-heartbeat';
 import type { MeetingAttendance, MeetingTokenResponse } from '@/types/meeting';
 import { useCurrentUser } from '@/features/user/hooks/use-current-user';
 
@@ -102,22 +105,41 @@ export function MeetingRoomClient({ meetingId }: MeetingRoomClientProps) {
     return () => clearInterval(interval);
   }, [isRoomNotStarted, meetingId]);
 
-  // 2. Timer tick for meeting duration
+  // Silence LiveKit SDK console.error noise during host-triggered DataChannel teardown
   useEffect(() => {
-    const timer = setInterval(() => {
-      setElapsedSeconds((prev) => prev + 1);
-    }, 1000);
-    return () => clearInterval(timer);
+    setLogLevel(LogLevel.silent);
+    return () => {
+      setLogLevel(LogLevel.warn);
+    };
   }, []);
 
-  const formatTime = (secs: number) => {
-    const m = Math.floor(secs / 60);
-    const s = secs % 60;
-    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
-  };
+  // 2. Track real elapsed seconds relative to official meeting session startTime
+  const sessionStartTime = joinData?.session?.startTime;
+  useEffect(() => {
+    if (!sessionStartTime) return;
+    const updateElapsed = () => {
+      const startMs = new Date(sessionStartTime).getTime();
+      const secs = Number.isNaN(startMs)
+        ? 0
+        : Math.max(0, Math.floor((Date.now() - startMs) / 1000));
+      setElapsedSeconds(secs);
+    };
+    const timer = setInterval(updateElapsed, 1000);
+    return () => clearInterval(timer);
+  }, [sessionStartTime]);
+
+  const isTeacher = currentUser?.role === 'teacher' || currentUser?.role === 'admin';
+
+  useMeetingHeartbeat({
+    meetingId,
+    active: Boolean(isPrejoinDone && joinData && !isTeacher && !isRoomClosedByHost && !isLeaving),
+  });
 
   const handleLeave = () => {
     setIsLeaving(true);
+    if (!isTeacher) {
+      void meetingsService.leaveMeeting(meetingId);
+    }
     if (joinData?.session.classId) {
       router.push(`/classes/${joinData.session.classId}/overview`);
     } else {
@@ -126,10 +148,10 @@ export function MeetingRoomClient({ meetingId }: MeetingRoomClientProps) {
   };
 
   const handleDisconnected = () => {
-    const isTeacherRole = currentUser?.role === 'teacher' || currentUser?.role === 'admin';
-    if (isTeacherRole) {
+    if (isTeacher) {
       handleLeave();
     } else {
+      void meetingsService.leaveMeeting(meetingId);
       setIsRoomClosedByHost(true);
     }
   };
@@ -189,7 +211,6 @@ export function MeetingRoomClient({ meetingId }: MeetingRoomClientProps) {
   }
 
   const session = joinData.session;
-  const isTeacher = currentUser?.role === 'teacher' || currentUser?.role === 'admin';
 
   // 3. Pre-join screen check
   if (!isPrejoinDone) {
@@ -224,7 +245,7 @@ export function MeetingRoomClient({ meetingId }: MeetingRoomClientProps) {
           <p className="text-[11px] text-zinc-400 flex items-center gap-2">
             <span className="flex items-center gap-1">
               <Clock className="size-3 text-zinc-500" />
-              <span>{formatTime(elapsedSeconds)}</span>
+              <span>{formatDurationClock(elapsedSeconds)}</span>
             </span>
             <span>•</span>
             <span className="flex items-center gap-1 text-emerald-400">
@@ -331,7 +352,6 @@ export function MeetingRoomClient({ meetingId }: MeetingRoomClientProps) {
         />
       )}
 
-      {/* Thông báo kết thúc phòng học trang trọng cho sinh viên */}
       <MeetingClosedDialog isOpen={isRoomClosedByHost} onLeave={handleLeave} />
     </div>
   );

@@ -1,3 +1,10 @@
+export interface MeetingAttendanceLogSegment {
+  joinedAt: string;
+  leftAt: string | null;
+  lastPingAt: string;
+  durationSeconds: number;
+}
+
 export interface MeetingSession {
   id: string;
   title: string;
@@ -5,6 +12,7 @@ export interface MeetingSession {
   roomName: string;
   startTime: string;
   endTime?: string | null;
+  expectedDurationSeconds?: number;
   isLive: boolean;
   isGraded: boolean;
   recordingUrl?: string | null;
@@ -24,7 +32,12 @@ export interface MeetingAttendance {
   identityCode?: string | null;
   avatarUrl?: string | null;
   joinedAt: string;
+  durationSeconds?: number | null;
   durationMinutes?: number | null;
+  leaveCount?: number;
+  attendanceRatePercent?: number;
+  expectedDurationSeconds?: number;
+  attendanceLogs?: MeetingAttendanceLogSegment[];
 }
 
 export interface MeetingTokenResponse {
@@ -42,6 +55,7 @@ export interface CreateMeetingInput {
   language?: 'vi' | 'en';
   isGraded?: boolean;
   recurringWeeks?: number;
+  expectedDurationSeconds?: number;
 }
 
 export interface UpdateMeetingInput {
@@ -49,6 +63,7 @@ export interface UpdateMeetingInput {
   description?: string;
   startTime?: string;
   isGraded?: boolean;
+  expectedDurationSeconds?: number;
 }
 
 export interface CloseMeetingInput {

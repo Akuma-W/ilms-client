@@ -70,6 +70,42 @@ export const meetingsService = {
     return res.data;
   },
 
+  // Sends 30s attendance heartbeat while student stays inside room
+  async sendHeartbeat(meetingId: string): Promise<void> {
+    try {
+      await clientApiClient(`/meetings/${meetingId}/heartbeat`, {
+        method: 'POST',
+      });
+    } catch {
+      // Ignore silent network glitches during live meetings
+    }
+  },
+
+  // Closes active attendance segment on intentional room exit
+  async leaveMeeting(meetingId: string): Promise<void> {
+    try {
+      await clientApiClient(`/meetings/${meetingId}/leave`, {
+        method: 'POST',
+      });
+    } catch {
+      // Ignore leave cleanup error
+    }
+  },
+
+  // Sends keepalive leave ping on tab unload so segment closes reliably
+  sendLeaveKeepalive(meetingId: string): void {
+    const apiBase = process.env.NEXT_PUBLIC_CLIENT_API_URL || 'http://localhost:5000/api/v1';
+    try {
+      void fetch(`${apiBase}/meetings/${meetingId}/leave`, {
+        method: 'POST',
+        keepalive: true,
+        credentials: 'include',
+      });
+    } catch {
+      // Ignore beacon errors
+    }
+  },
+
   // Closes an active meeting session with optional video recording link
   async closeMeeting(meetingId: string, input?: CloseMeetingInput): Promise<MeetingSession> {
     const res = await clientApiClient<MeetingSession>(`/meetings/${meetingId}/close`, {

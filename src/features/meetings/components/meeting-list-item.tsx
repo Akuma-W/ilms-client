@@ -111,7 +111,9 @@ export function MeetingListItem({
                     <span>Tham gia</span>
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent side="top">Tham gia phòng học ngay</TooltipContent>
+                <TooltipContent side="top" className="z-110">
+                  Tham gia phòng học ngay
+                </TooltipContent>
               </Tooltip>
 
               {isTeacher && (
@@ -126,7 +128,9 @@ export function MeetingListItem({
                       <PhoneOff className="size-3.5" />
                     </Button>
                   </TooltipTrigger>
-                  <TooltipContent side="top">Kết thúc buổi học trực tuyến</TooltipContent>
+                  <TooltipContent side="top" className="z-110">
+                    Kết thúc buổi học trực tuyến
+                  </TooltipContent>
                 </Tooltip>
               )}
             </>
@@ -145,7 +149,9 @@ export function MeetingListItem({
                   <span>Mở phòng họp</span>
                 </Button>
               </TooltipTrigger>
-              <TooltipContent side="top">Mở phòng và bắt đầu buổi học này sớm</TooltipContent>
+              <TooltipContent side="top" className="z-110">
+                Mở phòng và bắt đầu buổi học này sớm
+              </TooltipContent>
             </Tooltip>
           )}
 
@@ -160,7 +166,9 @@ export function MeetingListItem({
                 <CheckCircle2 className="size-3.5" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent side="top">Xem danh sách điểm danh</TooltipContent>
+            <TooltipContent side="top" className="z-110">
+              Xem danh sách điểm danh
+            </TooltipContent>
           </Tooltip>
 
           {isTeacher && (
@@ -176,7 +184,9 @@ export function MeetingListItem({
                     <Edit3 className="size-3.5" />
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent side="top">Chỉnh sửa thông tin buổi học</TooltipContent>
+                <TooltipContent side="top" className="z-110">
+                  Chỉnh sửa thông tin buổi học
+                </TooltipContent>
               </Tooltip>
 
               <Tooltip>
@@ -190,7 +200,9 @@ export function MeetingListItem({
                     <Trash2 className="size-3.5" />
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent side="top">Xóa buổi học trực tuyến</TooltipContent>
+                <TooltipContent side="top" className="z-110">
+                  Xóa buổi học trực tuyến
+                </TooltipContent>
               </Tooltip>
             </>
           )}
