@@ -6,6 +6,8 @@ import {
   Play,
   FileText,
   Presentation,
+  Image as ImageIcon,
+  BookOpen,
   Link as LinkIcon,
   ClipboardList,
   HelpCircle,
@@ -19,8 +21,10 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { getMaterialBadgeConfig, formatDateVi } from '../utils/resource.utils';
+import { getMaterialBadgeConfig } from '../utils/resource.utils';
+import { formatDateVi } from '@/lib/formatters';
 import { isDirectFileUrl, resolveStorageUrl } from '@/features/upload/utils/file.utils';
+import { materialsService } from '@/features/materials/services/materials.service';
 import { cn } from '@/lib/utils';
 import type { UnifiedResource } from '@/types/topic';
 
@@ -44,6 +48,10 @@ function ResourceIcon({ item }: { item: UnifiedResource }) {
         return <Presentation className="size-4.5 text-orange-500 shrink-0" />;
       case 'document':
         return <FileText className="size-4.5 text-emerald-500 shrink-0" />;
+      case 'image':
+        return <ImageIcon className="size-4.5 text-cyan-500 shrink-0" />;
+      case 'lesson':
+        return <BookOpen className="size-4.5 text-violet-500 shrink-0" />;
       default:
         return <LinkIcon className="size-4.5 text-purple-500 shrink-0" />;
     }
@@ -58,12 +66,16 @@ function ResourceIcon({ item }: { item: UnifiedResource }) {
   if (item.kind === 'assignment') {
     return <ClipboardList className="size-4.5 text-amber-500 shrink-0" />;
   }
-  return <HelpCircle className="size-4.5 text-indigo-500 shrink-0" />;
+  if (item.kind === 'quiz') {
+    return <HelpCircle className="size-4.5 text-indigo-500 shrink-0" />;
+  }
+  return <></>;
 }
 
 function ResourceBadges({ item }: { item: UnifiedResource }) {
   if (item.kind === 'material') {
     const badge = getMaterialBadgeConfig(item.data.materialType);
+    const pct = item.data.progressPercent ?? (item.data.isCompleted ? 100 : 0);
     return (
       <div className="flex items-center gap-1.5 flex-wrap">
         <span
@@ -71,12 +83,16 @@ function ResourceBadges({ item }: { item: UnifiedResource }) {
         >
           {badge.label}
         </span>
-        {item.data.isCompleted && (
-          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-semibold rounded border bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30">
+        {pct >= 100 ? (
+          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 text-xs font-semibold rounded border bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30">
             <CheckCircle2 className="size-3" />
             Đã hoàn thành
           </span>
-        )}
+        ) : pct > 0 ? (
+          <span className="px-1.5 py-0.5 text-xs font-semibold rounded border bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border-cyan-500/30">
+            {pct}%
+          </span>
+        ) : null}
       </div>
     );
   }
@@ -179,8 +195,15 @@ export function ResourceCard({
   const title = item.data.title;
   const isRefFile = item.kind === 'reference' && isDirectFileUrl(item.data.url);
 
+  const description =
+    item.kind === 'material' || item.kind === 'reference'
+      ? item.data.description?.trim()
+      : undefined;
+
   const handleCardClick = () => {
-    if (item.kind === 'material' || item.kind === 'reference') {
+    if (item.kind === 'material') {
+      router.push(`/classes/${classId}/materials/${item.data.id}`);
+    } else if (item.kind === 'reference') {
       onPreview?.(item);
     } else if (item.kind === 'assignment') {
       router.push(`/classes/${classId}/assignments/${item.data.id}`);
@@ -208,6 +231,14 @@ export function ResourceCard({
           >
             {title}
           </p>
+          {description && (
+            <p
+              className="text-xs text-muted-foreground line-clamp-2 mt-0.5 leading-relaxed"
+              title={description}
+            >
+              {description}
+            </p>
+          )}
           <div className="flex items-center gap-2 mt-0.5">
             <ResourceBadges item={item} />
             {item.kind === 'assignment' && item.data.dueAt && (
@@ -241,14 +272,29 @@ export function ResourceCard({
           <>
             {item.data.externalUrl ? (
               <ActionBtn icon={ExternalLink} tooltip="Mở liên kết" href={item.data.externalUrl} />
-            ) : (
-              <ActionBtn
-                icon={Download}
-                tooltip="Tải tệp tin"
-                href={resolveStorageUrl(item.data.fileUrl) || '#'}
-                download={true}
-              />
-            )}
+            ) : item.data.fileUrl ? (
+              <Button
+                asChild
+                variant="ghost"
+                size="icon"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  void materialsService.trackMaterialDownload(item.data.id);
+                }}
+                className="size-7 text-muted-foreground hover:text-foreground"
+              >
+                <a
+                  href={resolveStorageUrl(item.data.fileUrl) || '#'}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  download={true}
+                  title="Tải tệp tin"
+                >
+                  <Download className="size-3.5" />
+                  <span className="sr-only">Tải tệp tin</span>
+                </a>
+              </Button>
+            ) : null}
           </>
         )}
 

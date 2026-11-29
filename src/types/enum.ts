@@ -37,6 +37,8 @@ export const FileType = {
   link: 'link',
   slide: 'slide',
   document: 'document',
+  image: 'image',
+  lesson: 'lesson',
 } as const;
 
 export type FileType = (typeof FileType)[keyof typeof FileType];

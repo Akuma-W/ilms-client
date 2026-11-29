@@ -1,8 +1,10 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { Bookmark, Edit } from 'lucide-react';
 import { toast } from 'sonner';
-import { Bookmark, Edit, FileText } from 'lucide-react';
+import { ResourceBatchShell, useResourceStaging } from '@/components/resources';
+import { Button } from '@/components/ui/button';
 import {
   Dialog,
   DialogContent,
@@ -11,24 +13,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
-import {
-  ResourceDropzone,
-  ResourceLinkInput,
-  ResourceBatchToolbar,
-  ResourceQueueRow,
-  ResourceTopicSelect,
-} from '@/components/resources';
-import {
-  formatFileSize,
-  inferMaterialTypeFromFileName,
-  getBaseFileName,
-  isDirectFileUrl,
-} from '@/features/upload/utils/file.utils';
 import { uploadService } from '@/features/upload/services/upload.service';
-import { referencesService } from '../services/references.service';
+import { isDirectFileUrl } from '@/features/upload/utils/file.utils';
+import type { Reference } from '@/types/reference';
 import type { Topic } from '@/types/topic';
-import type { Reference, StagedReferenceItem } from '@/types/reference';
+import { referencesService } from '../services/references.service';
 
 interface ReferenceModalProps {
   topicId?: string;
@@ -40,9 +29,7 @@ interface ReferenceModalProps {
   onSuccess: () => void;
 }
 
-/**
- * Unified modal for creating and editing references with file/link replacement.
- */
+// Unified modal for batch adding or editing references powered by shared ResourceBatchShell
 export function ReferenceModal({
   topicId,
   topics = [],
@@ -54,8 +41,22 @@ export function ReferenceModal({
 }: ReferenceModalProps) {
   const isEdit = mode === 'edit';
   const [selectedTopicId, setSelectedTopicId] = useState<string>(topicId || (topics[0]?.id ?? ''));
-  const [stagedItems, setStagedItems] = useState<StagedReferenceItem[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const {
+    stagedItems,
+    setStagedItems,
+    handleFilesAdded,
+    handleLinkAdded,
+    handleTitleChange,
+    handleDescriptionChange,
+    handleRemoveItem,
+    handleApplyBatchTitle,
+    updateItemStatus,
+  } = useResourceStaging({
+    singleMode: isEdit,
+    defaultLinkLabel: 'Tài liệu tham khảo',
+  });
 
   useEffect(() => {
     if (topicId) setSelectedTopicId(topicId);
@@ -65,14 +66,16 @@ export function ReferenceModal({
   useEffect(() => {
     if (!isOpen) return;
     if (isEdit && initialData) {
+      const isFile = isDirectFileUrl(initialData.url);
       setStagedItems([
         {
           id: initialData.id,
           title: initialData.title,
-          url: initialData.url,
-          description: initialData.description,
-          subtitle: initialData.description || initialData.url,
-          isFile: isDirectFileUrl(initialData.url),
+          materialType: isFile ? 'document' : 'link',
+          description: initialData.description || '',
+          fileUrl: isFile ? initialData.url : undefined,
+          externalUrl: isFile ? undefined : initialData.url,
+          subtitle: initialData.url,
           progress: 100,
           status: 'idle',
         },
@@ -81,69 +84,7 @@ export function ReferenceModal({
     } else {
       setStagedItems([]);
     }
-  }, [isOpen, isEdit, initialData]);
-
-  const handleFilesAdded = (files: File[]) => {
-    if (files.length === 0) return;
-    if (isEdit) {
-      const file = files[0];
-      setStagedItems([
-        {
-          id: initialData?.id || `${Date.now()}`,
-          file,
-          title: stagedItems[0]?.title || getBaseFileName(file.name),
-          url: '',
-          isFile: true,
-          fileSizeFormatted: formatFileSize(file.size),
-          subtitle: `Tệp mới: ${file.name} (${formatFileSize(file.size)})`,
-          progress: 0,
-          status: 'idle',
-        },
-      ]);
-      return;
-    }
-    const newItems: StagedReferenceItem[] = files.map((file) => ({
-      id: `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
-      file,
-      title: getBaseFileName(file.name),
-      url: '',
-      isFile: true,
-      fileSizeFormatted: formatFileSize(file.size),
-      subtitle: `Tệp tải lên (${formatFileSize(file.size)})`,
-      progress: 0,
-      status: 'idle',
-    }));
-    setStagedItems((prev) => [...prev, ...newItems]);
-  };
-
-  const handleLinkAdded = (url: string, customTitle?: string, description?: string) => {
-    const domain = new URL(url).hostname;
-    const title = customTitle || `Tài liệu tham khảo (${domain})`;
-    const newItem: StagedReferenceItem = {
-      id: initialData?.id || `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
-      title: stagedItems[0]?.title || title,
-      url,
-      description: description ?? stagedItems[0]?.description,
-      isFile: false,
-      subtitle: description || url,
-      progress: 100,
-      status: 'idle',
-    };
-    if (isEdit) {
-      setStagedItems([newItem]);
-      return;
-    }
-    setStagedItems((prev) => [...prev, newItem]);
-  };
-
-  const handleApplyBatchTitle = (commonTitle: string, numbered: boolean) => {
-    setStagedItems((prev) =>
-      prev.map((item, idx) => ({
-        ...item,
-        title: numbered ? `${commonTitle} (Phần ${idx + 1})` : commonTitle,
-      })),
-    );
-  };
+  }, [isOpen, isEdit, initialData, setStagedItems]);
 
   const handleClose = () => {
     if (isSubmitting) return;
@@ -151,15 +92,17 @@ export function ReferenceModal({
     setStagedItems([]);
   };
 
-  const uploadItemFile = async (item: StagedReferenceItem): Promise<string> => {
-    if (!item.file) return item.url;
-    const formData = new FormData();
-    formData.append('file', item.file);
-    const res = await uploadService.uploadFile(formData, 'references');
-    if (!res.success || !res.data?.url) {
-      throw new Error(res.message || 'Lỗi tải lên MinIO');
+  const resolveUrl = async (item: (typeof stagedItems)[0]): Promise<string> => {
+    if (item.file) {
+      const formData = new FormData();
+      formData.append('file', item.file);
+      const res = await uploadService.uploadFile(formData, 'references');
+      if (!res.success || !res.data?.url) throw new Error(res.message || 'Lỗi tải lên MinIO');
+      return res.data.key || res.data.url;
     }
-    return res.data.key || res.data.url;
+    const val = item.externalUrl || item.fileUrl;
+    if (!val) throw new Error('Thiếu URL tài liệu tham khảo');
+    return val;
   };
 
   const handleSubmit = async () => {
@@ -169,40 +112,31 @@ export function ReferenceModal({
       return;
     }
     if (stagedItems.length === 0) {
-      toast.error(
-        isEdit
-          ? 'Vui lòng chọn hoặc tải lên tệp/link tham khảo'
-          : 'Vui lòng thêm ít nhất một tệp hoặc liên kết tham khảo',
-      );
+      toast.error('Vui lòng thêm ít nhất một tệp hoặc liên kết tham khảo');
       return;
     }
 
     setIsSubmitting(true);
 
     if (isEdit && initialData) {
+      const item = stagedItems[0];
       try {
-        const item = stagedItems[0];
-        setStagedItems([{ ...item, status: 'uploading', progress: 30 }]);
-        const finalUrl = await uploadItemFile(item);
-        setStagedItems([{ ...item, progress: 80 }]);
-
+        updateItemStatus(item.id, { status: 'uploading', progress: 30 });
+        const finalUrl = await resolveUrl(item);
+        updateItemStatus(item.id, { progress: 80 });
         await referencesService.updateReference(initialData.id, {
           title: item.title,
           url: finalUrl,
-          description: item.description,
+          description: item.description?.trim() || undefined,
         });
-
         toast.success('Cập nhật tài liệu tham khảo thành công!');
         onSuccess();
         handleClose();
       } catch (err) {
-        setStagedItems((prev) =>
-          prev.map((i) => ({
-            ...i,
-            status: 'error',
-            error: err instanceof Error ? err.message : 'Lỗi khi cập nhật',
-          })),
-        );
+        updateItemStatus(item.id, {
+          status: 'error',
+          error: err instanceof Error ? err.message : 'Lỗi khi cập nhật',
+        });
         toast.error('Cập nhật tài liệu tham khảo thất bại');
       } finally {
         setIsSubmitting(false);
@@ -213,30 +147,21 @@ export function ReferenceModal({
     let successCount = 0;
     for (const item of stagedItems) {
       try {
-        setStagedItems((prev) =>
-          prev.map((i) => (i.id === item.id ? { ...i, status: 'uploading', progress: 30 } : i)),
-        );
-        const finalUrl = await uploadItemFile(item);
-        setStagedItems((prev) => prev.map((i) => (i.id === item.id ? { ...i, progress: 80 } : i)));
-
+        updateItemStatus(item.id, { status: 'uploading', progress: 30 });
+        const finalUrl = await resolveUrl(item);
+        updateItemStatus(item.id, { progress: 80 });
         await referencesService.createReference(targetTopicId, {
           title: item.title,
           url: finalUrl,
-          description: item.description,
+          description: item.description?.trim() || undefined,
         });
-
-        setStagedItems((prev) =>
-          prev.map((i) => (i.id === item.id ? { ...i, status: 'success', progress: 100 } : i)),
-        );
-        successCount++;
+        updateItemStatus(item.id, { status: 'success', progress: 100 });
+        successCount += 1;
       } catch (err) {
-        setStagedItems((prev) =>
-          prev.map((i) =>
-            i.id === item.id
-              ? { ...i, status: 'error', error: err instanceof Error ? err.message : 'Lỗi khi lưu' }
-              : i,
-          ),
-        );
+        updateItemStatus(item.id, {
+          status: 'error',
+          error: err instanceof Error ? err.message : 'Lỗi khi lưu',
+        });
       }
     }
 
@@ -273,131 +198,48 @@ export function ReferenceModal({
           </div>
         </DialogHeader>
 
-        {/* Scrollable Body */}
         <div className="flex-1 overflow-y-auto py-3 space-y-3 pr-1">
-          <ResourceTopicSelect
+          <ResourceBatchShell
+            topicId={topicId}
             topics={topics}
             selectedTopicId={selectedTopicId}
             onTopicChange={setSelectedTopicId}
+            stagedItems={stagedItems}
+            onFilesSelected={(files) => handleFilesAdded(files)}
+            onAddLink={(url, title) => handleLinkAdded(url, title)}
+            onApplyBatchTitle={handleApplyBatchTitle}
+            onTitleChange={handleTitleChange}
+            onDescriptionChange={handleDescriptionChange}
+            descriptionPlaceholder="Ghi chú thêm cho tài liệu tham khảo (tùy chọn)..."
+            onRemoveItem={handleRemoveItem}
+            onClearAll={() => setStagedItems([])}
+            isEdit={isEdit}
             disabled={isSubmitting}
-            isReadOnly={Boolean(topicId || isEdit)}
+            dropzoneHint="Tải lên tài liệu tham khảo PDF, EPUB, Word, Slide... (tối đa 50MB)"
+            linkPlaceholder="https://wikipedia.org/... hoặc liên kết tài liệu đọc thêm"
+            queueHeaderLabel="Tài liệu tham khảo"
           />
-
-          {/* Dual Input Zone */}
-          {(!isEdit || stagedItems.length === 0) && (
-            <div className="space-y-2">
-              <ResourceDropzone
-                onFilesSelected={handleFilesAdded}
-                disabled={isSubmitting}
-                multiple={!isEdit}
-                hintText={
-                  isEdit
-                    ? 'Kéo thả hoặc bấm để chọn tệp tài liệu tham khảo mới (PDF, Word, Slide...)'
-                    : 'Tải lên tài liệu tham khảo PDF, EPUB, Word, Slide... (tối đa 50MB)'
-                }
-              />
-              <ResourceLinkInput
-                onAddLink={handleLinkAdded}
-                disabled={isSubmitting}
-                showDescription={true}
-                placeholder={
-                  isEdit
-                    ? 'Dán liên kết tài liệu đọc thêm mới...'
-                    : 'https://wikipedia.org/... hoặc liên kết tài liệu đọc thêm'
-                }
-              />
-            </div>
-          )}
-
-          {/* Staging Queue */}
-          <div className="space-y-2 pt-1">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1.5">
-                <FileText className="size-3.5 text-muted-foreground" />
-                <span className="text-xs font-semibold text-foreground">
-                  {isEdit
-                    ? 'Tài liệu tham khảo'
-                    : `Danh sách tài liệu tham khảo (${stagedItems.length})`}
-                </span>
-              </div>
-              {isEdit && stagedItems.length > 0 && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  disabled={isSubmitting}
-                  onClick={() => setStagedItems([])}
-                  className="text-xs h-6 px-2 text-emerald-600 dark:text-emerald-400 hover:text-emerald-700"
-                >
-                  Thay đổi tệp/link khác
-                </Button>
-              )}
-            </div>
-
-            {!isEdit && (
-              <ResourceBatchToolbar
-                itemCount={stagedItems.length}
-                onApplyBatchTitle={handleApplyBatchTitle}
-                disabled={isSubmitting}
-              />
-            )}
-
-            {stagedItems.length === 0 ? (
-              <div className="p-4 rounded-xl border border-dashed border-border/70 bg-muted/10 text-center text-xs text-muted-foreground">
-                {isEdit
-                  ? 'Chưa có tài liệu. Hãy kéo thả tệp mới hoặc dán liên kết phía trên để thay thế.'
-                  : 'Chưa có tài liệu tham khảo nào. Hãy tải tệp hoặc dán liên kết phía trên.'}
-              </div>
-            ) : (
-              <div className="space-y-1.5 max-h-56 overflow-y-auto pr-0.5">
-                {stagedItems.map((item) => (
-                  <ResourceQueueRow
-                    key={item.id}
-                    id={item.id}
-                    title={item.title}
-                    materialType={
-                      item.isFile ? inferMaterialTypeFromFileName(item.title) : undefined
-                    }
-                    subtitle={item.subtitle}
-                    progress={item.progress}
-                    status={item.status}
-                    error={item.error}
-                    disabled={isSubmitting}
-                    onTitleChange={(newTitle) =>
-                      setStagedItems((prev) =>
-                        prev.map((i) => (i.id === item.id ? { ...i, title: newTitle } : i)),
-                      )
-                    }
-                    onRemove={() => setStagedItems((prev) => prev.filter((i) => i.id !== item.id))}
-                  />
-                ))}
-              </div>
-            )}
-          </div>
         </div>
 
-        {/* Dialog Footer */}
         <DialogFooter className="gap-2 pt-3 border-t border-border/50 shrink-0">
           <Button
+            type="button"
             variant="outline"
             size="sm"
-            className="rounded-lg text-xs h-8.5"
             onClick={handleClose}
             disabled={isSubmitting}
+            className="text-xs"
           >
             Hủy
           </Button>
           <Button
+            type="button"
             size="sm"
-            className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs h-8.5 px-4 font-medium"
             onClick={handleSubmit}
-            disabled={isSubmitting || stagedItems.length === 0 || (!topicId && topics.length === 0)}
+            disabled={isSubmitting}
+            className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs"
           >
-            {isSubmitting
-              ? 'Đang tải lên...'
-              : isEdit
-                ? 'Lưu thay đổi'
-                : `Lưu ${stagedItems.length} tài liệu`}
+            {isSubmitting ? 'Đang lưu...' : isEdit ? 'Lưu thay đổi' : 'Lưu tài liệu'}
           </Button>
         </DialogFooter>
       </DialogContent>

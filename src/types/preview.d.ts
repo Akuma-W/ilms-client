@@ -12,6 +12,7 @@ export interface PreviewItem {
   badgeText?: string;
   badgeBorder?: string;
   topicTitle?: string;
+  detailHref?: string;
   createdAt?: string | Date | null;
   materials?: PreviewItem[];
 }

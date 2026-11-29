@@ -15,7 +15,7 @@ export const classesLocales = {
     tabs: {
       overview: 'Tổng quan',
       info: 'Thông tin',
-      materials: 'Tài liệu bài giảng',
+      materials: 'Học liệu',
       assignments: 'Bài tập',
       quizzes: 'Bài trắc nghiệm',
       forums: 'Diễn đàn',

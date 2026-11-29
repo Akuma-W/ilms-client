@@ -6,12 +6,11 @@ import useSWR from 'swr';
 import { BookOpen } from 'lucide-react';
 import { toast } from 'sonner';
 import { CreateTopicModal } from '@/features/topics/components/create-topic-modal';
-import { TopicModal } from '@/features/topics/components/topic-modal';
+import {
+  ClassResourceModals,
+  type ClassResourceDeleteState,
+} from '@/features/topics/components/class-resource-modals';
 import { TopicItem } from '@/features/topics/components/topic-item';
-import { ResourcePreviewModal } from '@/features/topics/components/resource-preview-modal';
-import { MaterialModal } from '@/features/materials/components/material-modal';
-import { ReferenceModal } from '@/features/references/components/reference-modal';
-import { ConfirmDeleteModal } from '@/components/common/confirm-delete-modal';
 import { ClassTabToolbar } from '@/features/classes/components/layout/class-tab-toolbar';
 import { topicsService } from '@/features/topics/services/topics.service';
 import { materialsService } from '@/features/materials/services/materials.service';
@@ -43,12 +42,15 @@ export function OverviewClient({
   const [searchQuery, setSearchQuery] = useState('');
   const [previewResource, setPreviewResource] = useState<UnifiedResource | null>(null);
 
-  const [materialModal, setMaterialModal] = useState<{
+  const [createMaterialState, setCreateMaterialState] = useState<{
     isOpen: boolean;
-    mode: 'create' | 'edit';
     topicId?: string;
-    material?: Material | null;
-  }>({ isOpen: false, mode: 'create' });
+  }>({ isOpen: false });
+
+  const [editMaterialState, setEditMaterialState] = useState<{
+    isOpen: boolean;
+    material: Material | null;
+  }>({ isOpen: false, material: null });
 
   const [referenceModal, setReferenceModal] = useState<{
     isOpen: boolean;
@@ -63,13 +65,7 @@ export function OverviewClient({
     topic?: Topic | null;
   }>({ isOpen: false, mode: 'create', topic: null });
 
-  const [deleteModal, setDeleteModal] = useState<{
-    isOpen: boolean;
-    type: 'material' | 'reference' | 'topic';
-    id: string;
-    name: string;
-    isDeleting: boolean;
-  }>({
+  const [deleteModal, setDeleteModal] = useState<ClassResourceDeleteState>({
     isOpen: false,
     type: 'material',
     id: '',
@@ -119,18 +115,13 @@ export function OverviewClient({
     } else if (type === 'quiz') {
       router.push(`/classes/${classId}/quizzes?topicId=${topicId}`);
     } else {
-      setMaterialModal({ isOpen: true, mode: 'create', topicId, material: null });
+      setCreateMaterialState({ isOpen: true, topicId });
     }
   };
 
   const handleEditResource = (resource: UnifiedResource) => {
     if (resource.kind === 'material') {
-      setMaterialModal({
-        isOpen: true,
-        mode: 'edit',
-        topicId: resource.data.topicId,
-        material: resource.data,
-      });
+      setEditMaterialState({ isOpen: true, material: resource.data });
     } else if (resource.kind === 'reference') {
       setReferenceModal({
         isOpen: true,
@@ -272,81 +263,32 @@ export function OverviewClient({
               onEditResource={handleEditResource}
               onDeleteResource={handleDeleteResource}
               onDeleteTopic={handleDeleteTopic}
-              onPreviewResource={(item) => {
-                setPreviewResource(item);
-                if (item.kind === 'material' && currentUser?.role === 'student') {
-                  materialsService.trackMaterialProgress(item.data.id, true).catch(() => {});
-                }
-              }}
+              onPreviewResource={(item) => setPreviewResource(item)}
             />
           ))}
         </div>
       )}
 
-      {/* 3. Resource Preview Modal */}
-      <ResourcePreviewModal
-        resource={previewResource}
-        isOpen={Boolean(previewResource)}
-        onOpenChange={(open) => !open && setPreviewResource(null)}
-      />
-
-      {/* 4. Material Modal (Unified Create & Edit) */}
-      <MaterialModal
-        topicId={materialModal.topicId}
-        topics={topics}
-        isOpen={materialModal.isOpen}
-        mode={materialModal.mode}
-        initialData={materialModal.material}
-        onOpenChange={(open) => setMaterialModal((prev) => ({ ...prev, isOpen: open }))}
-        onSuccess={() => mutate()}
-      />
-
-      {/* 5. Reference Modal (Unified Create & Edit) */}
-      <ReferenceModal
-        topicId={referenceModal.topicId}
-        topics={topics}
-        isOpen={referenceModal.isOpen}
-        mode={referenceModal.mode}
-        initialData={referenceModal.reference}
-        onOpenChange={(open) => setReferenceModal((prev) => ({ ...prev, isOpen: open }))}
-        onSuccess={() => mutate()}
-      />
-
-      {/* 6. Universal Confirm Delete Modal */}
-      <ConfirmDeleteModal
-        isOpen={deleteModal.isOpen}
-        onOpenChange={(open) => setDeleteModal((prev) => ({ ...prev, isOpen: open }))}
-        title={
-          deleteModal.type === 'topic'
-            ? 'Xác nhận xóa chủ đề'
-            : deleteModal.type === 'material'
-              ? 'Xác nhận xóa bài giảng'
-              : 'Xác nhận xóa tài liệu tham khảo'
-        }
-        description={
-          deleteModal.type === 'topic'
-            ? 'Toàn bộ bài giảng và tài liệu học tập thuộc chủ đề này sẽ bị xóa vĩnh viễn.'
-            : undefined
-        }
-        itemTypeLabel={
-          deleteModal.type === 'topic'
-            ? 'chủ đề bài học'
-            : deleteModal.type === 'material'
-              ? 'bài giảng học tập'
-              : 'tài liệu tham khảo'
-        }
-        itemName={deleteModal.name}
-        isDeleting={deleteModal.isDeleting}
-        onConfirm={handleConfirmDelete}
-      />
-
-      {/* 7. Topic Modal (Create & Edit) */}
-      <TopicModal
+      <ClassResourceModals
         classId={classId}
-        isOpen={topicModal.isOpen}
-        mode={topicModal.mode}
-        initialData={topicModal.topic}
-        onOpenChange={(open) => setTopicModal((prev) => ({ ...prev, isOpen: open }))}
+        topics={topics}
+        previewResource={previewResource}
+        onClearPreview={() => setPreviewResource(null)}
+        createMaterialState={createMaterialState}
+        onCreateMaterialOpenChange={(open) =>
+          setCreateMaterialState((prev) => ({ ...prev, isOpen: open }))
+        }
+        editMaterialState={editMaterialState}
+        onEditMaterialOpenChange={(open) =>
+          setEditMaterialState((prev) => ({ ...prev, isOpen: open }))
+        }
+        referenceModal={referenceModal}
+        onReferenceOpenChange={(open) => setReferenceModal((prev) => ({ ...prev, isOpen: open }))}
+        topicModal={topicModal}
+        onTopicOpenChange={(open) => setTopicModal((prev) => ({ ...prev, isOpen: open }))}
+        deleteModal={deleteModal}
+        onDeleteOpenChange={(open) => setDeleteModal((prev) => ({ ...prev, isOpen: open }))}
+        onConfirmDelete={handleConfirmDelete}
         onSuccess={() => mutate()}
       />
     </div>

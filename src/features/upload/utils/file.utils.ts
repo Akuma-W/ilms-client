@@ -1,9 +1,6 @@
 import { FileType } from '@/types/enum';
 
-/**
- * File utility functions for uploading, formatting, and type inference.
- */
-
+// Formats a byte count into a human-readable size string
 export function formatFileSize(bytes?: number | null): string {
   if (!bytes || bytes <= 0) return '';
   const units = ['B', 'KB', 'MB', 'GB'];
@@ -16,6 +13,7 @@ export function formatFileSize(bytes?: number | null): string {
   return `${size.toFixed(unitIndex === 0 ? 0 : 1)} ${units[unitIndex]}`;
 }
 
+// Checks whether a URL or storage proxy path targets a downloadable/viewable file extension
 export function isDirectFileUrl(url?: string | null): boolean {
   if (!url || typeof url !== 'string') return false;
   const target = url.includes('path=')
@@ -43,6 +41,7 @@ export function isDirectFileUrl(url?: string | null): boolean {
   return fileExtensions.some((ext) => cleanUrl.endsWith(ext));
 }
 
+// Infers Material FileType enum from a filename extension or external URL host
 export function inferMaterialTypeFromFileName(fileName: string): FileType {
   const cleanName = fileName.split('?')[0].toLowerCase();
 
@@ -60,9 +59,20 @@ export function inferMaterialTypeFromFileName(fileName: string): FileType {
     return 'video' as FileType;
   }
   if (
+    cleanName.endsWith('.jpg') ||
+    cleanName.endsWith('.jpeg') ||
+    cleanName.endsWith('.png') ||
+    cleanName.endsWith('.webp') ||
+    cleanName.endsWith('.gif') ||
+    cleanName.endsWith('.svg')
+  ) {
+    return 'image' as FileType;
+  }
+  if (
     cleanName.endsWith('.doc') ||
     cleanName.endsWith('.docx') ||
     cleanName.endsWith('.txt') ||
+    cleanName.endsWith('.md') ||
     cleanName.endsWith('.odt')
   ) {
     return 'document' as FileType;
@@ -77,15 +87,14 @@ export function inferMaterialTypeFromFileName(fileName: string): FileType {
   return 'document' as FileType;
 }
 
+// Strips the trailing file extension from a filename
 export function getBaseFileName(fileName: string): string {
   const lastDotIndex = fileName.lastIndexOf('.');
   if (lastDotIndex <= 0) return fileName;
   return fileName.substring(0, lastDotIndex);
 }
 
-/**
- * Resolves a storage key, relative path, or legacy MinIO/external URL to a reachable endpoint.
- */
+// Resolves a storage key, relative path, or legacy MinIO/external URL to a reachable endpoint
 export function resolveStorageUrl(urlOrPath?: string | null): string {
   if (!urlOrPath || typeof urlOrPath !== 'string') return '';
   const trimmed = urlOrPath.trim();
@@ -95,12 +104,12 @@ export function resolveStorageUrl(urlOrPath?: string | null): string {
 
   const apiBase = process.env.NEXT_PUBLIC_CLIENT_API_URL || 'http://localhost:5000/api/v1';
 
-  // Already a storage proxy URL
+  // Keep existing storage proxy URLs unchanged
   if (trimmed.includes('/storage/file?path=')) {
     return trimmed;
   }
 
-  // Check if it's an HTTP/HTTPS URL
+  // Normalize HTTP/HTTPS URLs: rewrite legacy MinIO/bucket links to backend proxy
   if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
     try {
       const parsed = new URL(trimmed);
@@ -114,7 +123,7 @@ export function resolveStorageUrl(urlOrPath?: string | null): string {
       const hasBucketPath =
         parsed.pathname.includes('/keiverse/') || parsed.pathname.includes('/ilms-bucket/');
 
-      // If it's a legacy MinIO presigned or direct link saved in DB, extract object key
+      // Extract relative object key from legacy MinIO URL
       if (isMinioHost || hasMinioSignature || hasBucketPath) {
         const rawPath = parsed.pathname.replace(/^\/+/, '');
         const segments = rawPath.split('/');
@@ -128,21 +137,19 @@ export function resolveStorageUrl(urlOrPath?: string | null): string {
         return `${apiBase}/storage/file?path=${encodeURIComponent(cleanObjectKey)}`;
       }
 
-      // Truly external URL (YouTube, Google Drive, web reference, etc.)
+      // Return genuinely external URLs (YouTube, Google Drive, web references) untouched
       return trimmed;
     } catch {
       return trimmed;
     }
   }
 
-  // Relative storage path/key (e.g. 'materials/123.pdf', 'assignments/abc.docx')
+  // Prefix relative storage keys (e.g. 'materials/123.pdf') with backend storage proxy
   const cleanPath = trimmed.split('?')[0].replace(/^\/+/, '');
   return `${apiBase}/storage/file?path=${encodeURIComponent(cleanPath)}`;
 }
 
-/**
- * Returns a human-friendly file name without query parameters and timestamp prefixes.
- */
+// Extracts a clean display file name without query params or UUID/timestamp prefixes
 export function getCleanDisplayName(urlOrPath?: string | null, fallbackName?: string): string {
   if (fallbackName && fallbackName.trim()) return fallbackName.trim();
   if (!urlOrPath) return 'Tệp đính kèm';

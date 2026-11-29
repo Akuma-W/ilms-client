@@ -11,6 +11,7 @@ import {
   Loader2,
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { FileType } from '@/types/enum';
@@ -21,10 +22,13 @@ interface ResourceQueueRowProps {
   title: string;
   materialType?: FileType;
   subtitle?: string;
+  description?: string;
+  descriptionPlaceholder?: string;
   progress?: number;
   status?: 'idle' | 'uploading' | 'success' | 'error';
   error?: string;
   onTitleChange: (newTitle: string) => void;
+  onDescriptionChange?: (newDescription: string) => void;
   onRemove: () => void;
   disabled?: boolean;
 }
@@ -44,24 +48,25 @@ function ItemIcon({ materialType }: { materialType?: FileType }) {
   }
 }
 
-/**
- * Single item row in the staging queue.
- */
+// Single item row in the staging queue
 export function ResourceQueueRow({
   title,
   materialType,
   subtitle,
+  description,
+  descriptionPlaceholder,
   progress = 0,
   status = 'idle',
   error,
   onTitleChange,
+  onDescriptionChange,
   onRemove,
   disabled = false,
 }: ResourceQueueRowProps) {
   return (
     <div
       className={cn(
-        'flex items-center gap-2.5 p-2.5 rounded-xl border transition-colors',
+        'flex items-start gap-2.5 p-2.5 rounded-xl border transition-colors',
         status === 'error'
           ? 'border-destructive/40 bg-destructive/5'
           : status === 'success'
@@ -69,11 +74,11 @@ export function ResourceQueueRow({
             : 'border-border/80 bg-background/80 hover:border-border',
       )}
     >
-      <div className="flex items-center justify-center size-8 rounded-lg bg-muted shrink-0">
+      <div className="flex items-center justify-center size-8 rounded-lg bg-muted shrink-0 mt-0.5">
         <ItemIcon materialType={materialType} />
       </div>
 
-      <div className="flex-1 min-w-0 space-y-1">
+      <div className="flex-1 min-w-0 space-y-1.5">
         <div className="flex items-center gap-2">
           <Input
             type="text"
@@ -87,6 +92,19 @@ export function ResourceQueueRow({
 
         {subtitle && (
           <p className="text-[11px] text-muted-foreground truncate pl-0.5">{subtitle}</p>
+        )}
+
+        {onDescriptionChange && (
+          <Textarea
+            value={description ?? ''}
+            onChange={(e) => onDescriptionChange(e.target.value)}
+            disabled={disabled || status === 'uploading'}
+            placeholder={
+              descriptionPlaceholder || 'Mô tả hoặc hướng dẫn cho học liệu (tùy chọn)...'
+            }
+            rows={2}
+            className="field-sizing-fixed h-14 resize-none overflow-y-auto text-xs bg-background/60"
+          />
         )}
 
         {status === 'uploading' && (
@@ -103,7 +121,7 @@ export function ResourceQueueRow({
         )}
       </div>
 
-      <div className="flex items-center gap-1 shrink-0">
+      <div className="flex items-center gap-1 shrink-0 mt-0.5">
         {status === 'uploading' && <Loader2 className="size-4 text-emerald-500 animate-spin" />}
         {status === 'success' && <CheckCircle2 className="size-4 text-emerald-500" />}
         {status === 'error' && <AlertCircle className="size-4 text-destructive" />}
@@ -116,7 +134,7 @@ export function ResourceQueueRow({
               size="icon"
               onClick={onRemove}
               disabled={disabled || status === 'uploading'}
-              className="size-7 text-muted-foreground hover:text-destructive hover:bg-destructive/10 cursor-pointer"
+              className="size-7 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
             >
               <Trash2 className="size-3.5" />
               <span className="sr-only">Xóa khỏi danh sách</span>

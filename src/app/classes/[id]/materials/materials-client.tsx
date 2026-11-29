@@ -5,11 +5,10 @@ import useSWR from 'swr';
 import { BookOpen, FileText } from 'lucide-react';
 import { toast } from 'sonner';
 import { TopicItem } from '@/features/topics/components/topic-item';
-import { TopicModal } from '@/features/topics/components/topic-modal';
-import { ResourcePreviewModal } from '@/features/topics/components/resource-preview-modal';
-import { MaterialModal } from '@/features/materials/components/material-modal';
-import { ReferenceModal } from '@/features/references/components/reference-modal';
-import { ConfirmDeleteModal } from '@/components/common/confirm-delete-modal';
+import {
+  ClassResourceModals,
+  type ClassResourceDeleteState,
+} from '@/features/topics/components/class-resource-modals';
 import { ResourceAddDropdown } from '@/components/resources';
 import { ClassTabToolbar } from '@/features/classes/components/layout/class-tab-toolbar';
 import { topicsService } from '@/features/topics/services/topics.service';
@@ -40,12 +39,15 @@ export function MaterialsClient({
   const [searchQuery, setSearchQuery] = useState('');
   const [previewResource, setPreviewResource] = useState<UnifiedResource | null>(null);
 
-  const [materialModal, setMaterialModal] = useState<{
+  const [createMaterialState, setCreateMaterialState] = useState<{
     isOpen: boolean;
-    mode: 'create' | 'edit';
     topicId?: string;
-    material?: Material | null;
-  }>({ isOpen: false, mode: 'create' });
+  }>({ isOpen: false });
+
+  const [editMaterialState, setEditMaterialState] = useState<{
+    isOpen: boolean;
+    material: Material | null;
+  }>({ isOpen: false, material: null });
 
   const [referenceModal, setReferenceModal] = useState<{
     isOpen: boolean;
@@ -60,13 +62,13 @@ export function MaterialsClient({
     topic?: Topic | null;
   }>({ isOpen: false, mode: 'create', topic: null });
 
-  const [deleteModal, setDeleteModal] = useState<{
-    isOpen: boolean;
-    type: 'material' | 'reference' | 'topic';
-    id: string;
-    name: string;
-    isDeleting: boolean;
-  }>({ isOpen: false, type: 'material', id: '', name: '', isDeleting: false });
+  const [deleteModal, setDeleteModal] = useState<ClassResourceDeleteState>({
+    isOpen: false,
+    type: 'material',
+    id: '',
+    name: '',
+    isDeleting: false,
+  });
 
   // SWR fetching topics with materials, references and service-encapsulated fallback
   const { data: topics = [], mutate } = useSWR(
@@ -106,18 +108,13 @@ export function MaterialsClient({
     if (type === 'reference') {
       setReferenceModal({ isOpen: true, mode: 'create', topicId, reference: null });
     } else {
-      setMaterialModal({ isOpen: true, mode: 'create', topicId, material: null });
+      setCreateMaterialState({ isOpen: true, topicId });
     }
   };
 
   const handleEditResource = (resource: UnifiedResource) => {
     if (resource.kind === 'material') {
-      setMaterialModal({
-        isOpen: true,
-        mode: 'edit',
-        topicId: resource.data.topicId,
-        material: resource.data,
-      });
+      setEditMaterialState({ isOpen: true, material: resource.data });
     } else if (resource.kind === 'reference') {
       setReferenceModal({
         isOpen: true,
@@ -193,13 +190,13 @@ export function MaterialsClient({
     <div className="w-full space-y-6">
       {/* 1. Header Toolbar (Unified ClassTabToolbar) */}
       <ClassTabToolbar
-        title="Bài giảng & Tài liệu tham khảo"
-        description="Tổng hợp bài giảng, slide, video và tài liệu nghiên cứu tham khảo theo từng chủ đề."
+        title="Học liệu & Tài liệu tham khảo"
+        description="Tổng hợp bài giảng, slide, video, bài học trực tuyến và tài liệu tham khảo theo từng chủ đề."
         icon={FileText}
         iconColorClassName="text-emerald-600 dark:text-emerald-400"
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
-        searchPlaceholder="Tìm kiếm tài liệu..."
+        searchPlaceholder="Tìm kiếm học liệu..."
         onToggleExpandAll={toggleExpandAll}
         showExpandAll={topics.length > 0}
         actions={
@@ -208,7 +205,7 @@ export function MaterialsClient({
             <ResourceAddDropdown
               mode="materials"
               variant="button"
-              label="Thêm tài liệu"
+              label="Thêm học liệu"
               onSelect={(type) => {
                 if (type === 'reference') {
                   setReferenceModal({
@@ -218,12 +215,7 @@ export function MaterialsClient({
                     reference: null,
                   });
                 } else {
-                  setMaterialModal({
-                    isOpen: true,
-                    mode: 'create',
-                    topicId: undefined,
-                    material: null,
-                  });
+                  setCreateMaterialState({ isOpen: true, topicId: undefined });
                 }
               }}
             />
@@ -238,13 +230,13 @@ export function MaterialsClient({
             <BookOpen className="size-6" />
           </div>
           <h3 className="text-sm font-medium text-foreground">
-            {searchQuery ? 'Không tìm thấy tài liệu nào phù hợp' : 'Chưa có tài liệu học tập'}
+            {searchQuery ? 'Không tìm thấy học liệu nào phù hợp' : 'Chưa có học liệu học tập'}
           </h3>
           <p className="text-xs text-muted-foreground max-w-sm mx-auto mt-1">
             {searchQuery
               ? 'Vui lòng thử tìm kiếm với từ khóa khác.'
               : roleCanEdit && !isArchived
-                ? 'Hãy bấm nút "Thêm tài liệu" để tải lên bài giảng hoặc tài liệu tham khảo cho sinh viên.'
+                ? 'Hãy bấm nút "Thêm học liệu" để tải lên bài giảng hoặc tài liệu tham khảo cho sinh viên.'
                 : 'Giảng viên chưa đăng tải học liệu cho lớp học này.'}
           </p>
         </div>
@@ -270,81 +262,32 @@ export function MaterialsClient({
               onEditResource={handleEditResource}
               onDeleteResource={handleDeleteResource}
               onDeleteTopic={handleDeleteTopic}
-              onPreviewResource={(item) => {
-                setPreviewResource(item);
-                if (item.kind === 'material' && currentUser?.role === 'student') {
-                  materialsService.trackMaterialProgress(item.data.id, true).catch(() => {});
-                }
-              }}
+              onPreviewResource={(item) => setPreviewResource(item)}
             />
           ))}
         </div>
       )}
 
-      {/* 3. Resource Preview Modal */}
-      <ResourcePreviewModal
-        resource={previewResource}
-        isOpen={Boolean(previewResource)}
-        onOpenChange={(open) => !open && setPreviewResource(null)}
-      />
-
-      {/* 4. Material Modal (Unified Create & Edit) */}
-      <MaterialModal
-        topicId={materialModal.topicId}
-        topics={topics}
-        isOpen={materialModal.isOpen}
-        mode={materialModal.mode}
-        initialData={materialModal.material}
-        onOpenChange={(open) => setMaterialModal((prev) => ({ ...prev, isOpen: open }))}
-        onSuccess={() => mutate()}
-      />
-
-      {/* 5. Reference Modal (Unified Create & Edit) */}
-      <ReferenceModal
-        topicId={referenceModal.topicId}
-        topics={topics}
-        isOpen={referenceModal.isOpen}
-        mode={referenceModal.mode}
-        initialData={referenceModal.reference}
-        onOpenChange={(open) => setReferenceModal((prev) => ({ ...prev, isOpen: open }))}
-        onSuccess={() => mutate()}
-      />
-
-      {/* 6. Universal Confirm Delete Modal */}
-      <ConfirmDeleteModal
-        isOpen={deleteModal.isOpen}
-        onOpenChange={(open) => setDeleteModal((prev) => ({ ...prev, isOpen: open }))}
-        title={
-          deleteModal.type === 'topic'
-            ? 'Xác nhận xóa chủ đề'
-            : deleteModal.type === 'material'
-              ? 'Xác nhận xóa bài giảng'
-              : 'Xác nhận xóa tài liệu tham khảo'
-        }
-        description={
-          deleteModal.type === 'topic'
-            ? 'Toàn bộ bài giảng và tài liệu học tập thuộc chủ đề này sẽ bị xóa vĩnh viễn.'
-            : undefined
-        }
-        itemTypeLabel={
-          deleteModal.type === 'topic'
-            ? 'chủ đề bài học'
-            : deleteModal.type === 'material'
-              ? 'bài giảng học tập'
-              : 'tài liệu tham khảo'
-        }
-        itemName={deleteModal.name}
-        isDeleting={deleteModal.isDeleting}
-        onConfirm={handleConfirmDelete}
-      />
-
-      {/* 7. Topic Modal (Create & Edit) */}
-      <TopicModal
+      <ClassResourceModals
         classId={classId}
-        isOpen={topicModal.isOpen}
-        mode={topicModal.mode}
-        initialData={topicModal.topic}
-        onOpenChange={(open) => setTopicModal((prev) => ({ ...prev, isOpen: open }))}
+        topics={topics}
+        previewResource={previewResource}
+        onClearPreview={() => setPreviewResource(null)}
+        createMaterialState={createMaterialState}
+        onCreateMaterialOpenChange={(open) =>
+          setCreateMaterialState((prev) => ({ ...prev, isOpen: open }))
+        }
+        editMaterialState={editMaterialState}
+        onEditMaterialOpenChange={(open) =>
+          setEditMaterialState((prev) => ({ ...prev, isOpen: open }))
+        }
+        referenceModal={referenceModal}
+        onReferenceOpenChange={(open) => setReferenceModal((prev) => ({ ...prev, isOpen: open }))}
+        topicModal={topicModal}
+        onTopicOpenChange={(open) => setTopicModal((prev) => ({ ...prev, isOpen: open }))}
+        deleteModal={deleteModal}
+        onDeleteOpenChange={(open) => setDeleteModal((prev) => ({ ...prev, isOpen: open }))}
+        onConfirmDelete={handleConfirmDelete}
         onSuccess={() => mutate()}
       />
     </div>

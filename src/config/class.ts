@@ -86,7 +86,7 @@ export const CLASSROOM_NAV_TABS: ClassroomTabConfig[] = [
   {
     value: 'materials',
     icon: FileText,
-    label: 'Tài liệu',
+    label: 'Học liệu',
     joinedOnly: true,
     colors: {
       border: 'border-emerald-500',

@@ -2,6 +2,7 @@
 
 import { Paperclip } from 'lucide-react';
 import { ResourceDropzone, ResourceLinkInput, ResourceQueueRow } from '@/components/resources';
+import { estimateFileReadingDuration } from '@/features/upload/utils/file-duration.utils';
 import {
   formatFileSize,
   inferMaterialTypeFromFileName,
@@ -39,6 +40,29 @@ export function TopicAttachmentsQueue({
     }));
 
     setStagedItems((prev) => [...prev, ...newItems]);
+
+    newItems.forEach((item) => {
+      if (!item.file) return;
+      const targetFile = item.file;
+      void estimateFileReadingDuration(targetFile).then(
+        ({ pageCount, requiredDurationSeconds }) => {
+          if (!pageCount || !requiredDurationSeconds) return;
+          const estimatedMinutes = Math.max(1, Math.round(requiredDurationSeconds / 60));
+          setStagedItems((prev) =>
+            prev.map((current) =>
+              current.id === item.id
+                ? {
+                    ...current,
+                    pageCount,
+                    requiredDurationSeconds,
+                    subtitle: `${targetFile.name} (${formatFileSize(targetFile.size)}) • ${pageCount} trang (~${estimatedMinutes} phút)`,
+                  }
+                : current,
+            ),
+          );
+        },
+      );
+    });
   };
 
   const handleLinkAdded = (url: string, title?: string) => {
@@ -67,16 +91,22 @@ export function TopicAttachmentsQueue({
     );
   };
 
+  const handleDescriptionChange = (id: string, newDescription: string) => {
+    setStagedItems((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, description: newDescription } : item)),
+    );
+  };
+
   return (
     <div className="pt-2 border-t border-border/60 space-y-3">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
           <Paperclip className="size-3.5 text-primary" />
           <span>
-            Đính kèm bài giảng & tài liệu (Tùy chọn)
+            Đính kèm nhanh Bài giảng (Tùy chọn)
             {stagedItems.length > 0 && (
-              <span className="ml-1.5 px-2 py-0.5 rounded-full text-[11px] bg-primary/10 text-primary font-bold">
-                {stagedItems.length} mục
+              <span className="ml-1.5 px-2 py-0.5 rounded-full text-xs bg-primary/10 text-primary font-bold">
+                {stagedItems.length} bài giảng
               </span>
             )}
           </span>
@@ -130,11 +160,14 @@ export function TopicAttachmentsQueue({
                     title={item.title}
                     materialType={item.materialType}
                     subtitle={item.subtitle}
+                    description={item.description}
+                    descriptionPlaceholder="Mô tả hoặc hướng dẫn cho bài giảng (tùy chọn)..."
                     status={item.status}
                     progress={item.progress}
                     error={item.error}
                     onRemove={() => handleRemoveItem(item.id)}
                     onTitleChange={(newTitle) => handleTitleChange(item.id, newTitle)}
+                    onDescriptionChange={(newDesc) => handleDescriptionChange(item.id, newDesc)}
                     disabled={disabled}
                   />
                 ))}

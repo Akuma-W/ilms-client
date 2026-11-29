@@ -4,30 +4,13 @@ import type { UnifiedResource } from '@/types/topic';
 import type { PreviewItem } from '@/types/preview';
 import { isDirectFileUrl, getCleanDisplayName } from '@/features/upload/utils/file.utils';
 
-/**
- * Visual formatting and badge helpers for topic learning resources.
- */
-
+// Extracts YouTube embed iframe URL from standard or shortened YouTube links
 export function getYouTubeEmbedUrl(url?: string | null): string | null {
   if (!url) return null;
   const match = url.match(
     /(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([\w-]{11})/,
   );
   return match && match[1] ? `https://www.youtube.com/embed/${match[1]}` : null;
-}
-
-export function formatDateVi(dateStr?: string | Date | null): string {
-  if (!dateStr) return '';
-  try {
-    const d = typeof dateStr === 'string' ? new Date(dateStr) : dateStr;
-    return d.toLocaleDateString('vi-VN', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-    });
-  } catch {
-    return '';
-  }
 }
 
 export function getMaterialBadgeConfig(type: FileType): MaterialBadgeConfig {
@@ -60,6 +43,20 @@ export function getMaterialBadgeConfig(type: FileType): MaterialBadgeConfig {
         text: 'text-emerald-700 dark:text-emerald-300',
         border: 'border-emerald-500/20',
       };
+    case 'image':
+      return {
+        label: 'Hình ảnh',
+        bg: 'bg-cyan-500/10',
+        text: 'text-cyan-700 dark:text-cyan-300',
+        border: 'border-cyan-500/20',
+      };
+    case 'lesson':
+      return {
+        label: 'Bài học trực tuyến',
+        bg: 'bg-violet-500/10',
+        text: 'text-violet-700 dark:text-violet-300',
+        border: 'border-violet-500/20',
+      };
     default:
       return {
         label: 'Liên kết ngoài',
@@ -70,7 +67,11 @@ export function getMaterialBadgeConfig(type: FileType): MaterialBadgeConfig {
   }
 }
 
-export function resourceToPreviewItem(resource: UnifiedResource, topicTitle?: string): PreviewItem {
+export function resourceToPreviewItem(
+  resource: UnifiedResource,
+  topicTitle?: string,
+  classId?: string,
+): PreviewItem {
   if (resource.kind === 'material') {
     const badge = getMaterialBadgeConfig(resource.data.materialType);
     const hasExternal = Boolean(resource.data.externalUrl);
@@ -81,11 +82,13 @@ export function resourceToPreviewItem(resource: UnifiedResource, topicTitle?: st
       externalUrl: hasExternal ? resource.data.externalUrl : null,
       fileType: resource.data.materialType,
       fileName: hasExternal ? undefined : getCleanDisplayName(resource.data.fileUrl),
+      description: resource.data.description,
       badgeLabel: badge.label,
       badgeBg: badge.bg,
       badgeText: badge.text,
       badgeBorder: badge.border,
       topicTitle,
+      detailHref: classId ? `/classes/${classId}/materials/${resource.data.id}` : undefined,
       createdAt: resource.data.createdAt,
     };
   }
@@ -118,6 +121,7 @@ export function resourceToPreviewItem(resource: UnifiedResource, topicTitle?: st
       badgeText: 'text-amber-700 dark:text-amber-300',
       badgeBorder: 'border-amber-500/20',
       topicTitle,
+      detailHref: classId ? `/classes/${classId}/assignments/${resource.data.id}` : undefined,
       createdAt: resource.data.createdAt,
       materials: resource.data.materials?.map((m, idx) => ({
         id: m.id || `mat-${idx}`,
@@ -138,6 +142,7 @@ export function resourceToPreviewItem(resource: UnifiedResource, topicTitle?: st
     badgeText: 'text-indigo-700 dark:text-indigo-300',
     badgeBorder: 'border-indigo-500/20',
     topicTitle,
+    detailHref: classId ? `/classes/${classId}/quizzes/${resource.data.id}` : undefined,
   };
 }
 

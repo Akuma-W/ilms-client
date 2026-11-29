@@ -1,7 +1,13 @@
 import { clientApiClient } from '@/lib/api/client-api-client';
 import { topicsService } from '@/features/topics/services/topics.service';
 import { MOCK_MATERIALS } from '@/mocks/classes/class-data.mock';
-import type { CreateMaterialPayload, Material, UpdateMaterialPayload } from '@/types/material';
+import type {
+  CreateMaterialPayload,
+  Material,
+  MaterialProgressResponse,
+  TrackMaterialProgressPayload,
+  UpdateMaterialPayload,
+} from '@/types/material';
 import type { Topic } from '@/types/topic';
 
 let localMaterials: Material[] = [...MOCK_MATERIALS];
@@ -21,13 +27,24 @@ export const materialsService = {
       );
       if (res.success !== false && res.data !== null && res.data !== undefined) {
         const raw = res.data;
-        const list = Array.isArray(raw) ? raw : typeof raw === 'object' ? Object.values(raw) : [];
-        return list;
+        return Array.isArray(raw) ? raw : typeof raw === 'object' ? Object.values(raw) : [];
       }
     } catch {
       // Fallback to mock
     }
     return localMaterials.filter((m) => m.topicId === topicId);
+  },
+
+  async getMaterialById(materialId: string): Promise<Material | null> {
+    try {
+      const res = await clientApiClient<Material>(`/materials/${materialId}`);
+      if (res.success !== false && res.data) {
+        return res.data;
+      }
+    } catch {
+      // Fallback to local mock
+    }
+    return localMaterials.find((m) => m.id === materialId) || null;
   },
 
   async getAllMaterialsWithTopic(
@@ -75,9 +92,12 @@ export const materialsService = {
     const newMaterial: Material = {
       id: `mat-${Date.now()}`,
       title: payload.title,
+      description: payload.description || null,
       materialType: payload.materialType,
       fileUrl: payload.fileUrl || null,
       externalUrl: payload.externalUrl || null,
+      structuredContent: payload.structuredContent || null,
+      requiredDurationSeconds: payload.requiredDurationSeconds ?? null,
       topicId,
       createdAt: new Date().toISOString(),
     };
@@ -119,19 +139,60 @@ export const materialsService = {
     return { success: true, message: 'Xóa bài giảng thành công' };
   },
 
-  async trackMaterialProgress(materialId: string, isCompleted: boolean = true) {
+  async trackMaterialProgress(
+    materialId: string,
+    input: boolean | TrackMaterialProgressPayload = true,
+  ): Promise<{ success: boolean; data?: MaterialProgressResponse }> {
+    const body: TrackMaterialProgressPayload =
+      typeof input === 'boolean' ? { isCompleted: input } : input;
+
     try {
-      const res = await clientApiClient<{ isCompleted: boolean }>(
+      const res = await clientApiClient<MaterialProgressResponse>(
         `/materials/${materialId}/progress`,
         {
           method: 'POST',
-          body: JSON.stringify({ isCompleted }),
+          body: JSON.stringify(body),
         },
       );
-      return res;
+      return { success: res.success !== false, data: res.data ?? undefined };
     } catch {
       // Ignore background tracking failure
     }
-    return { success: true, data: { isCompleted: true } };
+    return {
+      success: true,
+      data: {
+        materialId,
+        progressPercent: body.progressPercent ?? (body.isCompleted ? 100 : 0),
+        timeSpentSeconds: body.timeSpentDeltaSeconds ?? 0,
+        isDownloaded: false,
+        isCompleted: Boolean(body.isCompleted || (body.progressPercent ?? 0) >= 100),
+      },
+    };
+  },
+
+  async trackMaterialDownload(
+    materialId: string,
+  ): Promise<{ success: boolean; data?: MaterialProgressResponse }> {
+    try {
+      const res = await clientApiClient<MaterialProgressResponse>(
+        `/materials/${materialId}/download`,
+        {
+          method: 'POST',
+        },
+      );
+      return { success: res.success !== false, data: res.data ?? undefined };
+    } catch {
+      // Ignore fallback error
+    }
+    return {
+      success: true,
+      data: {
+        materialId,
+        progressPercent: 50,
+        timeSpentSeconds: 0,
+        isDownloaded: true,
+        isCompleted: false,
+      },
+    };
   },
 };

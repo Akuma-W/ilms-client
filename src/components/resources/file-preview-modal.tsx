@@ -4,21 +4,19 @@ import { useState } from 'react';
 import {
   Calendar,
   Download,
-  ExternalLink,
   FileArchive,
   FileCode,
   FileText,
   Layers,
   Link as LinkIcon,
   ArrowLeft,
-  Eye,
   ClipboardList,
+  Eye,
 } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
@@ -29,8 +27,10 @@ import {
   isDirectFileUrl,
   resolveStorageUrl,
 } from '@/features/upload/utils/file.utils';
-import { formatDateVi, getYouTubeEmbedUrl } from '@/features/topics/utils/resource.utils';
+import { getYouTubeEmbedUrl } from '@/features/topics/utils/resource.utils';
+import { formatDateVi } from '@/lib/formatters';
 import type { PreviewItem } from '@/types/preview';
+import { FilePreviewFooter } from './file-preview-footer';
 
 interface FilePreviewModalProps {
   item: PreviewItem | null;
@@ -38,10 +38,7 @@ interface FilePreviewModalProps {
   onOpenChange: (open: boolean) => void;
 }
 
-/**
- * Universal preview modal for learning materials, references, and assignment files.
- * Supports inline PDF reading, video playback, image viewer, and rich file metadata.
- */
+// Universal preview modal for learning materials, references, and assignment files
 export function FilePreviewModal({ item, isOpen, onOpenChange }: FilePreviewModalProps) {
   const [activeSubItem, setActiveSubItem] = useState<PreviewItem | null>(null);
 
@@ -148,7 +145,12 @@ export function FilePreviewModal({ item, isOpen, onOpenChange }: FilePreviewModa
         </DialogHeader>
 
         {/* Viewer Body */}
-        <div className="flex-1 overflow-y-auto py-3 min-h-[45vh] max-h-[68vh] flex flex-col justify-center">
+        <div className="flex-1 overflow-y-auto py-3 min-h-[45vh] max-h-[68vh] flex flex-col justify-center gap-3">
+          {current.description && !isLinkOnly && !hasAssignmentMaterials && (
+            <div className="rounded-xl border border-border/60 bg-muted/30 px-3.5 py-2.5 text-xs text-muted-foreground max-h-24 overflow-y-auto whitespace-pre-wrap leading-relaxed shrink-0">
+              {current.description}
+            </div>
+          )}
           {isPdf ? (
             <iframe
               src={resolvedUrl}
@@ -270,71 +272,15 @@ export function FilePreviewModal({ item, isOpen, onOpenChange }: FilePreviewModa
           )}
         </div>
 
-        {/* Footer */}
-        <DialogFooter className="flex flex-row items-center justify-between sm:justify-between pt-3 border-t border-border/50 shrink-0">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => handleOpenChange(false)}
-            className="text-xs rounded-xl"
-          >
-            Đóng
-          </Button>
-
-          <div className="flex items-center gap-2">
-            {ytEmbed && current.externalUrl && (
-              <Button
-                size="sm"
-                asChild
-                className="bg-red-600 hover:bg-red-700 text-white text-xs rounded-xl gap-1.5"
-              >
-                <a href={current.externalUrl} target="_blank" rel="noopener noreferrer">
-                  <ExternalLink className="size-3.5" />
-                  Mở trên YouTube
-                </a>
-              </Button>
-            )}
-
-            {resolvedUrl && !isLinkOnly && !ytEmbed && (
-              <>
-                <Button size="sm" variant="outline" asChild className="text-xs rounded-xl gap-1.5">
-                  <a href={resolvedUrl} target="_blank" rel="noopener noreferrer">
-                    <ExternalLink className="size-3.5" />
-                    Mở tab mới
-                  </a>
-                </Button>
-                <Button
-                  size="sm"
-                  asChild
-                  className="bg-cyan-600 hover:bg-cyan-700 text-white text-xs rounded-xl gap-1.5"
-                >
-                  <a
-                    href={resolvedUrl}
-                    download={displayName}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <Download className="size-3.5" />
-                    Tải tệp tin
-                  </a>
-                </Button>
-              </>
-            )}
-
-            {isLinkOnly && current.externalUrl && (
-              <Button
-                size="sm"
-                asChild
-                className="bg-purple-600 hover:bg-purple-700 text-white text-xs rounded-xl gap-1.5"
-              >
-                <a href={current.externalUrl} target="_blank" rel="noopener noreferrer">
-                  <ExternalLink className="size-3.5" />
-                  Mở liên kết
-                </a>
-              </Button>
-            )}
-          </div>
-        </DialogFooter>
+        <FilePreviewFooter
+          onClose={() => handleOpenChange(false)}
+          externalUrl={current.externalUrl}
+          detailHref={current.detailHref}
+          resolvedUrl={resolvedUrl}
+          displayName={displayName}
+          ytEmbed={ytEmbed}
+          isLinkOnly={isLinkOnly}
+        />
       </DialogContent>
     </Dialog>
   );

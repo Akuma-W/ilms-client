@@ -5,3 +5,5 @@ export * from './resource-queue-row';
 export * from './resource-topic-select';
 export * from './resource-add-dropdown';
 export * from './file-preview-modal';
+export * from './use-resource-staging';
+export * from './resource-batch-shell';

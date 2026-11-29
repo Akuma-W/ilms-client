@@ -140,9 +140,11 @@ export function TopicModal({
 
               await materialsService.createMaterial(newTopicId, {
                 title: item.title,
+                description: item.description?.trim() || undefined,
                 materialType: item.materialType,
                 fileUrl: fileUrl || item.fileUrl || undefined,
                 externalUrl: item.externalUrl || undefined,
+                requiredDurationSeconds: item.requiredDurationSeconds,
               });
             } catch {
               toast.error(`Không thể đính kèm tài liệu "${item.title}"`);
@@ -180,7 +182,7 @@ export function TopicModal({
             <DialogDescription className="text-xs text-muted-foreground mt-0.5">
               {isEdit
                 ? 'Cập nhật tiêu đề hoặc mô tả giới thiệu của chủ đề.'
-                : 'Tạo chủ đề và đính kèm nhiều bài giảng, tài liệu cùng lúc.'}
+                : 'Tạo chủ đề và đính kèm nhanh nhiều Bài giảng cùng lúc.'}
             </DialogDescription>
           </div>
         </DialogHeader>
@@ -218,7 +220,7 @@ export function TopicModal({
                   <FormControl>
                     <Textarea
                       placeholder="Tóm tắt nội dung chính hoặc mục tiêu học tập của chương này..."
-                      className="text-sm rounded-xl bg-background resize-none min-h-20"
+                      className="field-sizing-fixed h-20 resize-none overflow-y-auto text-sm rounded-xl bg-background"
                       {...field}
                     />
                   </FormControl>
