@@ -26,7 +26,7 @@ describe('CalculateAttendanceModal Component Integration Tests', () => {
 
     expect(screen.getByText(/cấu hình điểm chuyên cần/i)).toBeInTheDocument();
     expect(screen.getByText(/họp trực tuyến/i)).toBeInTheDocument();
-    expect(screen.getByText('2. Đọc và nghiên cứu bài giảng')).toBeInTheDocument();
+    expect(screen.getByText(/Đọc và nghiên cứu/i)).toBeInTheDocument();
     expect(screen.getByText(/bài tập/i)).toBeInTheDocument();
   });
 });

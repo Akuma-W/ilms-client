@@ -52,7 +52,7 @@ export function CalculateAttendanceModal({
   const [materialThreshold, setMaterialThreshold] = useState(8);
   const [assignmentThreshold, setAssignmentThreshold] = useState(3);
   const [quizThreshold, setQuizThreshold] = useState(2);
-  const [preserveOverrides, setPreserveOverrides] = useState(true);
+  const [preserveOverrides, setPreserveOverrides] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [totals, setTotals] = useState({ meetings: 0, materials: 0, assignments: 0, quizzes: 0 });
 
@@ -257,7 +257,7 @@ export function CalculateAttendanceModal({
           {/* 4 Pillars Matrix with Conditional Thresholds */}
           <div className="space-y-2.5">
             <AttendancePillarItem
-              label="1. Buổi học / Họp trực tuyến"
+              label="1. Buổi học / Họp trực tuyến (tính % giây tham gia)"
               unit="buổi"
               weight={meetingWeight}
               threshold={meetingThreshold}
@@ -266,7 +266,7 @@ export function CalculateAttendanceModal({
               onThresholdChange={setMeetingThreshold}
             />
             <AttendancePillarItem
-              label="2. Đọc và nghiên cứu bài giảng"
+              label="2. Đọc và nghiên cứu học liệu (Top-K % cao nhất)"
               unit="bài"
               weight={materialWeight}
               threshold={materialThreshold}
@@ -306,7 +306,7 @@ export function CalculateAttendanceModal({
                   Bảo lưu điểm đã sửa tay
                 </Label>
               </div>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 Giữ nguyên điểm các sinh viên đã được giảng viên nhập thủ công trước đó.
               </p>
             </div>

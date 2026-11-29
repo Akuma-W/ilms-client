@@ -30,7 +30,7 @@ export function AttendancePillarItem({
       <div className="flex items-center justify-between gap-3">
         <div className="space-y-0.5 min-w-0">
           <span className="text-xs font-bold text-foreground truncate block">{label}</span>
-          <p className="text-[10px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             Hiện có:{' '}
             <span className="font-semibold text-foreground">
               {totalCount} {unit}

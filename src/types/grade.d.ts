@@ -218,6 +218,7 @@ export interface CalculateAttendanceInput {
 
 export interface SyncGradesInput {
   categoryId?: string;
+  preserveOverrides?: boolean;
 }
 
 export interface OverrideGradeInput {

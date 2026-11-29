@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import { gradeCalculationsService } from '../services/grade-calculations.service';
 import { gradeCategoriesService } from '../services/grade-categories.service';
 import { assignmentsService } from '@/features/assignments/services/assignments.service';
@@ -57,6 +58,7 @@ export function SyncGradesModal({
   >([]);
   const [strategy, setStrategy] = useState<'average' | 'highest' | 'threshold'>('average');
   const [thresholdCount, setThresholdCount] = useState<number>(1);
+  const [preserveOverrides, setPreserveOverrides] = useState<boolean>(false);
 
   useEffect(() => {
     if (isOpen) {
@@ -167,6 +169,7 @@ export function SyncGradesModal({
 
       const res = await gradeCalculationsService.syncGrades(classId, {
         categoryId: selectedCategoryId,
+        preserveOverrides,
       });
 
       const strategyLabel =
@@ -278,6 +281,26 @@ export function SyncGradesModal({
                 setThresholdCount={setThresholdCount}
                 itemCount={selectedItems.length}
               />
+
+              {/* Override preservation toggle */}
+              <div className="flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-background/60 p-3">
+                <div className="space-y-0.5">
+                  <Label
+                    htmlFor="sync-preserve-overrides"
+                    className="text-xs font-medium cursor-pointer"
+                  >
+                    Giữ nguyên các ô đã sửa tay
+                  </Label>
+                  <p className="text-xs text-muted-foreground">
+                    Mặc định tắt để ghi đè và cập nhật lại toàn bộ điểm theo cấu hình mới.
+                  </p>
+                </div>
+                <Switch
+                  id="sync-preserve-overrides"
+                  checked={preserveOverrides}
+                  onCheckedChange={setPreserveOverrides}
+                />
+              </div>
             </div>
           )}
         </div>

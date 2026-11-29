@@ -7,12 +7,8 @@ import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table';
 import { GradeMatrixRow } from './grade-matrix-row';
 import { GradeAnalyticsCards } from './grade-analytics-cards';
 import { GradeStructureRibbon } from './grade-structure-ribbon';
-import { CategoryManagementModal } from './category-management-modal';
+import { TeacherGradesModals } from './teacher-grades-modals';
 import { TeacherGradesToolbar } from './teacher-grades-toolbar';
-import { SyncGradesModal } from './sync-grades-modal';
-import { AttendanceSummaryDrawer } from './attendance-summary-drawer';
-import { GradeBreakdownModal } from './grade-breakdown-modal';
-import { CalculateAttendanceModal } from './calculate-attendance-modal';
 import { TeacherGradesTableHeader } from './teacher-grades-table-header';
 import { gradeCalculationsService } from '../services/grade-calculations.service';
 import { exportGradesToCsv } from '../utils/export.utils';
@@ -316,55 +312,25 @@ export function TeacherGradesView({
         </div>
       </Card>
 
-      {onSaveCategories && !isArchived && (
-        <CategoryManagementModal
-          classId={classId}
-          isOpen={isCategoryModalOpen}
-          onOpenChange={setIsCategoryModalOpen}
-          categories={sortedCategories}
-          onSaveCategories={onSaveCategories}
-        />
-      )}
-
-      {classId && (
-        <>
-          <CalculateAttendanceModal
-            classId={classId}
-            categories={sortedCategories}
-            isOpen={isAttendanceModalOpen}
-            onOpenChange={setIsAttendanceModalOpen}
-            onSuccess={onRefresh}
-            defaultCategoryId={attendanceTargetCategoryId}
-            onChangeCalculationType={() => setIsCategoryModalOpen(true)}
-          />
-
-          <SyncGradesModal
-            classId={classId}
-            categories={sortedCategories}
-            isOpen={isSyncModalOpen}
-            onOpenChange={setIsSyncModalOpen}
-            onSuccess={onRefresh}
-            defaultCategoryId={syncTargetCategoryId}
-            onChangeCalculationType={() => setIsCategoryModalOpen(true)}
-          />
-
-          <AttendanceSummaryDrawer
-            classId={classId}
-            isOpen={isAttendanceDrawerOpen}
-            onOpenChange={setIsAttendanceDrawerOpen}
-          />
-
-          <GradeBreakdownModal
-            classId={classId}
-            categoryId={breakdownModal.categoryId}
-            categoryName={breakdownModal.categoryName}
-            studentId={breakdownModal.studentId}
-            studentName={breakdownModal.studentName}
-            isOpen={breakdownModal.isOpen}
-            onOpenChange={(open) => setBreakdownModal((prev) => ({ ...prev, isOpen: open }))}
-          />
-        </>
-      )}
+      <TeacherGradesModals
+        classId={classId}
+        categories={sortedCategories}
+        isArchived={isArchived}
+        isCategoryModalOpen={isCategoryModalOpen}
+        setIsCategoryModalOpen={setIsCategoryModalOpen}
+        isAttendanceModalOpen={isAttendanceModalOpen}
+        setIsAttendanceModalOpen={setIsAttendanceModalOpen}
+        attendanceTargetCategoryId={attendanceTargetCategoryId}
+        isSyncModalOpen={isSyncModalOpen}
+        setIsSyncModalOpen={setIsSyncModalOpen}
+        syncTargetCategoryId={syncTargetCategoryId}
+        isAttendanceDrawerOpen={isAttendanceDrawerOpen}
+        setIsAttendanceDrawerOpen={setIsAttendanceDrawerOpen}
+        breakdownModal={breakdownModal}
+        onCloseBreakdown={() => setBreakdownModal((prev) => ({ ...prev, isOpen: false }))}
+        onSaveCategories={onSaveCategories}
+        onRefresh={onRefresh}
+      />
     </div>
   );
 }
