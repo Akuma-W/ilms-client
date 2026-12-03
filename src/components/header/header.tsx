@@ -2,8 +2,9 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { LogIn, Menu, MessageCircle, UserPlus } from 'lucide-react';
-import { NotificationBell } from '@/features/notifications/components/notification-bell';
+import { LogIn, Menu, UserPlus } from 'lucide-react';
+import { ChatHeaderButton } from '@/components/header/chat-header-button';
+import { NotificationBell } from '@/components/header/notification-bell';
 import { useCurrentUser } from '@/features/user/hooks/use-current-user';
 import { logoutAction } from '@/features/auth/actions/logout.action';
 import type { User } from '@/types/user';
@@ -76,14 +77,7 @@ export function Header({ initialUser }: HeaderProps) {
           ) : (
             <div className="hidden sm:flex items-center gap-2.5">
               <NotificationBell />
-              <Button
-                variant="ghost"
-                size="icon"
-                className="text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 size-9 rounded-xl transition-all"
-                title="Tin nhắn"
-              >
-                <MessageCircle className="w-4.5 h-4.5" />
-              </Button>
+              <ChatHeaderButton />
               <AvatarDropdown user={user} onLogout={handleLogout} />
             </div>
           )}

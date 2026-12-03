@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@/tests/test-utils';
-import { NotificationBell } from '../components/notification-bell';
+import { NotificationBell } from '../../../components/header/notification-bell';
 import * as useNotificationsModule from '../hooks/use-notifications';
 
 vi.mock('next/navigation', () => ({

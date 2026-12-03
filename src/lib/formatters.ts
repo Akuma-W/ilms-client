@@ -10,6 +10,14 @@ export function formatDateVi(date?: string | Date | null, fallback = ''): string
   });
 }
 
+// Formats a timestamp into localized HH:mm Vietnamese clock text
+export function formatTimeVi(date?: string | Date | null, fallback = ''): string {
+  if (!date) return fallback;
+  const parsed = typeof date === 'string' ? new Date(date) : date;
+  if (Number.isNaN(parsed.getTime())) return fallback;
+  return parsed.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+}
+
 // Formats a timestamp into localized HH:mm dd/MM/yyyy Vietnamese date-time text
 export function formatDateTimeVi(date?: string | Date | null, fallback = '-'): string {
   if (!date) return fallback;
@@ -22,6 +30,43 @@ export function formatDateTimeVi(date?: string | Date | null, fallback = '-'): s
     month: '2-digit',
     year: 'numeric',
   });
+}
+
+// Formats an ISO timestamp into relative Vietnamese time or falls back to calendar date
+export function formatRelativeTimeVi(
+  date?: string | Date | null,
+  options: { justNowText?: string; prefix?: string; maxDaysBeforeDate?: number } = {},
+): string {
+  if (!date) return '';
+  const parsed = typeof date === 'string' ? new Date(date) : date;
+  if (Number.isNaN(parsed.getTime())) return '';
+
+  const { justNowText = 'Vừa xong', prefix = '', maxDaysBeforeDate } = options;
+  const diffMin = Math.floor((Date.now() - parsed.getTime()) / 60000);
+  if (diffMin < 1) return justNowText;
+  if (diffMin < 60) return `${prefix}${diffMin} phút trước`;
+
+  const diffHours = Math.floor(diffMin / 60);
+  if (diffHours < 24) return `${prefix}${diffHours} giờ trước`;
+
+  const diffDays = Math.floor(diffHours / 24);
+  if (maxDaysBeforeDate !== undefined && diffDays >= maxDaysBeforeDate) {
+    return formatDateVi(parsed);
+  }
+  return `${prefix}${diffDays} ngày trước`;
+}
+
+// Formats a byte count into a human-readable size string
+export function formatFileSize(bytes?: number | null, emptyFallback = ''): string {
+  if (!bytes || bytes <= 0) return emptyFallback;
+  const units = ['B', 'KB', 'MB', 'GB'];
+  let size = bytes;
+  let unitIndex = 0;
+  while (size >= 1024 && unitIndex < units.length - 1) {
+    size /= 1024;
+    unitIndex += 1;
+  }
+  return `${size.toFixed(unitIndex === 0 ? 0 : 1)} ${units[unitIndex]}`;
 }
 
 // Converts a Date or ISO timestamp into local YYYY-MM-DDTHH:mm string for datetime-local inputs

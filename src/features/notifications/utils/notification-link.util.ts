@@ -1,3 +1,4 @@
+import { formatRelativeTimeVi } from '@/lib/formatters';
 import type { NotificationItem } from '@/types/notification';
 
 // Determines destination route for a given notification item
@@ -10,6 +11,10 @@ export function getNotificationLink(item: NotificationItem): string {
 
   if (type === 'class_join_requested' && relatedId) {
     return `/classes/${relatedId}/members`;
+  }
+
+  if (type === 'new_message' || relatedType === 'chat') {
+    return relatedId ? `/chats?roomId=${relatedId}` : '/chats';
   }
 
   if (relatedType === 'class' && relatedId) {
@@ -45,30 +50,10 @@ export function getNotificationLink(item: NotificationItem): string {
 
 // Formats ISO date string into friendly Vietnamese relative time
 export function getRelativeTime(dateString: string): string {
-  const date = new Date(dateString);
-  const now = new Date();
-  const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);
-
-  if (diffInSeconds < 60) {
-    return 'Vừa xong';
-  }
-
-  const diffInMinutes = Math.floor(diffInSeconds / 60);
-  if (diffInMinutes < 60) {
-    return `${diffInMinutes} phút trước`;
-  }
-
-  const diffInHours = Math.floor(diffInMinutes / 60);
-  if (diffInHours < 24) {
-    return `${diffInHours} giờ trước`;
-  }
-
-  const diffInDays = Math.floor(diffInHours / 24);
-  if (diffInDays < 30) {
-    return `${diffInDays} ngày trước`;
-  }
-
-  return date.toLocaleDateString('vi-VN');
+  return formatRelativeTimeVi(dateString, {
+    justNowText: 'Vừa xong',
+    maxDaysBeforeDate: 30,
+  });
 }
 
 export interface NotificationVisualMeta {
@@ -89,6 +74,13 @@ export function getNotificationVisualMeta(type: string): NotificationVisualMeta 
     return {
       colorClass: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
       badgeLabel: 'Điểm số',
+    };
+  }
+
+  if (type === 'new_message') {
+    return {
+      colorClass: 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border-cyan-500/20',
+      badgeLabel: 'Tin nhắn',
     };
   }
 

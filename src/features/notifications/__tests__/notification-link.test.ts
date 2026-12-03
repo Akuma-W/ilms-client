@@ -92,6 +92,20 @@ describe('Notification Utils Unit Tests', () => {
       };
       expect(getNotificationLink(item)).toBe('/profile');
     });
+
+    it('should return /chats?roomId=... for new_message type', () => {
+      const item: NotificationItem = {
+        id: '7',
+        title: 'New message',
+        content: 'Hello',
+        type: 'new_message',
+        relatedType: 'chat',
+        relatedId: 'room-42',
+        isRead: false,
+        createdAt: new Date().toISOString(),
+      };
+      expect(getNotificationLink(item)).toBe('/chats?roomId=room-42');
+    });
   });
 
   describe('getRelativeTime', () => {
@@ -133,6 +147,12 @@ describe('Notification Utils Unit Tests', () => {
       const meta = getNotificationVisualMeta('class_join_rejected');
       expect(meta.badgeLabel).toBe('Cảnh báo');
       expect(meta.colorClass).toContain('rose');
+    });
+
+    it('should return message meta for new_message type', () => {
+      const meta = getNotificationVisualMeta('new_message');
+      expect(meta.badgeLabel).toBe('Tin nhắn');
+      expect(meta.colorClass).toContain('cyan');
     });
   });
 });

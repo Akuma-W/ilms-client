@@ -7,6 +7,7 @@ import { SWRProvider } from '@/components/providers/swr-provider';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { BackendConnectionModal } from '@/components/common/backend-connection-modal';
 import { MustChangePasswordModal } from '@/features/auth/components/must-change-password-modal';
+import { FloatingChatDrawer } from '@/features/chat/components/floating/floating-chat-drawer';
 
 const inter = Inter({
   subsets: ['vietnamese', 'latin'],
@@ -48,6 +49,7 @@ export default function RootLayout({
               {children}
               <BackendConnectionModal />
               <MustChangePasswordModal />
+              <FloatingChatDrawer />
             </TooltipProvider>
           </SWRProvider>
           <Toaster position="top-right" richColors duration={2000} />

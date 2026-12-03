@@ -4,8 +4,8 @@ import { useState } from 'react';
 import { Bell } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { NotificationPopover } from './notification-popover';
-import { useNotifications } from '../hooks/use-notifications';
+import { NotificationPopover } from '@/features/notifications/components/notification-popover';
+import { useNotifications } from '@/features/notifications/hooks/use-notifications';
 
 export function NotificationBell() {
   const [isOpen, setIsOpen] = useState(false);

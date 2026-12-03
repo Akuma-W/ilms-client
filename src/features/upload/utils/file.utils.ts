@@ -1,18 +1,5 @@
 import { FileType } from '@/types/enum';
 
-// Formats a byte count into a human-readable size string
-export function formatFileSize(bytes?: number | null): string {
-  if (!bytes || bytes <= 0) return '';
-  const units = ['B', 'KB', 'MB', 'GB'];
-  let size = bytes;
-  let unitIndex = 0;
-  while (size >= 1024 && unitIndex < units.length - 1) {
-    size /= 1024;
-    unitIndex += 1;
-  }
-  return `${size.toFixed(unitIndex === 0 ? 0 : 1)} ${units[unitIndex]}`;
-}
-
 // Checks whether a URL or storage proxy path targets a downloadable/viewable file extension
 export function isDirectFileUrl(url?: string | null): boolean {
   if (!url || typeof url !== 'string') return false;

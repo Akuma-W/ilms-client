@@ -12,13 +12,13 @@ import {
   Download,
 } from 'lucide-react';
 import {
-  formatFileSize,
   getCleanDisplayName,
   resolveStorageUrl,
 } from '@/features/upload/utils/file.utils';
 import { Button } from '@/components/ui/button';
 import { AssignmentFilePreviewModal } from './assignment-file-preview-modal';
 import { FileType } from '@/types/enum';
+import { formatFileSize } from '@/lib/formatters';
 
 interface QueuedFile {
   fileUrl: string;

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import useSWR from 'swr';
-import { Calendar, ArrowLeft, Copy, Check, Star, Video, QrCode } from 'lucide-react';
+import { Calendar, ArrowLeft, Copy, Check, Star, Video, QrCode, MessageCircle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import type { Class } from '@/types/class';
@@ -121,6 +121,18 @@ export function ClassHero({ classData, relation, isJoined }: ClassHeroProps) {
           </Button>
 
           <div className="flex items-center gap-2 shrink-0">
+            {isJoined && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => router.push(`/chats?classId=${classData.id}`)}
+                className="h-9 px-3 gap-1.5 rounded-lg bg-background/70 border-cyan-500/40 text-cyan-700 dark:text-cyan-300 hover:bg-cyan-500/10 text-xs font-semibold"
+              >
+                <MessageCircle className="size-3.5" />
+                <span>Nhắn tin lớp</span>
+              </Button>
+            )}
+
             {liveMeeting && (
               <Button
                 size="sm"

@@ -8,3 +8,9 @@ export interface UploadResult {
   message?: string;
   data: UploadResponse | null;
 }
+
+export interface UploadManyResult {
+  success: boolean;
+  message?: string;
+  data: UploadResponse[];
+}

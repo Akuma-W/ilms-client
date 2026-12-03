@@ -22,13 +22,12 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import {
-  formatFileSize,
   getCleanDisplayName,
   isDirectFileUrl,
   resolveStorageUrl,
 } from '@/features/upload/utils/file.utils';
 import { getYouTubeEmbedUrl } from '@/features/topics/utils/resource.utils';
-import { formatDateVi } from '@/lib/formatters';
+import { formatDateVi, formatFileSize } from '@/lib/formatters';
 import type { PreviewItem } from '@/types/preview';
 import { FilePreviewFooter } from './file-preview-footer';
 

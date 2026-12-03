@@ -3,12 +3,12 @@
 import { useState, useCallback } from 'react';
 import { estimateFileReadingDuration } from '@/features/upload/utils/file-duration.utils';
 import {
-  formatFileSize,
   getBaseFileName,
   inferMaterialTypeFromFileName,
 } from '@/features/upload/utils/file.utils';
 import type { FileType } from '@/types/enum';
 import type { StagedMaterialItem } from '@/types/material';
+import { formatFileSize } from '@/lib/formatters';
 
 interface UseResourceStagingOptions {
   singleMode?: boolean;
