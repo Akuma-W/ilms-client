@@ -17,6 +17,8 @@ interface TeacherGradesTableHeaderProps {
   onConfigureColumn?: (category: GradeCategory) => void;
   onColumnSync?: (categoryId: string) => void;
   onColumnAttendance?: (categoryId: string) => void;
+  onColumnPublish?: (category: GradeCategory) => void;
+  categoryUnpublishedCounts?: Record<string, number>;
 }
 
 export function TeacherGradesTableHeader({
@@ -29,6 +31,8 @@ export function TeacherGradesTableHeader({
   onConfigureColumn,
   onColumnSync,
   onColumnAttendance,
+  onColumnPublish,
+  categoryUnpublishedCounts = {},
 }: TeacherGradesTableHeaderProps) {
   return (
     <TableHeader className="bg-muted/30">
@@ -89,6 +93,8 @@ export function TeacherGradesTableHeader({
                   onConfigureColumn={onConfigureColumn}
                   onColumnSync={onColumnSync}
                   onColumnAttendance={onColumnAttendance}
+                  onColumnPublish={onColumnPublish}
+                  unpublishedCount={categoryUnpublishedCounts[cat.id] ?? 0}
                   onSort={onSort}
                 />
               </div>

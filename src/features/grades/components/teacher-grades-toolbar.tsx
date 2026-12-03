@@ -9,8 +9,10 @@ import {
   Loader2,
   RotateCcw,
   Search,
+  Send,
   Sparkles,
 } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 import { CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -22,9 +24,11 @@ interface TeacherGradesToolbarProps {
   isAutoCalculating?: boolean;
   hasInvalidScore?: boolean;
   isArchived?: boolean;
+  unpublishedCount?: number;
   onSearchChange: (term: string) => void;
   onOpenAttendanceSummary?: () => void;
   onAutoCalculateAll?: () => void;
+  onPublishAll?: () => void;
   onExportCsv: () => void;
   onStartEdit: () => void;
   onCancelEdit: () => void;
@@ -38,9 +42,11 @@ export function TeacherGradesToolbar({
   isAutoCalculating = false,
   hasInvalidScore = false,
   isArchived = false,
+  unpublishedCount = 0,
   onSearchChange,
   onOpenAttendanceSummary,
   onAutoCalculateAll,
+  onPublishAll,
   onExportCsv,
   onStartEdit,
   onCancelEdit,
@@ -112,6 +118,30 @@ export function TeacherGradesToolbar({
               <Sparkles className="size-3.5" />
             )}
             <span>{isAutoCalculating ? 'Đang tính...' : 'Tính điểm Tự động'}</span>
+          </Button>
+        )}
+
+        {/* 2.5. Nút Công bố điểm */}
+        {!isArchived && onPublishAll && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={isEditing || isAutoCalculating}
+            onClick={onPublishAll}
+            className="h-9 text-xs rounded-xl gap-1.5 font-medium border-amber-500/40 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10"
+            title="Công bố điểm nháp và điểm đã chỉnh sửa cho sinh viên"
+          >
+            <Send className="size-3.5" />
+            <span>Công bố điểm</span>
+            {unpublishedCount > 0 && (
+              <Badge
+                variant="secondary"
+                className="ml-0.5 h-4 px-1.5 text-[10px] font-bold bg-amber-500/20 text-amber-700 dark:text-amber-300"
+              >
+                {unpublishedCount}
+              </Badge>
+            )}
           </Button>
         )}
 

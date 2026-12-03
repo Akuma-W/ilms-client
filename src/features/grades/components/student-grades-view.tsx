@@ -1,10 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { Award, BookOpen, Clock, FileText, HelpCircle, Info } from 'lucide-react';
-import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import Link from 'next/link';
+import { Award, Info, Sparkles } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Table,
   TableBody,
@@ -14,9 +15,10 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { formatScore, getGpa4 } from '../utils/grade.utils';
-import { StudentGradeStats } from './student-grade-stats';
-import { StudentAttendanceCard } from './student-attendance-card';
 import { GradeBreakdownModal } from './grade-breakdown-modal';
+import { StudentAttendanceCard } from './student-attendance-card';
+import { StudentGradeStats } from './student-grade-stats';
+import { StudentLearningBreakdownCard } from './student-learning-breakdown-card';
 import type { StudentGradeRecord } from '@/types/grade';
 
 interface StudentGradesViewProps {
@@ -37,24 +39,33 @@ export function StudentGradesView({ record, classId }: StudentGradesViewProps) {
 
   return (
     <div className="space-y-6">
+      <div className="flex justify-end">
+        <Button asChild variant="outline" size="sm" className="gap-1.5 text-xs rounded-xl">
+          <Link href="/tools/assistant">
+            <Sparkles className="size-3.5 text-primary" />
+            <span>Hỏi AI cố vấn lộ trình học tập</span>
+          </Link>
+        </Button>
+      </div>
+
       {/* 4 Compact Analytics Cards */}
       <StudentGradeStats record={record} />
 
       {/* Attendance Summary Card (4 Pillars) */}
       {record.attendanceSummary && <StudentAttendanceCard summary={record.attendanceSummary} />}
 
-      {/* Table 1: Category Breakdown */}
+      {/* Table 1: Published Category Breakdown */}
       <Card className="border border-border/80 bg-card/90 shadow-xs overflow-hidden">
         <CardHeader className="p-4 sm:p-5 border-b border-border/50">
           <div className="flex items-center gap-2">
             <Award className="size-5 text-primary" />
             <CardTitle className="text-base sm:text-lg font-bold">
-              Điểm thành phần theo trọng số
+              Điểm thành phần đã công bố theo trọng số
             </CardTitle>
           </div>
           <CardDescription className="text-xs">
-            Bảng điểm phân bổ theo quy định môn học (tổng trọng số 100%). Nhấn vào từng mục để xem
-            chi tiết bài thành phần.
+            Chỉ hiển thị các cột điểm đã được giảng viên công bố chính thức. Các cột chưa công bố sẽ
+            hiển thị trạng thái Chờ công bố.
           </CardDescription>
         </CardHeader>
         <Table>
@@ -83,6 +94,7 @@ export function StudentGradesView({ record, classId }: StudentGradesViewProps) {
           <TableBody>
             {record.categoryGrades.map((cat, idx) => {
               const gpaScore = getGpa4(cat.score);
+              const isPublished = cat.score !== null && cat.score !== undefined;
               return (
                 <TableRow
                   key={cat.categoryId}
@@ -98,7 +110,13 @@ export function StudentGradesView({ record, classId }: StudentGradesViewProps) {
                     {Math.round(cat.weight > 1 ? cat.weight : cat.weight * 100)}%
                   </TableCell>
                   <TableCell className="py-3 px-4 text-center font-medium text-sm sm:text-base text-foreground">
-                    {formatScore(cat.score)}
+                    {isPublished ? (
+                      formatScore(cat.score)
+                    ) : (
+                      <Badge variant="secondary" className="text-[11px] font-medium">
+                        Chờ công bố
+                      </Badge>
+                    )}
                   </TableCell>
                   <TableCell className="py-3 px-4 text-center font-mono font-medium text-sm sm:text-base text-primary">
                     {gpaScore !== null ? gpaScore.toFixed(1) : '—'}
@@ -151,118 +169,13 @@ export function StudentGradesView({ record, classId }: StudentGradesViewProps) {
         </Table>
       </Card>
 
-      {/* Table 2: Detailed Assessment Items */}
-      <Card className="border border-border/80 bg-card/90 shadow-xs overflow-hidden">
-        <CardHeader className="p-4 sm:p-5 border-b border-border/50">
-          <div className="flex items-center gap-2">
-            <BookOpen className="size-5 text-primary" />
-            <CardTitle className="text-base sm:text-lg font-bold">
-              Chi tiết bài tập & kiểm tra
-            </CardTitle>
-          </div>
-          <CardDescription className="text-xs">
-            Danh sách điểm số từng bài tập, quiz đã được quy đổi chuẩn thang điểm 10
-          </CardDescription>
-        </CardHeader>
-        <Table>
-          <TableHeader className="bg-primary/5 dark:bg-primary/10 border-b border-primary/20">
-            <TableRow className="border-b border-primary/20 text-xs font-bold uppercase tracking-wider">
-              <TableHead className="py-3 px-3 text-center w-14 font-bold text-foreground">
-                STT
-              </TableHead>
-              <TableHead className="py-3 px-4 font-bold text-foreground">Tên hoạt động</TableHead>
-              <TableHead className="py-3 px-4 text-center font-bold text-foreground">
-                Phân loại
-              </TableHead>
-              <TableHead className="py-3 px-4 text-center font-bold text-foreground">
-                Thang điểm
-              </TableHead>
-              <TableHead className="py-3 px-4 text-center font-bold text-foreground">
-                Điểm đạt được
-              </TableHead>
-              <TableHead className="py-3 px-4 text-center font-bold text-foreground">
-                Trạng thái
-              </TableHead>
-              <TableHead className="py-3 px-4 font-bold text-foreground">
-                Nhận xét của giảng viên
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {record.detailedItems.map((item, idx) => (
-              <TableRow key={item.id} className="border-b border-border/50 hover:bg-muted/30">
-                <TableCell className="py-3 px-3 text-center text-xs sm:text-sm text-muted-foreground font-mono">
-                  {idx + 1}
-                </TableCell>
-                <TableCell className="py-3 px-4">
-                  <div className="flex items-center gap-2.5">
-                    {item.type === 'assignment' && (
-                      <FileText className="size-4 text-blue-500 shrink-0" />
-                    )}
-                    {item.type === 'quiz' && (
-                      <HelpCircle className="size-4 text-amber-500 shrink-0" />
-                    )}
-                    {item.type === 'attendance' && (
-                      <Clock className="size-4 text-emerald-500 shrink-0" />
-                    )}
-                    <span className="font-medium text-sm sm:text-base text-foreground">
-                      {item.title}
-                    </span>
-                  </div>
-                </TableCell>
-                <TableCell className="py-3 px-4 text-center">
-                  <Badge variant="outline" className="text-xs font-medium">
-                    {item.type === 'assignment'
-                      ? 'Bài tập'
-                      : item.type === 'quiz'
-                        ? 'Trắc nghiệm'
-                        : 'Chuyên cần'}
-                  </Badge>
-                </TableCell>
-                <TableCell className="py-3 px-4 text-center font-mono text-xs sm:text-sm font-normal text-muted-foreground">
-                  <span>{item.maxScore}</span>
-                  {item.originalMaxScore && item.originalMaxScore !== item.maxScore && (
-                    <span className="block text-[10px] text-muted-foreground/75">
-                      (Thang gốc: {item.originalMaxScore})
-                    </span>
-                  )}
-                </TableCell>
-                <TableCell className="py-3 px-4 text-center font-medium text-sm sm:text-base text-foreground">
-                  <div>{formatScore(item.earnedScore)}</div>
-                  {item.rawScore !== null &&
-                    item.rawScore !== undefined &&
-                    item.originalMaxScore &&
-                    item.originalMaxScore !== item.maxScore && (
-                      <span className="block text-[10px] font-mono font-normal text-muted-foreground">
-                        ({item.rawScore}/{item.originalMaxScore})
-                      </span>
-                    )}
-                </TableCell>
-                <TableCell className="py-3 px-4 text-center">
-                  {item.status === 'graded' && (
-                    <Badge className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-xs font-medium">
-                      Đã chấm
-                    </Badge>
-                  )}
-                  {item.status === 'pending' && (
-                    <Badge className="bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30 text-xs font-medium">
-                      Chờ chấm
-                    </Badge>
-                  )}
-                  {item.status === 'unsubmitted' && (
-                    <Badge variant="secondary" className="text-xs font-medium">
-                      Chưa nộp
-                    </Badge>
-                  )}
-                </TableCell>
-                <TableCell className="py-3 px-4 text-xs sm:text-sm text-muted-foreground">
-                  {item.feedback || 'Chưa có nhận xét'}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </Card>
+      {/* Tabbed Breakdown: Assessments, Learning Materials, Meetings */}
+      <StudentLearningBreakdownCard
+        classId={classId}
+        detailedItems={record.detailedItems}
+        materialDetails={record.materialDetails}
+        meetingDetails={record.meetingDetails}
+      />
 
       {/* Breakdown Modal */}
       {classId && (

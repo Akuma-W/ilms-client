@@ -3,9 +3,10 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { TableCell, TableRow } from '@/components/ui/table';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { formatScore, getLetterGradeStyle } from '../utils/grade.utils';
-import type { ClassGradeMatrixRow, GradeCategory } from '@/types/grade';
+import type { ClassGradeMatrixRow, GradeCategory, GradeOverrideInfo } from '@/types/grade';
 
 interface GradeMatrixRowProps {
   row: ClassGradeMatrixRow;
@@ -70,12 +71,65 @@ export function GradeMatrixRow({
       {/* Category Scores */}
       {categories.map((cat) => {
         const currentScore = draftScores ? draftScores[cat.id] : row.scores[cat.id];
+        const overrideInfo: GradeOverrideInfo | undefined = row.overrides?.[cat.id];
+        const publishedScore =
+          row.publishedScores?.[cat.id] ?? overrideInfo?.publishedScore ?? null;
+        const hasTooltipInfo = Boolean(overrideInfo?.isOverridden || overrideInfo?.isUnpublished);
         const isInvalid =
           currentScore !== null &&
           currentScore !== undefined &&
           (currentScore < 0 || currentScore > 10);
 
+        const tooltipBody = hasTooltipInfo ? (
+          <TooltipContent side="top" className="max-w-64 space-y-1 text-xs">
+            {overrideInfo?.isOverridden && (
+              <p className="font-semibold text-amber-300">Điểm đã được giảng viên điều chỉnh</p>
+            )}
+            {overrideInfo?.rawScore !== null && overrideInfo?.rawScore !== undefined && (
+              <p>
+                Điểm hệ thống đã tính:{' '}
+                <span className="font-mono font-bold">{formatScore(overrideInfo.rawScore)}</span>
+              </p>
+            )}
+            <p>
+              Trạng thái công bố:{' '}
+              <span className="font-mono font-bold">
+                {publishedScore !== null && publishedScore !== undefined
+                  ? formatScore(publishedScore)
+                  : 'Chưa công bố'}
+              </span>
+            </p>
+            {overrideInfo?.reason && (
+              <p className="text-[11px] opacity-80">Lý do: {overrideInfo.reason}</p>
+            )}
+          </TooltipContent>
+        ) : null;
+
         if (isEditing) {
+          const inputControl = (
+            <Input
+              type="number"
+              min={0}
+              max={10}
+              step={0.25}
+              value={currentScore ?? ''}
+              onChange={(e) => {
+                const val = e.target.value === '' ? null : parseFloat(e.target.value);
+                onScoreChange?.(row.studentId, cat.id, isNaN(val as number) ? null : val);
+              }}
+              className={cn(
+                'w-15 text-center h-8 text-xs font-semibold rounded-lg transition-colors p-1',
+                isInvalid
+                  ? 'border-rose-500 bg-rose-500/10 text-rose-600 focus-visible:ring-rose-500 font-bold'
+                  : overrideInfo?.isOverridden
+                    ? 'border-amber-500/70 bg-amber-500/5 focus-visible:ring-amber-500'
+                    : 'border-primary/40 focus-visible:ring-primary',
+              )}
+              placeholder="—"
+              title={isInvalid ? 'Điểm số phải từ 0 đến 10' : undefined}
+            />
+          );
+
           return (
             <TableCell key={cat.id} className="py-2 px-1 text-center w-36">
               <div className="flex items-center justify-center gap-1">
@@ -93,25 +147,16 @@ export function GradeMatrixRow({
                   -
                 </button>
 
-                <Input
-                  type="number"
-                  min={0}
-                  max={10}
-                  step={0.25}
-                  value={currentScore ?? ''}
-                  onChange={(e) => {
-                    const val = e.target.value === '' ? null : parseFloat(e.target.value);
-                    onScoreChange?.(row.studentId, cat.id, isNaN(val as number) ? null : val);
-                  }}
-                  className={cn(
-                    'w-15 text-center h-8 text-xs font-semibold rounded-lg transition-colors p-1',
-                    isInvalid
-                      ? 'border-rose-500 bg-rose-500/10 text-rose-600 focus-visible:ring-rose-500 font-bold'
-                      : 'border-primary/40 focus-visible:ring-primary',
-                  )}
-                  placeholder="—"
-                  title={isInvalid ? 'Điểm số phải từ 0 đến 10' : undefined}
-                />
+                {hasTooltipInfo ? (
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>{inputControl}</TooltipTrigger>
+                      {tooltipBody}
+                    </Tooltip>
+                  </TooltipProvider>
+                ) : (
+                  inputControl
+                )}
 
                 {/* Quick +0.25 button */}
                 <button
@@ -131,10 +176,34 @@ export function GradeMatrixRow({
           );
         }
 
+        const scoreContent = (
+          <span
+            className={cn(
+              'px-1.5 py-0.5 rounded-md',
+              overrideInfo?.isOverridden &&
+                'bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/30',
+              !overrideInfo?.isOverridden &&
+                overrideInfo?.isUnpublished &&
+                'border border-dashed border-amber-500/50 text-muted-foreground',
+            )}
+          >
+            {formatScore(currentScore)}
+          </span>
+        );
+
         return (
           <TableCell key={cat.id} className="py-3 px-3 text-center font-medium text-sm w-32">
             <div className="inline-flex items-center justify-center gap-1.5">
-              <span>{formatScore(currentScore)}</span>
+              {hasTooltipInfo ? (
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger asChild>{scoreContent}</TooltipTrigger>
+                    {tooltipBody}
+                  </Tooltip>
+                </TooltipProvider>
+              ) : (
+                scoreContent
+              )}
 
               {onOpenBreakdown && (
                 <button

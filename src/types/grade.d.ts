@@ -62,6 +62,8 @@ export interface StudentCategoryGrade {
   score: number | null;
   weightedScore: number | null;
   isOverridden?: boolean;
+  isPublished?: boolean;
+  publishedAt?: string | null;
 }
 
 export interface DetailedGradeItem {
@@ -75,6 +77,26 @@ export interface DetailedGradeItem {
   status: 'graded' | 'pending' | 'unsubmitted';
   feedback?: string | null;
   submittedAt?: string | null;
+}
+
+export interface StudentMaterialDetail {
+  materialId: string;
+  title: string;
+  topicTitle: string;
+  type: string;
+  progressPercent: number;
+  timeSpentSeconds: number;
+  requiredDurationSeconds?: number | null;
+  isDownloaded: boolean;
+}
+
+export interface StudentMeetingDetail {
+  meetingId: string;
+  title: string;
+  startTime: string;
+  durationSeconds: number;
+  expectedDurationSeconds: number;
+  attendancePercent: number;
 }
 
 export interface StudentGradeRecord {
@@ -91,11 +113,16 @@ export interface StudentGradeRecord {
   isPassed: boolean | null;
   completionRate: number; // percentage
   attendanceSummary?: AttendanceStudentItem | null;
+  materialDetails?: StudentMaterialDetail[];
+  meetingDetails?: StudentMeetingDetail[];
 }
 
 export interface GradeOverrideInfo {
   isOverridden: boolean;
   overrideScore?: number | null;
+  rawScore?: number | null;
+  publishedScore?: number | null;
+  isUnpublished?: boolean;
   reason?: string | null;
 }
 
@@ -105,11 +132,60 @@ export interface ClassGradeMatrixRow {
   studentEmail: string;
   studentCode: string;
   avatarUrl?: string | null;
-  scores: Record<string, number | null>; // categoryId -> score
-  overrides?: Record<string, GradeOverrideInfo>; // categoryId -> override info
+  scores: Record<string, number | null>; // working scores
+  publishedScores?: Record<string, number | null>; // published scores visible to students
+  overrides?: Record<string, GradeOverrideInfo>; // categoryId -> override & publish info
   finalScore: number | null;
   letterGrade: string | null;
   gpa4?: number | null;
+}
+
+export interface ClassGradeMatrixResponse {
+  categories: GradeCategory[];
+  rows: ClassGradeMatrixRow[];
+  totalStudents: number;
+  averageScore: string;
+  passingRate: number;
+  unpublishedCount?: number;
+  categoryUnpublishedCounts?: Record<string, number>;
+}
+
+export interface PublishGradesInput {
+  categoryId?: string;
+  notifyStudents?: boolean;
+}
+
+export interface PublishGradesResponse {
+  success: boolean;
+  publishedCount: number;
+  notifiedCount: number;
+  publishedAt: string;
+}
+
+export interface StudentClassOverviewItem {
+  classId: string;
+  classTitle: string;
+  subjectName: string;
+  isArchived: boolean;
+  finalScore: number | null;
+  gpa4: number | null;
+  letterGrade: string | null;
+  isPassed: boolean | null;
+  completionRate: number;
+  assignmentsCompleted: number;
+  totalAssignments: number;
+  quizzesCompleted: number;
+  totalQuizzes: number;
+}
+
+export interface StudentGradeOverview {
+  overallGpa10: number | null;
+  overallGpa4: number | null;
+  avgCompletionRate: number;
+  totalClasses: number;
+  gradedClassesCount: number;
+  passedClassesCount: number;
+  classes: StudentClassOverviewItem[];
 }
 
 export interface StudentGradeSummary {

@@ -22,6 +22,10 @@ export function GradesClient({ classId, isTeacher, isArchived = false }: GradesC
   const [loading, setLoading] = useState(true);
   const [categories, setCategories] = useState<GradeCategory[]>([]);
   const [matrixRows, setMatrixRows] = useState<ClassGradeMatrixRow[]>([]);
+  const [unpublishedCount, setUnpublishedCount] = useState(0);
+  const [categoryUnpublishedCounts, setCategoryUnpublishedCounts] = useState<
+    Record<string, number>
+  >({});
   const [studentRecord, setStudentRecord] = useState<StudentGradeRecord | null>(null);
 
   useEffect(() => {
@@ -34,6 +38,8 @@ export function GradesClient({ classId, isTeacher, isArchived = false }: GradesC
           if (isMounted) {
             setCategories(res.categories);
             setMatrixRows(res.rows);
+            setUnpublishedCount(res.unpublishedCount ?? 0);
+            setCategoryUnpublishedCounts(res.categoryUnpublishedCounts ?? {});
           }
         })
         .finally(() => {
@@ -57,14 +63,19 @@ export function GradesClient({ classId, isTeacher, isArchived = false }: GradesC
     };
   }, [classId, roleCanEdit, currentUser?.id]);
 
+  const refreshMatrix = async () => {
+    const res = await gradesService.getClassGradeMatrix(classId);
+    setCategories(res.categories);
+    setMatrixRows(res.rows);
+    setUnpublishedCount(res.unpublishedCount ?? 0);
+    setCategoryUnpublishedCounts(res.categoryUnpublishedCounts ?? {});
+  };
+
   const handleSaveBatch = async (
     updates: { studentId: string; categoryId: string; score: number }[],
   ) => {
     await gradesService.updateBatchGrades(classId, updates);
-    // Refresh grade matrix
-    const res = await gradesService.getClassGradeMatrix(classId);
-    setCategories(res.categories);
-    setMatrixRows(res.rows);
+    await refreshMatrix();
   };
 
   const handleSaveCategories = async (
@@ -102,9 +113,7 @@ export function GradesClient({ classId, isTeacher, isArchived = false }: GradesC
         });
       }
     }
-    const res = await gradesService.getClassGradeMatrix(classId);
-    setCategories(res.categories);
-    setMatrixRows(res.rows);
+    await refreshMatrix();
   };
 
   if (loading) {
@@ -145,13 +154,11 @@ export function GradesClient({ classId, isTeacher, isArchived = false }: GradesC
           classId={classId}
           categories={categories}
           rows={matrixRows}
+          unpublishedCount={unpublishedCount}
+          categoryUnpublishedCounts={categoryUnpublishedCounts}
           onSaveBatch={handleSaveBatch}
           onSaveCategories={handleSaveCategories}
-          onRefresh={async () => {
-            const res = await gradesService.getClassGradeMatrix(classId);
-            setCategories(res.categories);
-            setMatrixRows(res.rows);
-          }}
+          onRefresh={refreshMatrix}
           isArchived={isArchived}
         />
       ) : studentRecord ? (

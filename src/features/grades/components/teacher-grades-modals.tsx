@@ -4,6 +4,7 @@ import { AttendanceSummaryDrawer } from './attendance-summary-drawer';
 import { CalculateAttendanceModal } from './calculate-attendance-modal';
 import { CategoryManagementModal } from './category-management-modal';
 import { GradeBreakdownModal } from './grade-breakdown-modal';
+import { PublishGradesModal } from './publish-grades-modal';
 import { SyncGradesModal } from './sync-grades-modal';
 import type { GradeCategory } from '@/types/grade';
 
@@ -29,6 +30,13 @@ interface TeacherGradesModalsProps {
     studentName: string;
   };
   onCloseBreakdown: () => void;
+  publishModal: {
+    isOpen: boolean;
+    categoryId?: string;
+    categoryName?: string;
+    unpublishedCount: number;
+  };
+  onClosePublish: () => void;
   onSaveCategories?: (
     updated: {
       id?: string;
@@ -61,6 +69,8 @@ export function TeacherGradesModals({
   setIsAttendanceDrawerOpen,
   breakdownModal,
   onCloseBreakdown,
+  publishModal,
+  onClosePublish,
   onSaveCategories,
   onRefresh,
 }: TeacherGradesModalsProps) {
@@ -112,6 +122,16 @@ export function TeacherGradesModals({
             studentName={breakdownModal.studentName}
             isOpen={breakdownModal.isOpen}
             onOpenChange={(open) => !open && onCloseBreakdown()}
+          />
+
+          <PublishGradesModal
+            classId={classId}
+            isOpen={publishModal.isOpen}
+            onOpenChange={(open) => !open && onClosePublish()}
+            categoryId={publishModal.categoryId}
+            categoryName={publishModal.categoryName}
+            unpublishedCount={publishModal.unpublishedCount}
+            onPublished={onRefresh}
           />
         </>
       )}

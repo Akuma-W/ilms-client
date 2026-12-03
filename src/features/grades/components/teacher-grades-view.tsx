@@ -39,6 +39,8 @@ interface TeacherGradesViewProps {
   onRefresh?: () => Promise<void>;
   className?: string;
   isArchived?: boolean;
+  unpublishedCount?: number;
+  categoryUnpublishedCounts?: Record<string, number>;
 }
 
 const ITEMS_PER_PAGE = 10;
@@ -52,6 +54,8 @@ export function TeacherGradesView({
   onRefresh,
   className = 'lop-hoc',
   isArchived = false,
+  unpublishedCount = 0,
+  categoryUnpublishedCounts = {},
 }: TeacherGradesViewProps) {
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
   const [isSyncModalOpen, setIsSyncModalOpen] = useState(false);
@@ -67,6 +71,12 @@ export function TeacherGradesView({
     studentId: '',
     studentName: '',
   });
+  const [publishModal, setPublishModal] = useState<{
+    isOpen: boolean;
+    categoryId?: string;
+    categoryName?: string;
+    unpublishedCount: number;
+  }>({ isOpen: false, unpublishedCount: 0 });
 
   const [searchTerm, setSearchTerm] = useState('');
   const [page, setPage] = useState(1);
@@ -127,12 +137,12 @@ export function TeacherGradesView({
   const totalStudents = rows.length;
   const gradedRows = rows.filter((r) => r.finalScore !== null && r.finalScore !== undefined);
   const passingStudents = gradedRows.filter((r) => (r.finalScore ?? 0) >= 5.0).length;
-  const averageClassScore =
-    gradedRows.length > 0
-      ? (gradedRows.reduce((sum, r) => sum + (r.finalScore ?? 0), 0) / gradedRows.length).toFixed(2)
-      : '—';
-  const passingRate =
-    gradedRows.length > 0 ? Math.round((passingStudents / gradedRows.length) * 100) : 0;
+  const averageClassScore = gradedRows.length
+    ? (gradedRows.reduce((s, r) => s + (r.finalScore ?? 0), 0) / gradedRows.length).toFixed(2)
+    : '—';
+  const passingRate = gradedRows.length
+    ? Math.round((passingStudents / gradedRows.length) * 100)
+    : 0;
 
   const handleSaveGrades = async () => {
     if (hasInvalidScore) {
@@ -143,25 +153,22 @@ export function TeacherGradesView({
     try {
       const updates: { studentId: string; categoryId: string; score: number }[] = [];
       const rowMap = new Map(rows.map((r) => [r.studentId, r]));
-
       Object.entries(draftScores).forEach(([studentId, scoresMap]) => {
-        const originalRow = rowMap.get(studentId);
+        const orig = rowMap.get(studentId);
         Object.entries(scoresMap).forEach(([categoryId, score]) => {
           if (score !== null && !isNaN(score)) {
-            const originalScore = originalRow?.scores[categoryId] ?? null;
-            if (originalScore === null || Math.abs(originalScore - score) >= 0.001) {
+            const prev = orig?.scores[categoryId] ?? null;
+            if (prev === null || Math.abs(prev - score) >= 0.001) {
               updates.push({ studentId, categoryId, score });
             }
           }
         });
       });
-
       if (updates.length === 0) {
         setIsEditing(false);
         toast.info('Không có thay đổi điểm nào cần lưu.');
         return;
       }
-
       await onSaveBatch(updates);
       setIsEditing(false);
       toast.success(`Đã cập nhật thành công ${updates.length} điểm!`);
@@ -228,9 +235,11 @@ export function TeacherGradesView({
           isAutoCalculating={isAutoCalculating}
           hasInvalidScore={hasInvalidScore}
           isArchived={isArchived}
+          unpublishedCount={unpublishedCount}
           onSearchChange={setSearchTerm}
           onOpenAttendanceSummary={() => setIsAttendanceDrawerOpen(true)}
           onAutoCalculateAll={handleAutoCalculateAll}
+          onPublishAll={() => setPublishModal({ isOpen: true, unpublishedCount })}
           onExportCsv={() => exportGradesToCsv(sortedCategories, sortedRows, className)}
           onStartEdit={() => setIsEditing(true)}
           onCancelEdit={resetDraft}
@@ -254,6 +263,15 @@ export function TeacherGradesView({
               setAttendanceTargetCategoryId(catId);
               setIsAttendanceModalOpen(true);
             }}
+            onColumnPublish={(cat) =>
+              setPublishModal({
+                isOpen: true,
+                categoryId: cat.id,
+                categoryName: cat.name,
+                unpublishedCount: categoryUnpublishedCounts[cat.id] ?? 0,
+              })
+            }
+            categoryUnpublishedCounts={categoryUnpublishedCounts}
           />
 
           <TableBody>
@@ -269,34 +287,29 @@ export function TeacherGradesView({
                 </TableCell>
               </TableRow>
             ) : (
-              paginatedRows.map((row, idx) => {
-                const studentDraft = draftScores[row.studentId];
-                const computedScore = isEditing
-                  ? getComputedFinalScore(row.studentId)
-                  : row.finalScore;
-
-                return (
-                  <GradeMatrixRow
-                    key={row.studentId}
-                    row={row}
-                    categories={sortedCategories}
-                    index={(safePage - 1) * ITEMS_PER_PAGE + idx}
-                    isEditing={isEditing}
-                    draftScores={studentDraft}
-                    onScoreChange={handleScoreChange}
-                    onOpenBreakdown={(categoryId, categoryName, studentId, studentName) =>
-                      setBreakdownModal({
-                        isOpen: true,
-                        categoryId,
-                        categoryName,
-                        studentId,
-                        studentName,
-                      })
-                    }
-                    computedFinalScore={computedScore}
-                  />
-                );
-              })
+              paginatedRows.map((row, idx) => (
+                <GradeMatrixRow
+                  key={row.studentId}
+                  row={row}
+                  categories={sortedCategories}
+                  index={(safePage - 1) * ITEMS_PER_PAGE + idx}
+                  isEditing={isEditing}
+                  draftScores={draftScores[row.studentId]}
+                  onScoreChange={handleScoreChange}
+                  onOpenBreakdown={(categoryId, categoryName, studentId, studentName) =>
+                    setBreakdownModal({
+                      isOpen: true,
+                      categoryId,
+                      categoryName,
+                      studentId,
+                      studentName,
+                    })
+                  }
+                  computedFinalScore={
+                    isEditing ? getComputedFinalScore(row.studentId) : row.finalScore
+                  }
+                />
+              ))
             )}
           </TableBody>
         </Table>
@@ -328,6 +341,8 @@ export function TeacherGradesView({
         setIsAttendanceDrawerOpen={setIsAttendanceDrawerOpen}
         breakdownModal={breakdownModal}
         onCloseBreakdown={() => setBreakdownModal((prev) => ({ ...prev, isOpen: false }))}
+        publishModal={publishModal}
+        onClosePublish={() => setPublishModal((prev) => ({ ...prev, isOpen: false }))}
         onSaveCategories={onSaveCategories}
         onRefresh={onRefresh}
       />

@@ -4,6 +4,8 @@ import type {
   BatchUpdateGradeUpdateItem,
   CalculateAttendanceInput,
   OverrideGradeInput,
+  PublishGradesInput,
+  PublishGradesResponse,
   SyncGradesInput,
 } from '@/types/grade';
 
@@ -99,5 +101,17 @@ export const gradeCalculationsService = {
       throw new Error(msg);
     }
     return { success: true, message: 'Điều chỉnh điểm số thành công!' };
+  },
+
+  // Publishes draft or modified grades to students
+  async publishGrades(classId: string, input?: PublishGradesInput): Promise<PublishGradesResponse> {
+    const res = await clientApiClient<PublishGradesResponse>(`/classes/${classId}/grades/publish`, {
+      method: 'POST',
+      body: JSON.stringify(input || {}),
+    });
+    if (res.success !== false && res.data) {
+      return res.data;
+    }
+    throw new Error(res.message || 'Không thể công bố điểm');
   },
 };

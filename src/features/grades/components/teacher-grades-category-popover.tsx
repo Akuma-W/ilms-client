@@ -1,7 +1,7 @@
 'use client';
 
 import useSWR from 'swr';
-import { Settings2, RefreshCw, Award, ArrowUpDown } from 'lucide-react';
+import { Settings2, RefreshCw, Award, ArrowUpDown, Send } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -16,6 +16,8 @@ interface TeacherGradesCategoryPopoverProps {
   onConfigureColumn?: (category: GradeCategory) => void;
   onColumnSync?: (categoryId: string) => void;
   onColumnAttendance?: (categoryId: string) => void;
+  onColumnPublish?: (category: GradeCategory) => void;
+  unpublishedCount?: number;
   onSort?: (categoryId: string) => void;
 }
 
@@ -26,6 +28,8 @@ export function TeacherGradesCategoryPopover({
   onConfigureColumn,
   onColumnSync,
   onColumnAttendance,
+  onColumnPublish,
+  unpublishedCount = 0,
   onSort,
 }: TeacherGradesCategoryPopoverProps) {
   const { data: assignments = [] } = useSWR(
@@ -109,25 +113,12 @@ export function TeacherGradesCategoryPopover({
               Chi tiết các trụ cột tính điểm:
             </span>
             {(() => {
-              const cfg =
-                (cat.config as {
-                  pillars?: {
-                    meetings?: { weight?: number; minRate?: number };
-                    materials?: { weight?: number; minRate?: number };
-                    assignments?: { weight?: number; minRate?: number };
-                    quizzes?: { weight?: number; minRate?: number };
-                  };
-                  thresholds?: {
-                    meeting?: { minRate?: number };
-                    material?: { minRate?: number };
-                    assignment?: { minRate?: number };
-                    quiz?: { minRate?: number };
-                  };
-                }) || {};
+              const cfg = (cat.config || {}) as NonNullable<GradeCategory['config']> & {
+                thresholds?: Record<string, { minRate?: number }>;
+              };
               const p = cfg.pillars;
               const t = cfg.thresholds;
-
-              const pillarsList = [
+              const activePillars = [
                 {
                   label: '1. Buổi học / Họp',
                   weight: Math.round((p?.meetings?.weight ?? 0.25) * 100),
@@ -152,9 +143,7 @@ export function TeacherGradesCategoryPopover({
                   thresh: p?.quizzes?.minRate ?? t?.quiz?.minRate ?? 0,
                   unit: 'bài',
                 },
-              ];
-
-              const activePillars = pillarsList.filter((item) => item.weight > 0);
+              ].filter((item) => item.weight > 0);
 
               if (activePillars.length === 0) {
                 return (
@@ -328,6 +317,23 @@ export function TeacherGradesCategoryPopover({
                 title="Đồng bộ điểm cho cột này"
               >
                 <RefreshCw className="size-3.5" />
+              </Button>
+            )}
+
+            {onColumnPublish && (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => onColumnPublish(cat)}
+                className="h-8 text-xs px-2.5 gap-1 border-amber-500/40 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10"
+                title={
+                  unpublishedCount > 0
+                    ? `Công bố cột này (${unpublishedCount} điểm mới)`
+                    : 'Công bố cột này'
+                }
+              >
+                <Send className="size-3.5" />
               </Button>
             )}
           </div>
