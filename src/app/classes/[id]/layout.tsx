@@ -40,8 +40,13 @@ export default async function ClassDetailLayout({
       {/* 1. Seamless Hero Section without rounded corners */}
       <ClassHero classData={classData} relation={relation} isJoined={isJoined} />
 
-      {/* 2. Refined Class Tabs Navigation (all 8 tabs) */}
-      <ClassNav classId={classData.id} isJoined={isJoined} isAdmin={isAdmin} />
+      {/* 2. Refined Class Tabs Navigation */}
+      <ClassNav
+        classId={classData.id}
+        isJoined={isJoined}
+        isTeacher={isTeacher}
+        isAdmin={isAdmin}
+      />
 
       {/* 3. Read-only Warning Banner if archived */}
       {classData.isArchived && <ClassArchivedBanner isJoined />}

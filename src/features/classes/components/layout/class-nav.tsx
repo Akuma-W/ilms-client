@@ -11,10 +11,11 @@ import type { Enrollment } from '@/types/enrollment';
 interface ClassNavProps {
   classId: string;
   isJoined?: boolean;
+  isTeacher?: boolean;
   isAdmin?: boolean;
 }
 
-export function ClassNav({ classId, isJoined, isAdmin }: ClassNavProps) {
+export function ClassNav({ classId, isJoined, isTeacher, isAdmin }: ClassNavProps) {
   const pathname = usePathname();
 
   const { data: relation } = useSWR<Enrollment | null>(
@@ -29,8 +30,13 @@ export function ClassNav({ classId, isJoined, isAdmin }: ClassNavProps) {
   const effectiveIsJoined = Boolean(
     (relation && relation.status === 'approved') || isJoined || isAdmin,
   );
+  const effectiveIsTeacher = Boolean(
+    isTeacher || isAdmin || (relation && relation.roleIn === 'teacher'),
+  );
 
-  const tabs = CLASSROOM_NAV_TABS.filter((tab) => !tab.joinedOnly || effectiveIsJoined);
+  const tabs = CLASSROOM_NAV_TABS.filter(
+    (tab) => (!tab.joinedOnly || effectiveIsJoined) && (!tab.teacherOnly || effectiveIsTeacher),
+  );
 
   return (
     <div className="sticky top-16 z-30 w-full bg-muted/70 dark:bg-slate-900/85 backdrop-blur-md border-b border-border/80 transition-all shadow-xs">

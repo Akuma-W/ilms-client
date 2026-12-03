@@ -9,6 +9,7 @@ import {
   Info,
   LayoutDashboard,
   MessageSquare,
+  TrendingUp,
   Users,
   Wrench,
 } from 'lucide-react';
@@ -147,6 +148,18 @@ export const CLASSROOM_NAV_TABS: ClassroomTabConfig[] = [
       border: 'border-yellow-500',
       icon: 'text-yellow-600 dark:text-yellow-400',
       activeText: 'text-yellow-900 dark:text-yellow-100',
+    },
+  },
+  {
+    value: 'analytics',
+    icon: TrendingUp,
+    label: 'Thống kê',
+    joinedOnly: true,
+    teacherOnly: true,
+    colors: {
+      border: 'border-fuchsia-500',
+      icon: 'text-fuchsia-600 dark:text-fuchsia-400',
+      activeText: 'text-fuchsia-900 dark:text-fuchsia-100',
     },
   },
   {

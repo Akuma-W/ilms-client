@@ -71,6 +71,7 @@ export interface ClassroomTabConfig {
   icon: LucideIcon;
   label: string;
   joinedOnly: boolean;
+  teacherOnly?: boolean;
   colors: ClassroomTabColors;
 }
 
