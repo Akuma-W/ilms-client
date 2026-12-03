@@ -125,6 +125,7 @@ export function useNotifications(query?: NotificationQuery) {
         type: payload.type,
         relatedType: payload.relatedType,
         relatedId: payload.relatedId,
+        targetUrl: payload.targetUrl ?? null,
         isRead: false,
         createdAt: payload.createdAt,
         actor: payload.actor,

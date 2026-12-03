@@ -50,6 +50,35 @@ describe('Notification Utils Unit Tests', () => {
       expect(getNotificationLink(item)).toBe('/quizzes');
     });
 
+    it('should prioritize resolved targetUrl when provided by backend', () => {
+      const item: NotificationItem = {
+        id: '5',
+        title: 'Assignment graded',
+        content: 'Content',
+        type: 'assignment_graded',
+        relatedType: 'assignment',
+        relatedId: 'assign-1',
+        targetUrl: '/classes/cls-1/assignments/assign-1',
+        isRead: false,
+        createdAt: new Date().toISOString(),
+      };
+      expect(getNotificationLink(item)).toBe('/classes/cls-1/assignments/assign-1');
+    });
+
+    it('should return class grades page when relatedType is grade with relatedId', () => {
+      const item: NotificationItem = {
+        id: '6',
+        title: 'Grade released',
+        content: 'Content',
+        type: 'grade_released',
+        relatedType: 'grade',
+        relatedId: 'cls-999',
+        isRead: false,
+        createdAt: new Date().toISOString(),
+      };
+      expect(getNotificationLink(item)).toBe('/classes/cls-999/grades');
+    });
+
     it('should return /profile for system related type', () => {
       const item: NotificationItem = {
         id: '4',

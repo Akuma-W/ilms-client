@@ -11,6 +11,7 @@ export interface NotificationItem {
   type: string;
   relatedType?: string | null;
   relatedId?: string | null;
+  targetUrl?: string | null;
   isRead: boolean;
   readAt?: string | null;
   createdAt: string;
@@ -42,6 +43,7 @@ export interface SseNotificationMessage {
   type: string;
   relatedType?: string | null;
   relatedId?: string | null;
+  targetUrl?: string | null;
   createdAt: string;
   actor?: NotificationActor | null;
 }

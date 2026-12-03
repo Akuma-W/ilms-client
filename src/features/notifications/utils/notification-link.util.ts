@@ -2,6 +2,10 @@ import type { NotificationItem } from '@/types/notification';
 
 // Determines destination route for a given notification item
 export function getNotificationLink(item: NotificationItem): string {
+  if (item.targetUrl) {
+    return item.targetUrl;
+  }
+
   const { relatedType, relatedId, type } = item;
 
   if (type === 'class_join_requested' && relatedId) {
@@ -10,6 +14,10 @@ export function getNotificationLink(item: NotificationItem): string {
 
   if (relatedType === 'class' && relatedId) {
     return `/classes/${relatedId}`;
+  }
+
+  if (relatedType === 'grade' && relatedId) {
+    return `/classes/${relatedId}/grades`;
   }
 
   if (relatedType === 'assignment') {
