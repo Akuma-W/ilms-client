@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { getClassTheme } from '@/lib/ui/utils';
 import type { Class } from '@/types/class';
+import type { StudentClassOverviewItem } from '@/types/grade';
 import {
   Award,
   Calendar,
@@ -20,9 +21,10 @@ import {
 interface ProfileClassCardProps {
   classItem: Class;
   isStudent: boolean;
+  classOverview?: StudentClassOverviewItem;
 }
 
-export function ProfileClassCard({ classItem, isStudent }: ProfileClassCardProps) {
+export function ProfileClassCard({ classItem, isStudent, classOverview }: ProfileClassCardProps) {
   const memberCount = classItem.totalStudents ?? 0;
   const topicCount = classItem.totalTopics ?? 0;
   const assignmentCount = classItem.totalAssignments ?? 0;
@@ -104,22 +106,30 @@ export function ProfileClassCard({ classItem, isStudent }: ProfileClassCardProps
             </div>
           </div>
         ) : (
-          /* Student Metrics Card: Điểm trung bình, số bài tập, quiz đã làm, chuyên cần */
+          /* Student Metrics Card: Điểm tổng kết đã công bố, tiến độ, số bài tập & quiz */
           <div className="grid grid-cols-2 gap-2 pt-1">
             <div className="p-2 rounded-xl bg-indigo-50/50 border border-indigo-100">
               <span className="text-[11px] text-indigo-700 flex items-center gap-1 font-medium">
                 <Award className="size-3 text-indigo-600" />
-                <span>Điểm trung bình</span>
+                <span>Điểm tổng kết</span>
               </span>
-              <p className="text-sm font-bold text-slate-900 mt-0.5">Chưa có điểm</p>
+              <p className="text-sm font-bold text-slate-900 mt-0.5">
+                {classOverview?.finalScore !== null && classOverview?.finalScore !== undefined
+                  ? `${classOverview.finalScore.toFixed(1)}${
+                      classOverview.letterGrade ? ` (${classOverview.letterGrade})` : ''
+                    }`
+                  : 'Chờ công bố'}
+              </p>
             </div>
 
             <div className="p-2 rounded-xl bg-slate-50 border border-slate-100">
               <span className="text-[11px] text-slate-500 flex items-center gap-1">
                 <GraduationCap className="size-3 text-emerald-600" />
-                <span>Chuyên cần</span>
+                <span>Tiến độ</span>
               </span>
-              <p className="text-sm font-bold text-slate-900 mt-0.5">100%</p>
+              <p className="text-sm font-bold text-slate-900 mt-0.5">
+                {classOverview ? `${classOverview.completionRate}%` : '—'}
+              </p>
             </div>
 
             <div className="p-2 rounded-xl bg-slate-50 border border-slate-100">
@@ -127,7 +137,10 @@ export function ProfileClassCard({ classItem, isStudent }: ProfileClassCardProps
                 <FileText className="size-3 text-blue-600" />
                 <span>Bài tập</span>
               </span>
-              <p className="text-sm font-bold text-slate-900 mt-0.5">0 / {assignmentCount}</p>
+              <p className="text-sm font-bold text-slate-900 mt-0.5">
+                {classOverview?.assignmentsCompleted ?? 0} /{' '}
+                {classOverview?.totalAssignments ?? assignmentCount}
+              </p>
             </div>
 
             <div className="p-2 rounded-xl bg-slate-50 border border-slate-100">
@@ -135,7 +148,9 @@ export function ProfileClassCard({ classItem, isStudent }: ProfileClassCardProps
                 <HelpCircle className="size-3 text-amber-600" />
                 <span>Quiz</span>
               </span>
-              <p className="text-sm font-bold text-slate-900 mt-0.5">0 / {quizCount}</p>
+              <p className="text-sm font-bold text-slate-900 mt-0.5">
+                {classOverview?.quizzesCompleted ?? 0} / {classOverview?.totalQuizzes ?? quizCount}
+              </p>
             </div>
           </div>
         )}
@@ -156,17 +171,29 @@ export function ProfileClassCard({ classItem, isStudent }: ProfileClassCardProps
             {classItem.createdAt ? new Date(classItem.createdAt).toLocaleDateString('vi-VN') : '—'}
           </span>
         </span>
-        <Button
-          asChild
-          size="sm"
-          variant="ghost"
-          className="text-xs font-bold text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50 p-0 h-auto"
-        >
-          <Link href={`/classes/${classItem.id}`} className="inline-flex items-center gap-1">
-            <span>{isStudent ? 'Vào học ngay' : 'Quản trị lớp'}</span>
-            <ExternalLink className="size-3" />
-          </Link>
-        </Button>
+        <div className="flex items-center gap-3">
+          {isStudent && (
+            <Button
+              asChild
+              size="sm"
+              variant="ghost"
+              className="text-xs font-semibold text-slate-600 hover:text-indigo-600 p-0 h-auto"
+            >
+              <Link href={`/classes/${classItem.id}/grades`}>Bảng điểm</Link>
+            </Button>
+          )}
+          <Button
+            asChild
+            size="sm"
+            variant="ghost"
+            className="text-xs font-bold text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50 p-0 h-auto"
+          >
+            <Link href={`/classes/${classItem.id}`} className="inline-flex items-center gap-1">
+              <span>{isStudent ? 'Vào học ngay' : 'Quản trị lớp'}</span>
+              <ExternalLink className="size-3" />
+            </Link>
+          </Button>
+        </div>
       </div>
     </Card>
   );

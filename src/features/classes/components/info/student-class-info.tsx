@@ -24,12 +24,9 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ConfirmDeleteModal } from '@/components/common/confirm-delete-modal';
 import { InfoItem } from '@/features/classes/components/items/info-item';
 import { enrollmentService } from '@/features/classes/services/enrollment.service';
-import {
-  studentProgressService,
-  type StudentClassProgress,
-} from '@/features/classes/services/student-progress.service';
+import { studentProgressService } from '@/features/classes/services/student-progress.service';
 import { getClassTheme, getSubjectTheme } from '@/lib/ui/utils';
-import type { Class } from '@/types/class';
+import type { Class, StudentClassProgress } from '@/types/class';
 import type { Enrollment } from '@/types/enrollment';
 import type { User } from '@/types/user';
 

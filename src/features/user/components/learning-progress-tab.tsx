@@ -3,13 +3,16 @@
 import { useEffect, useState } from 'react';
 import type { User } from '@/types/user';
 import type { Class } from '@/types/class';
+import type { StudentGradeOverview } from '@/types/grade';
 import { enrollmentService } from '@/features/classes/services/enrollment.service';
 import { classService } from '@/features/classes/services/class.service';
+import { gradebookService } from '@/features/grades/services/gradebook.service';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { Archive, BookOpen, ExternalLink, Loader2 } from 'lucide-react';
 import { ProfileClassCard } from './profile-class-card';
+import { StudentOverviewBanner } from './student-overview-banner';
 import { cn } from '@/lib/utils';
 
 interface LearningProgressTabProps {
@@ -19,6 +22,7 @@ interface LearningProgressTabProps {
 export function LearningProgressTab({ user }: LearningProgressTabProps) {
   const [activeClasses, setActiveClasses] = useState<Class[]>([]);
   const [archivedClasses, setArchivedClasses] = useState<Class[]>([]);
+  const [overview, setOverview] = useState<StudentGradeOverview | null>(null);
   const [loading, setLoading] = useState(true);
   const [filterTab, setFilterTab] = useState<'active' | 'archived'>('active');
   const isStudent = user.role === 'student';
@@ -30,7 +34,7 @@ export function LearningProgressTab({ user }: LearningProgressTabProps) {
       setLoading(true);
       try {
         if (isStudent) {
-          const [activeRes, archivedRes] = await Promise.all([
+          const [activeRes, archivedRes, overviewRes] = await Promise.all([
             enrollmentService.getMyEnrollments({
               isArchived: false,
               status: 'approved',
@@ -41,10 +45,12 @@ export function LearningProgressTab({ user }: LearningProgressTabProps) {
               status: 'approved',
               limit: 100,
             }),
+            gradebookService.getMyOverview(),
           ]);
           if (isMounted) {
             setActiveClasses(activeRes?.data || []);
             setArchivedClasses(archivedRes?.data || []);
+            setOverview(overviewRes);
           }
         } else {
           const [activeCreated, activeAssistant, archivedCreated, archivedAssistant] =
@@ -98,9 +104,12 @@ export function LearningProgressTab({ user }: LearningProgressTabProps) {
   }, [isStudent]);
 
   const displayedClasses = filterTab === 'active' ? activeClasses : archivedClasses;
+  const overviewByClassId = new Map((overview?.classes ?? []).map((item) => [item.classId, item]));
 
   return (
     <div className="space-y-6">
+      {isStudent && overview && <StudentOverviewBanner overview={overview} />}
+
       {/* Overview Stat & Filter Ribbon */}
       <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
@@ -212,7 +221,12 @@ export function LearningProgressTab({ user }: LearningProgressTabProps) {
         /* Grid of Classes */
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {displayedClasses.map((cls) => (
-            <ProfileClassCard key={cls.id} classItem={cls} isStudent={isStudent} />
+            <ProfileClassCard
+              key={cls.id}
+              classItem={cls}
+              isStudent={isStudent}
+              classOverview={overviewByClassId.get(cls.id)}
+            />
           ))}
         </div>
       )}

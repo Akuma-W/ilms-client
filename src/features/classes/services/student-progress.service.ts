@@ -1,35 +1,38 @@
-import { clientApiClient } from '@/lib/api/client-api-client';
+import { gradebookService } from '@/features/grades/services/gradebook.service';
 import type { StudentClassProgress } from '@/types/class';
 
-export type { StudentClassProgress };
-
-const DEFAULT_MOCK_PROGRESS: StudentClassProgress = {
-  averageScore: 8.5,
-  assignmentsCompleted: 4,
-  totalAssignments: 5,
-  assignmentRate: 80,
-  quizzesCompleted: 3,
-  totalQuizzes: 5,
-  quizRate: 60,
-  meetAttended: 9,
-  totalMeetings: 10,
-  meetRate: 90,
-};
-
 export const studentProgressService = {
-  // Retrieves student's current progress in a specific class.
+  // Retrieves student's current real progress from gradebook record in a specific class
   async getStudentProgress(classId: string, studentId?: string): Promise<StudentClassProgress> {
     try {
-      const res = await clientApiClient<StudentClassProgress>(
-        `/classes/${classId}/students/${studentId}/progress`,
-      );
-      if (res.success !== false && res.data !== null && res.data !== undefined) {
-        return res.data;
-      }
-    } catch {
-      // Graceful fallback to mock progress
-    }
+      const record = await gradebookService.getStudentGradeRecord(classId, studentId);
+      const att = record.attendanceSummary;
 
-    return DEFAULT_MOCK_PROGRESS;
+      return {
+        averageScore: record.finalScore ?? 0,
+        assignmentsCompleted: att?.submittedAssignments ?? 0,
+        totalAssignments: att?.totalAssignments ?? 0,
+        assignmentRate: att?.assignmentRate ?? 0,
+        quizzesCompleted: att?.attemptedQuizzes ?? 0,
+        totalQuizzes: att?.totalQuizzes ?? 0,
+        quizRate: att?.quizRate ?? 0,
+        meetAttended: att?.attendedSessions ?? 0,
+        totalMeetings: att?.totalSessions ?? 0,
+        meetRate: att?.sessionRate ?? 0,
+      };
+    } catch {
+      return {
+        averageScore: 0,
+        assignmentsCompleted: 0,
+        totalAssignments: 0,
+        assignmentRate: 0,
+        quizzesCompleted: 0,
+        totalQuizzes: 0,
+        quizRate: 0,
+        meetAttended: 0,
+        totalMeetings: 0,
+        meetRate: 0,
+      };
+    }
   },
 };
