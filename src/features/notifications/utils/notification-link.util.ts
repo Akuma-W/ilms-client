@@ -1,8 +1,8 @@
 import { formatRelativeTimeVi } from '@/lib/formatters';
-import type { NotificationItem } from '@/types/notification';
+import type { NotificationItemType } from '@/types/notification';
 
 // Determines destination route for a given notification item
-export function getNotificationLink(item: NotificationItem): string {
+export function getNotificationLink(item: NotificationItemType): string {
   if (item.targetUrl) {
     return item.targetUrl;
   }

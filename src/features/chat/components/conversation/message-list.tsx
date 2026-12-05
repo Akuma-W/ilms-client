@@ -3,12 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import type {
-  ChatMemberRole,
-  ChatMessageItem,
-  ChatReadReceiptItem,
-  ChatTypingUser,
-} from '@/types/chat';
+import type { ChatMessageItem, ChatReadReceiptItem, ChatTypingUser } from '@/types/chat';
 import { extractInitials, formatChatDayDivider } from '../../utils/chat-format.util';
 import { MessageBubble } from './message-bubble';
 
@@ -17,7 +12,6 @@ interface MessageListProps {
   readReceipts: ChatReadReceiptItem[];
   typingUsers: ChatTypingUser[];
   currentUserId: string;
-  myRoomRole: ChatMemberRole;
   hasMoreBefore: boolean;
   hasMoreAfter: boolean;
   isLoadingInitial: boolean;
@@ -38,7 +32,6 @@ export function MessageList({
   readReceipts,
   typingUsers,
   currentUserId,
-  myRoomRole,
   hasMoreBefore,
   hasMoreAfter,
   isLoadingInitial,
@@ -167,7 +160,6 @@ export function MessageList({
                     <MessageBubble
                       message={msg}
                       currentUserId={currentUserId}
-                      myRoomRole={myRoomRole}
                       isHighlighted={highlightedMessageId === msg.id}
                       onReply={onReply}
                       onJumpToMessage={onJumpToMessage}

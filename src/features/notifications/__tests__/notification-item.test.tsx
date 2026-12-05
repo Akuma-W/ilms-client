@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@/tests/test-utils';
 import { NotificationItem } from '../components/notification-item';
-import type { NotificationItem as NotificationItemType } from '@/types/notification';
+import type { NotificationItemType as NotificationItemType } from '@/types/notification';
 
 const mockPush = vi.fn();
 vi.mock('next/navigation', () => ({
@@ -65,6 +65,24 @@ describe('NotificationItem Component Integration Tests', () => {
     fireEvent.click(deleteBtn);
 
     expect(onDelete).toHaveBeenCalledWith('notif-1');
+    expect(onRead).not.toHaveBeenCalled();
+    expect(mockPush).not.toHaveBeenCalled();
+  });
+
+  it('toggles expand/collapse for long notification content without navigating away', () => {
+    const onRead = vi.fn();
+    mockPush.mockClear();
+    const longItem: NotificationItemType = {
+      ...baseItem,
+      content: 'A'.repeat(220),
+    };
+
+    render(<NotificationItem item={longItem} onRead={onRead} />);
+
+    const toggleBtn = screen.getByText('Xem thêm');
+    fireEvent.click(toggleBtn);
+
+    expect(screen.getByText('Thu gọn')).toBeInTheDocument();
     expect(onRead).not.toHaveBeenCalled();
     expect(mockPush).not.toHaveBeenCalled();
   });

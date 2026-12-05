@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import type { ChatRoomFilterParams, ChatRoomItem } from '@/types/chat';
 import { extractInitials, formatChatClock } from '../../utils/chat-format.util';
+import { ChatTooltip } from '../shared/chat-tooltip';
 
 interface ChatSidebarProps {
   rooms: ChatRoomItem[];
@@ -46,17 +47,18 @@ export function ChatSidebar({
         <div className="flex items-center justify-between gap-2">
           <h1 className="text-lg font-bold tracking-tight text-foreground">Tin nhắn</h1>
           <div className="flex items-center gap-1.5">
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              className="size-8.5 rounded-lg"
-              aria-label="Nhắn tin mới"
-              title="Tìm người nhắn tin 1-1"
-              onClick={onOpenNewDirect}
-            >
-              <UserPlus className="size-4" />
-            </Button>
+            <ChatTooltip label="Tìm người nhắn tin 1-1">
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                className="size-8.5 rounded-lg"
+                aria-label="Nhắn tin mới"
+                onClick={onOpenNewDirect}
+              >
+                <UserPlus className="size-4" />
+              </Button>
+            </ChatTooltip>
             <Button
               type="button"
               size="sm"

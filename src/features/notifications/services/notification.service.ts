@@ -1,6 +1,6 @@
 import { clientApiClient } from '@/lib/api/client-api-client';
 import type {
-  NotificationItem,
+  NotificationItemType,
   NotificationListResponse,
   NotificationQuery,
   UnreadCountResponse,
@@ -23,7 +23,7 @@ export const notificationService = {
 
     const payload = res.data;
     const rawItems = payload?.items;
-    const items: NotificationItem[] = Array.isArray(rawItems)
+    const items: NotificationItemType[] = Array.isArray(rawItems)
       ? rawItems
       : typeof rawItems === 'object' && rawItems !== null
         ? Object.values(rawItems)

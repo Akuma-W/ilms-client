@@ -2,25 +2,32 @@
 
 import { useState } from 'react';
 import { Check, Pencil, Reply, RotateCcw, Smile, Trash2 } from 'lucide-react';
+import { toast } from 'sonner';
+import { FilePreviewModal } from '@/components/resources/file-preview-modal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
-import type { ChatMemberRole, ChatMessageItem } from '@/types/chat';
-import { chatMessagesService } from '../../services/chat-messages.service';
+import type { ChatMessageItem } from '@/types/chat';
 import {
+  chatAttachmentToPreviewItem,
+  downloadChatAttachment,
+} from '../../utils/chat-attachment.util';
+import {
+  QUICK_REACT_EMOJIS,
   canEditMessage,
   extractInitials,
   formatChatClock,
   splitTextWithUrls,
 } from '../../utils/chat-format.util';
+import { ChatTooltip } from '../shared/chat-tooltip';
 import { MessageAttachments } from './message-attachments';
 import { MessageReactions } from './message-reactions';
 
 interface MessageBubbleProps {
   message: ChatMessageItem;
   currentUserId: string;
-  myRoomRole: ChatMemberRole;
   isHighlighted: boolean;
   onReply: (message: ChatMessageItem) => void;
   onJumpToMessage: (messageId: string) => void;
@@ -30,12 +37,9 @@ interface MessageBubbleProps {
   onRetryFailed?: (message: ChatMessageItem) => void;
 }
 
-const QUICK_EMOJIS = ['👍', '❤️', '😂', '😮', '😢', '😡'];
-
 export function MessageBubble({
   message,
   currentUserId,
-  myRoomRole,
   isHighlighted,
   onReply,
   onJumpToMessage,
@@ -46,7 +50,7 @@ export function MessageBubble({
 }: MessageBubbleProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [editText, setEditText] = useState(message.content);
-  const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
 
   if (message.messageType === 'system') {
     return (
@@ -60,22 +64,31 @@ export function MessageBubble({
 
   const isMe = message.senderUserId === currentUserId;
   const allowEdit = canEditMessage(message, currentUserId);
-  const allowDelete =
-    !message.isDeleted && (isMe || myRoomRole === 'owner' || myRoomRole === 'admin');
+  const allowDelete = !message.isDeleted && isMe;
+  const previewItem = chatAttachmentToPreviewItem(message);
 
-  const handleOpenAttachment = async () => {
-    const url = await chatMessagesService.getAttachmentUrl(message.roomId, message.id);
-    if (!url) return;
-    if (message.messageType === 'image') {
-      setImagePreviewUrl(url);
+  const handleOpenAttachment = () => {
+    if (!previewItem) {
+      toast.error('Không tìm thấy thông tin tệp đính kèm.');
       return;
     }
-    window.open(url, '_blank', 'noopener,noreferrer');
+    setPreviewOpen(true);
+  };
+
+  const handleDownloadAttachment = () => {
+    void downloadChatAttachment(message.roomId, message);
   };
 
   const handleSaveEdit = async () => {
     const trimmed = editText.trim();
-    if (!trimmed) return;
+    if (!trimmed) {
+      toast.error('Nội dung tin nhắn không được để trống.');
+      return;
+    }
+    if (trimmed.length > 4000) {
+      toast.error('Tin nhắn không được vượt quá 4000 ký tự.');
+      return;
+    }
     await onEdit(message.id, trimmed);
     setIsEditing(false);
   };
@@ -153,14 +166,17 @@ export function MessageBubble({
                     if (e.key === 'Escape') setIsEditing(false);
                   }}
                 />
-                <Button
-                  type="button"
-                  size="icon"
-                  className="size-8"
-                  onClick={() => void handleSaveEdit()}
-                >
-                  <Check className="size-3.5" />
-                </Button>
+                <ChatTooltip label="Lưu chỉnh sửa">
+                  <Button
+                    type="button"
+                    size="icon"
+                    className="size-8"
+                    aria-label="Lưu chỉnh sửa"
+                    onClick={() => void handleSaveEdit()}
+                  >
+                    <Check className="size-3.5" />
+                  </Button>
+                </ChatTooltip>
               </div>
             ) : (
               <>
@@ -190,7 +206,8 @@ export function MessageBubble({
                 <MessageAttachments
                   message={message}
                   isMe={isMe}
-                  onOpenAttachment={() => void handleOpenAttachment()}
+                  onOpenAttachment={handleOpenAttachment}
+                  onDownloadAttachment={handleDownloadAttachment}
                 />
               </>
             )}
@@ -199,69 +216,82 @@ export function MessageBubble({
           {!message.isDeleted && message.deliveryStatus !== 'sending' && (
             <div className="opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-0.5 shrink-0">
               <Popover>
-                <PopoverTrigger asChild>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="size-7 rounded-full"
-                    aria-label="Thả cảm xúc"
-                  >
-                    <Smile className="size-3.5" />
-                  </Button>
-                </PopoverTrigger>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <PopoverTrigger asChild>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="size-7 rounded-full"
+                        aria-label="Thả cảm xúc"
+                      >
+                        <Smile className="size-3.5" />
+                      </Button>
+                    </PopoverTrigger>
+                  </TooltipTrigger>
+                  <TooltipContent>Thả cảm xúc</TooltipContent>
+                </Tooltip>
                 <PopoverContent className="w-auto p-1.5 flex gap-1" align={isMe ? 'end' : 'start'}>
-                  {QUICK_EMOJIS.map((emoji) => (
-                    <button
-                      key={emoji}
-                      type="button"
-                      onClick={() => onReact(message.id, emoji)}
-                      className="size-7 rounded-md hover:bg-muted flex items-center justify-center text-base"
-                    >
-                      {emoji}
-                    </button>
+                  {QUICK_REACT_EMOJIS.map((item) => (
+                    <ChatTooltip key={item.emoji} label={item.label}>
+                      <button
+                        type="button"
+                        aria-label={item.label}
+                        onClick={() => onReact(message.id, item.emoji)}
+                        className="size-7 rounded-md hover:bg-muted flex items-center justify-center text-base cursor-pointer"
+                      >
+                        {item.emoji}
+                      </button>
+                    </ChatTooltip>
                   ))}
                 </PopoverContent>
               </Popover>
 
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="size-7 rounded-full"
-                aria-label="Trả lời"
-                onClick={() => onReply(message)}
-              >
-                <Reply className="size-3.5" />
-              </Button>
-
-              {allowEdit && (
+              <ChatTooltip label="Trả lời">
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon"
                   className="size-7 rounded-full"
-                  aria-label="Chỉnh sửa"
-                  onClick={() => {
-                    setEditText(message.content);
-                    setIsEditing(true);
-                  }}
+                  aria-label="Trả lời"
+                  onClick={() => onReply(message)}
                 >
-                  <Pencil className="size-3.5" />
+                  <Reply className="size-3.5" />
                 </Button>
+              </ChatTooltip>
+
+              {allowEdit && (
+                <ChatTooltip label="Chỉnh sửa">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="size-7 rounded-full"
+                    aria-label="Chỉnh sửa"
+                    onClick={() => {
+                      setEditText(message.content);
+                      setIsEditing(true);
+                    }}
+                  >
+                    <Pencil className="size-3.5" />
+                  </Button>
+                </ChatTooltip>
               )}
 
               {allowDelete && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="size-7 rounded-full text-destructive"
-                  aria-label="Thu hồi tin nhắn"
-                  onClick={() => void onDelete(message.id)}
-                >
-                  <Trash2 className="size-3.5" />
-                </Button>
+                <ChatTooltip label="Thu hồi tin nhắn">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="size-7 rounded-full text-destructive"
+                    aria-label="Thu hồi tin nhắn"
+                    onClick={() => void onDelete(message.id)}
+                  >
+                    <Trash2 className="size-3.5" />
+                  </Button>
+                </ChatTooltip>
               )}
             </div>
           )}
@@ -290,18 +320,8 @@ export function MessageBubble({
           </button>
         )}
 
-        {imagePreviewUrl && (
-          <div
-            className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4"
-            onClick={() => setImagePreviewUrl(null)}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={imagePreviewUrl}
-              alt={message.attachmentName || 'Xem ảnh'}
-              className="max-w-full max-h-[88vh] rounded-xl shadow-2xl"
-            />
-          </div>
+        {previewItem && (
+          <FilePreviewModal item={previewItem} isOpen={previewOpen} onOpenChange={setPreviewOpen} />
         )}
       </div>
     </div>

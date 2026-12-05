@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 import { CLIENT_API_URL } from '@/config';
 import { notificationService } from '../services/notification.service';
 import type {
-  NotificationItem,
+  NotificationItemType,
   NotificationListResponse,
   NotificationQuery,
   SseNotificationMessage,
@@ -118,7 +118,7 @@ export function useNotifications(query?: NotificationQuery) {
       void mutateUnread((prev) => ({ unreadCount: (prev?.unreadCount ?? 0) + 1 }), false);
 
       // Optimistically prepend to active list with strict deduplication
-      const newItem: NotificationItem = {
+      const newItem: NotificationItemType = {
         id: payload.id,
         title: payload.title,
         content: payload.content,

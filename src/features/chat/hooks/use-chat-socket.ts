@@ -5,6 +5,8 @@ import type { Socket } from 'socket.io-client';
 import { getChatSocket } from '@/lib/socket';
 import type { ChatMessageItem, SendChatMessageInput } from '@/types/chat';
 
+const WS_ACK_TIMEOUT_MS = 10000;
+
 export interface ChatWsAck<T = unknown> {
   ok: boolean;
   data?: T;
@@ -15,6 +17,7 @@ export interface ChatWsAck<T = unknown> {
 export interface ChatSocketHandlers {
   onInit?: (unreadTotal: number) => void;
   onReconnect?: () => void;
+  onError?: (message: string) => void;
   onNewMessage?: (msg: ChatMessageItem) => void;
   onMessageUpdated?: (msg: ChatMessageItem) => void;
   onMessageDeleted?: (msg: ChatMessageItem) => void;
@@ -100,10 +103,15 @@ export function useChatSocket(enabled: boolean, handlers: ChatSocketHandlers) {
     }) => handlersRef.current.onReadReceipt?.(p);
     const onUnreadSync = (p: { roomId: string; unreadTotal: number }) =>
       handlersRef.current.onUnreadSync?.(p);
+    const onSocketError = (payload: { message?: string } | string) => {
+      const msg = typeof payload === 'string' ? payload : payload?.message;
+      if (msg) handlersRef.current.onError?.(msg);
+    };
 
     socket.on('connect', handleConnect);
     socket.on('disconnect', handleDisconnect);
     socket.io.on('reconnect', handleReconnect);
+    socket.on('error', onSocketError);
     socket.on('chat:new_message', onNewMessage);
     socket.on('chat:message_updated', onMessageUpdated);
     socket.on('chat:message_deleted', onMessageDeleted);
@@ -124,6 +132,7 @@ export function useChatSocket(enabled: boolean, handlers: ChatSocketHandlers) {
       socket.off('connect', handleConnect);
       socket.off('disconnect', handleDisconnect);
       socket.io.off('reconnect', handleReconnect);
+      socket.off('error', onSocketError);
       socket.off('chat:new_message', onNewMessage);
       socket.off('chat:message_updated', onMessageUpdated);
       socket.off('chat:message_deleted', onMessageDeleted);
@@ -146,7 +155,7 @@ export function useChatSocket(enabled: boolean, handlers: ChatSocketHandlers) {
     socketRef.current?.emit('chat:leave_room', { roomId });
   }, []);
 
-  // Sends a message over WebSocket and resolves with server ACK
+  // Sends a message over WebSocket and resolves with server ACK or timeout failure
   const sendMessageWithAck = useCallback(
     (roomId: string, payload: SendChatMessageInput): Promise<ChatWsAck<ChatMessageItem>> => {
       return new Promise((resolve) => {
@@ -155,10 +164,20 @@ export function useChatSocket(enabled: boolean, handlers: ChatSocketHandlers) {
           resolve({ ok: false, message: 'Chưa kết nối máy chủ chat' });
           return;
         }
+        let settled = false;
+        const timer = setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          resolve({ ok: false, message: 'Mất kết nối hoặc hết thời gian chờ phản hồi' });
+        }, WS_ACK_TIMEOUT_MS);
+
         socket.emit(
           'chat:send_message',
           { roomId, ...payload },
           (ack?: ChatWsAck<ChatMessageItem>) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
             resolve(ack ?? { ok: false, message: 'Không nhận được phản hồi từ máy chủ' });
           },
         );
@@ -167,7 +186,7 @@ export function useChatSocket(enabled: boolean, handlers: ChatSocketHandlers) {
     [],
   );
 
-  // Emits a message edit request with server ACK
+  // Emits a message edit request with server ACK and timeout guard
   const emitEditMessage = useCallback(
     (roomId: string, messageId: string, content: string): Promise<ChatWsAck<ChatMessageItem>> => {
       return new Promise((resolve) => {
@@ -176,10 +195,20 @@ export function useChatSocket(enabled: boolean, handlers: ChatSocketHandlers) {
           resolve({ ok: false, message: 'Mất kết nối máy chủ chat' });
           return;
         }
+        let settled = false;
+        const timer = setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          resolve({ ok: false, message: 'Hết thời gian chờ phản hồi từ máy chủ' });
+        }, WS_ACK_TIMEOUT_MS);
+
         socket.emit(
           'chat:edit_message',
           { roomId, messageId, content },
           (ack?: ChatWsAck<ChatMessageItem>) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
             resolve(ack ?? { ok: false });
           },
         );
@@ -188,7 +217,7 @@ export function useChatSocket(enabled: boolean, handlers: ChatSocketHandlers) {
     [],
   );
 
-  // Emits a message recall request with server ACK
+  // Emits a message recall request with server ACK and timeout guard
   const emitDeleteMessage = useCallback(
     (roomId: string, messageId: string): Promise<ChatWsAck<ChatMessageItem>> => {
       return new Promise((resolve) => {
@@ -197,10 +226,20 @@ export function useChatSocket(enabled: boolean, handlers: ChatSocketHandlers) {
           resolve({ ok: false, message: 'Mất kết nối máy chủ chat' });
           return;
         }
+        let settled = false;
+        const timer = setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          resolve({ ok: false, message: 'Hết thời gian chờ phản hồi từ máy chủ' });
+        }, WS_ACK_TIMEOUT_MS);
+
         socket.emit(
           'chat:delete_message',
           { roomId, messageId },
           (ack?: ChatWsAck<ChatMessageItem>) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
             resolve(ack ?? { ok: false });
           },
         );

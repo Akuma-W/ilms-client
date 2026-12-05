@@ -39,6 +39,7 @@ export function ChatsClient({
     isLoadingRooms,
     mutateRooms,
     selectedRoom,
+    isConnected,
     mobileShowChat,
     setMobileShowChat,
     typingUsers,
@@ -95,6 +96,7 @@ export function ChatsClient({
         <ChatWindow
           room={selectedRoom}
           currentUserId={currentUserId}
+          isConnected={isConnected}
           messages={messages}
           readReceipts={readReceipts}
           typingUsers={typingUsers}

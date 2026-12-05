@@ -9,6 +9,7 @@ import type { ChatMemberItem, ChatRoomItem } from '@/types/chat';
 import { useChatContacts } from '../../hooks/use-chat-contacts';
 import { useChatRoomMembers } from '../../hooks/use-chat-room-details';
 import { chatRoomsService } from '../../services/chat-rooms.service';
+import { ChatTooltip } from '../shared/chat-tooltip';
 
 interface ChatMembersPanelProps {
   room: ChatRoomItem;
@@ -138,28 +139,32 @@ export function ChatMembersPanel({
                 </span>
               )}
               {room.type === 'group' && room.myRole === 'owner' && m.userId !== currentUserId && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="size-6"
-                  title="Cấp / Gỡ Admin"
-                  onClick={() => void handleToggleAdmin(m)}
-                >
-                  <ShieldCheck className="size-3.5" />
-                </Button>
+                <ChatTooltip label="Cấp / Gỡ quản trị viên">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="size-6"
+                    aria-label="Cấp hoặc gỡ quyền quản trị viên"
+                    onClick={() => void handleToggleAdmin(m)}
+                  >
+                    <ShieldCheck className="size-3.5" />
+                  </Button>
+                </ChatTooltip>
               )}
               {canManageGroup && m.roleIn !== 'owner' && m.userId !== currentUserId && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="size-6 text-destructive"
-                  title="Xóa khỏi nhóm"
-                  onClick={() => void handleRemoveMember(m.userId)}
-                >
-                  <Trash2 className="size-3.5" />
-                </Button>
+                <ChatTooltip label="Xóa khỏi nhóm">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="size-6 text-destructive"
+                    aria-label="Xóa thành viên khỏi nhóm"
+                    onClick={() => void handleRemoveMember(m.userId)}
+                  >
+                    <Trash2 className="size-3.5" />
+                  </Button>
+                </ChatTooltip>
               )}
             </div>
           </div>

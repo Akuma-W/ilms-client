@@ -4,7 +4,7 @@ export interface NotificationActor {
   avatarUrl?: string | null;
 }
 
-export interface NotificationItem {
+export interface NotificationItemType {
   id: string;
   title: string;
   content: string;
@@ -19,7 +19,7 @@ export interface NotificationItem {
 }
 
 export interface NotificationListResponse {
-  items: NotificationItem[];
+  items: NotificationItemType[];
   total: number;
   page: number;
   limit: number;

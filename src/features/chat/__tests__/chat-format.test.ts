@@ -3,9 +3,12 @@ import { formatFileSize } from '@/lib/formatters';
 import type { ChatContactItem, ChatMessageItem } from '@/types/chat';
 import {
   canEditMessage,
+  extractFirstUrl,
   extractInitials,
   getContactRelationshipLabel,
+  getEmojiLabel,
   splitTextWithUrls,
+  translateChatErrorMessage,
 } from '../utils/chat-format.util';
 
 describe('chat-format.util', () => {
@@ -79,5 +82,16 @@ describe('chat-format.util', () => {
     ]);
     expect(formatFileSize(1536)).toBe('1.5 KB');
     expect(extractInitials('Tran Van An')).toBe('TA');
+    expect(extractFirstUrl('Link bài tập: https://uit.edu.vn/lab01 nhé')).toBe(
+      'https://uit.edu.vn/lab01',
+    );
+    expect(translateChatErrorMessage('You are sending messages too quickly')).toContain(
+      'quá nhanh',
+    );
+    expect(translateChatErrorMessage('You can only recall your own messages')).toContain(
+      'chủ nhóm không thể xóa tin của người khác',
+    );
+    expect(getEmojiLabel('👍')).toBe('Thích');
+    expect(getEmojiLabel('🎉')).toBe('Chúc mừng');
   });
 });

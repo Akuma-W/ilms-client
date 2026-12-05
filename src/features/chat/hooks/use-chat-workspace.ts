@@ -10,6 +10,7 @@ import type {
   SendChatMessageInput,
 } from '@/types/chat';
 import { chatRoomsService } from '../services/chat-rooms.service';
+import { translateChatErrorMessage } from '../utils/chat-format.util';
 import { useChatMessages } from './use-chat-messages';
 import { useChatRooms } from './use-chat-rooms';
 import { useChatSocket } from './use-chat-socket';
@@ -64,6 +65,7 @@ export function useChatWorkspace({
   } = messageState;
 
   const {
+    isConnected,
     emitJoinRoom,
     emitLeaveRoom,
     sendMessageWithAck,
@@ -80,6 +82,9 @@ export function useChatWorkspace({
         void catchUpAfterReconnect();
       }
       void mutateRooms();
+    },
+    onError: (msg) => {
+      toast.error(translateChatErrorMessage(msg));
     },
     onNewMessage: (msg) => {
       if (selectedRoom?.id === msg.roomId) {
@@ -173,10 +178,11 @@ export function useChatWorkspace({
     }
   }, [initialClassId, initialRoomId, mutateRooms, rooms, selectRoom]);
 
-  // Sends an optimistic message and reconciles with WebSocket ACK
+  // Sends an optimistic message (reusing clientMessageId on retries) and reconciles ACK
   const handleSendMessage = async (payload: SendChatMessageInput) => {
     if (!selectedRoom) return;
-    const clientMessageId = `msg-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    const clientMessageId =
+      payload.clientMessageId || `msg-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 
     addOptimisticMessage({
       id: clientMessageId,
@@ -208,11 +214,11 @@ export function useChatWorkspace({
       appendOrReplaceMessage(ack.data, clientMessageId);
     } else {
       markOptimisticFailed(clientMessageId);
-      toast.error(ack.message || 'Gửi tin nhắn thất bại');
+      toast.error(translateChatErrorMessage(ack.message, 'Gửi tin nhắn thất bại'));
     }
   };
 
-  // Retries sending a previously failed optimistic message
+  // Retries sending a previously failed optimistic message preserving clientMessageId
   const handleRetryFailed = (failed: ChatMessageItem) => {
     void handleSendMessage({
       content: failed.content,
@@ -221,6 +227,9 @@ export function useChatWorkspace({
       attachmentName: failed.attachmentName ?? undefined,
       attachmentSize: failed.attachmentSize ?? undefined,
       replyToId: failed.replyToId ?? undefined,
+      resourceType: failed.metadata?.resourceType,
+      resourceId: failed.metadata?.resourceId,
+      clientMessageId: failed.clientMessageId || failed.id,
     });
   };
 
@@ -228,14 +237,18 @@ export function useChatWorkspace({
   const handleEditMessage = async (messageId: string, content: string) => {
     if (!selectedRoom) return;
     const ack = await emitEditMessage(selectedRoom.id, messageId, content);
-    if (!ack.ok) toast.error(ack.message || 'Không thể chỉnh sửa tin nhắn');
+    if (!ack.ok) {
+      toast.error(translateChatErrorMessage(ack.message, 'Không thể chỉnh sửa tin nhắn'));
+    }
   };
 
   // Recalls a message in the active room via WebSocket
   const handleDeleteMessage = async (messageId: string) => {
     if (!selectedRoom) return;
     const ack = await emitDeleteMessage(selectedRoom.id, messageId);
-    if (!ack.ok) toast.error(ack.message || 'Không thể thu hồi tin nhắn');
+    if (!ack.ok) {
+      toast.error(translateChatErrorMessage(ack.message, 'Không thể thu hồi tin nhắn'));
+    }
   };
 
   // Clears selected room when current user leaves a group
@@ -257,6 +270,7 @@ export function useChatWorkspace({
     isLoadingRooms,
     mutateRooms,
     selectedRoom,
+    isConnected,
     mobileShowChat,
     setMobileShowChat,
     typingUsers,

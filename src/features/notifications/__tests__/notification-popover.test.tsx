@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { render, screen, fireEvent } from '@/tests/test-utils';
 import { NotificationPopover } from '../components/notification-popover';
 import * as useNotificationsModule from '../hooks/use-notifications';
-import type { NotificationItem } from '@/types/notification';
+import type { NotificationItemType } from '@/types/notification';
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({
@@ -17,7 +17,7 @@ describe('NotificationPopover Component Integration Tests', () => {
   const mockDeleteNotification = vi.fn();
   const mockClearAllNotifications = vi.fn();
 
-  const mockItems: NotificationItem[] = [
+  const mockItems: NotificationItemType[] = [
     {
       id: '1',
       title: 'Thông báo 1',

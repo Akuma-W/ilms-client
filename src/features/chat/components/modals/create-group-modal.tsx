@@ -16,6 +16,7 @@ import type { ChatContactItem, ChatRoomItem } from '@/types/chat';
 import { useChatContacts } from '../../hooks/use-chat-contacts';
 import { chatRoomsService } from '../../services/chat-rooms.service';
 import { getContactRelationshipLabel } from '../../utils/chat-format.util';
+import { ChatTooltip } from '../shared/chat-tooltip';
 
 interface CreateGroupModalProps {
   open: boolean;
@@ -113,13 +114,15 @@ export function CreateGroupModal({ open, onOpenChange, onGroupCreated }: CreateG
                   className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-50 dark:bg-cyan-950/60 border border-blue-200 dark:border-cyan-800 text-xs font-medium"
                 >
                   <span>{u.fullName}</span>
-                  <button
-                    type="button"
-                    onClick={() => toggleUser(u)}
-                    aria-label={`Bỏ chọn ${u.fullName}`}
-                  >
-                    <X className="size-3" />
-                  </button>
+                  <ChatTooltip label={`Bỏ chọn ${u.fullName}`}>
+                    <button
+                      type="button"
+                      onClick={() => toggleUser(u)}
+                      aria-label={`Bỏ chọn ${u.fullName}`}
+                    >
+                      <X className="size-3" />
+                    </button>
+                  </ChatTooltip>
                 </span>
               ))}
             </div>

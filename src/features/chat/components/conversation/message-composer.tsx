@@ -5,8 +5,11 @@ import { BookOpen, Paperclip, Send, Smile, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { uploadService } from '@/features/upload/services/upload.service';
 import type { ChatMessageItem, ChatRoomItem, SendChatMessageInput } from '@/types/chat';
+import { COMPOSER_EMOJIS } from '../../utils/chat-format.util';
+import { ChatTooltip } from '../shared/chat-tooltip';
 
 interface MessageComposerProps {
   room: ChatRoomItem;
@@ -18,7 +21,7 @@ interface MessageComposerProps {
 }
 
 const MAX_FILE_BYTES = 20 * 1024 * 1024;
-const COMPOSER_EMOJIS = ['👍', '❤️', '😂', '🎉', '🙏', '🔥', '✅', '❓'];
+const MAX_MESSAGE_LENGTH = 4000;
 
 export function MessageComposer({
   room,
@@ -31,11 +34,14 @@ export function MessageComposer({
   const [text, setText] = useState('');
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const isArchived = room.classStatus?.toLowerCase() === 'archived';
 
   const handleSendText = async () => {
     const trimmed = text.trim();
-    if (!trimmed || isArchived) return;
+    if (!trimmed) return;
+    if (trimmed.length > MAX_MESSAGE_LENGTH) {
+      toast.error(`Tin nhắn không được vượt quá ${MAX_MESSAGE_LENGTH} ký tự.`);
+      return;
+    }
     setText('');
     onTyping(false);
     await onSendMessage({
@@ -46,7 +52,7 @@ export function MessageComposer({
   };
 
   const handleUploadFiles = async (files: File[]) => {
-    if (files.length === 0 || isArchived) return;
+    if (files.length === 0) return;
     const valid = files.filter((f) => {
       if (f.size > MAX_FILE_BYTES) {
         toast.error(`Tệp "${f.name}" vượt quá giới hạn 20MB.`);
@@ -104,14 +110,6 @@ export function MessageComposer({
     }
   };
 
-  if (isArchived) {
-    return (
-      <div className="px-4 py-3 border-t border-border bg-muted/50 text-center text-xs text-muted-foreground">
-        Lớp học này đã được lưu trữ. Phòng chat chỉ hỗ trợ xem lại lịch sử tin nhắn.
-      </div>
-    );
-  }
-
   return (
     <div
       className="bg-card border-t border-border px-3 sm:px-4 py-3 space-y-2 shrink-0"
@@ -128,16 +126,18 @@ export function MessageComposer({
             Đang trả lời <strong className="text-foreground">{replyTo.senderName}</strong>:{' '}
             {replyTo.content || '[Tệp đính kèm]'}
           </span>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="size-6"
-            aria-label="Hủy trả lời"
-            onClick={onCancelReply}
-          >
-            <X className="size-3.5" />
-          </Button>
+          <ChatTooltip label="Hủy trả lời">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="size-6"
+              aria-label="Hủy trả lời"
+              onClick={onCancelReply}
+            >
+              <X className="size-3.5" />
+            </Button>
+          </ChatTooltip>
         </div>
       )}
 
@@ -154,18 +154,19 @@ export function MessageComposer({
           }}
         />
 
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          disabled={isUploading}
-          className="size-9.5 rounded-xl shrink-0"
-          aria-label="Đính kèm ảnh hoặc tệp"
-          title="Đính kèm ảnh/tệp (<= 20MB)"
-          onClick={() => fileInputRef.current?.click()}
-        >
-          <Paperclip className="size-4" />
-        </Button>
+        <ChatTooltip label="Đính kèm ảnh hoặc tệp (≤ 20MB)">
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            disabled={isUploading}
+            className="size-9.5 rounded-xl shrink-0"
+            aria-label="Đính kèm ảnh hoặc tệp"
+            onClick={() => fileInputRef.current?.click()}
+          >
+            <Paperclip className="size-4" />
+          </Button>
+        </ChatTooltip>
 
         {room.type === 'class_group' && (
           <Button
@@ -181,27 +182,34 @@ export function MessageComposer({
         )}
 
         <Popover>
-          <PopoverTrigger asChild>
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              className="size-9.5 rounded-xl shrink-0"
-              aria-label="Chọn biểu tượng cảm xúc"
-            >
-              <Smile className="size-4" />
-            </Button>
-          </PopoverTrigger>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <PopoverTrigger asChild>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  className="size-9.5 rounded-xl shrink-0"
+                  aria-label="Chọn biểu tượng cảm xúc"
+                >
+                  <Smile className="size-4" />
+                </Button>
+              </PopoverTrigger>
+            </TooltipTrigger>
+            <TooltipContent>Chèn biểu tượng cảm xúc</TooltipContent>
+          </Tooltip>
           <PopoverContent className="w-auto p-1.5 flex gap-1" align="start">
-            {COMPOSER_EMOJIS.map((emoji) => (
-              <button
-                key={emoji}
-                type="button"
-                onClick={() => setText((prev) => `${prev}${emoji}`)}
-                className="size-7 rounded-md hover:bg-muted flex items-center justify-center text-base"
-              >
-                {emoji}
-              </button>
+            {COMPOSER_EMOJIS.map((item) => (
+              <ChatTooltip key={item.emoji} label={item.label}>
+                <button
+                  type="button"
+                  aria-label={item.label}
+                  onClick={() => setText((prev) => `${prev}${item.emoji}`)}
+                  className="size-7 rounded-md hover:bg-muted flex items-center justify-center text-base cursor-pointer"
+                >
+                  {item.emoji}
+                </button>
+              </ChatTooltip>
             ))}
           </PopoverContent>
         </Popover>

@@ -67,13 +67,15 @@ export function MobileSidebar({ user, logout }: MobileSidebarProps) {
               >
                 <Bell className="w-3.5 h-3.5 mr-1 text-cyan-400" /> Thông báo
               </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                className="flex-1 h-8 text-xs border-slate-700 bg-slate-800 text-slate-200"
-              >
-                <MessageCircle className="w-3.5 h-3.5 mr-1 text-cyan-400" /> Tin nhắn
-              </Button>
+              <Link href="/chats" className="flex-1">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="w-full h-8 text-xs border-slate-700 bg-slate-800 text-slate-200"
+                >
+                  <MessageCircle className="w-3.5 h-3.5 mr-1 text-cyan-400" /> Tin nhắn
+                </Button>
+              </Link>
             </div>
           </div>
         )}

@@ -4,12 +4,12 @@ import {
   getNotificationVisualMeta,
   getRelativeTime,
 } from '../utils/notification-link.util';
-import type { NotificationItem } from '@/types/notification';
+import type { NotificationItemType } from '@/types/notification';
 
 describe('Notification Utils Unit Tests', () => {
   describe('getNotificationLink', () => {
     it('should return member page for class join requested type', () => {
-      const item: NotificationItem = {
+      const item: NotificationItemType = {
         id: '1',
         title: 'Join request',
         content: 'Content',
@@ -23,7 +23,7 @@ describe('Notification Utils Unit Tests', () => {
     });
 
     it('should return class detail page for standard class related type', () => {
-      const item: NotificationItem = {
+      const item: NotificationItemType = {
         id: '2',
         title: 'Class update',
         content: 'Content',
@@ -37,7 +37,7 @@ describe('Notification Utils Unit Tests', () => {
     });
 
     it('should return /quizzes for quiz related type', () => {
-      const item: NotificationItem = {
+      const item: NotificationItemType = {
         id: '3',
         title: 'Quiz available',
         content: 'Content',
@@ -51,7 +51,7 @@ describe('Notification Utils Unit Tests', () => {
     });
 
     it('should prioritize resolved targetUrl when provided by backend', () => {
-      const item: NotificationItem = {
+      const item: NotificationItemType = {
         id: '5',
         title: 'Assignment graded',
         content: 'Content',
@@ -66,7 +66,7 @@ describe('Notification Utils Unit Tests', () => {
     });
 
     it('should return class grades page when relatedType is grade with relatedId', () => {
-      const item: NotificationItem = {
+      const item: NotificationItemType = {
         id: '6',
         title: 'Grade released',
         content: 'Content',
@@ -80,7 +80,7 @@ describe('Notification Utils Unit Tests', () => {
     });
 
     it('should return /profile for system related type', () => {
-      const item: NotificationItem = {
+      const item: NotificationItemType = {
         id: '4',
         title: 'Account status',
         content: 'Content',
@@ -94,7 +94,7 @@ describe('Notification Utils Unit Tests', () => {
     });
 
     it('should return /chats?roomId=... for new_message type', () => {
-      const item: NotificationItem = {
+      const item: NotificationItemType = {
         id: '7',
         title: 'New message',
         content: 'Hello',

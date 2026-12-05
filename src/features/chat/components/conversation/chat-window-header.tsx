@@ -11,6 +11,7 @@ import {
   formatChatClock,
   formatLastSeenStatus,
 } from '../../utils/chat-format.util';
+import { ChatTooltip } from '../shared/chat-tooltip';
 
 interface ChatWindowHeaderProps {
   room: ChatRoomItem;
@@ -47,16 +48,18 @@ export function ChatWindowHeader({
     <div className="bg-card border-b border-border shrink-0">
       <div className="h-16 px-4 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="md:hidden size-8.5 rounded-lg"
-            aria-label="Quay lại danh sách phòng"
-            onClick={onBackMobile}
-          >
-            <ArrowLeft className="size-4" />
-          </Button>
+          <ChatTooltip label="Quay lại danh sách phòng">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="md:hidden size-8.5 rounded-lg"
+              aria-label="Quay lại danh sách phòng"
+              onClick={onBackMobile}
+            >
+              <ArrowLeft className="size-4" />
+            </Button>
+          </ChatTooltip>
           {room.peerUser?.avatarUrl ? (
             /* eslint-disable-next-line @next/next/no-img-element */
             <img
@@ -79,6 +82,11 @@ export function ChatWindowHeader({
                   Nhóm lớp
                 </span>
               )}
+              {room.type === 'class_group' && room.classStatus?.toLowerCase() === 'archived' && (
+                <span className="hidden sm:inline-flex px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[11px] font-semibold">
+                  Đã lưu trữ
+                </span>
+              )}
             </div>
             <p className="text-xs text-muted-foreground truncate">{statusText}</p>
           </div>
@@ -93,32 +101,36 @@ export function ChatWindowHeader({
               </Button>
             </Link>
           )}
-          <Button
-            type="button"
-            variant={searchOpen ? 'secondary' : 'outline'}
-            size="icon"
-            className="size-8.5 rounded-lg"
-            aria-label="Tìm kiếm tin nhắn trong phòng"
-            onClick={() => {
-              if (searchOpen) {
-                closeSearch();
-              } else {
-                setSearchOpen(true);
-              }
-            }}
-          >
-            <Search className="size-4" />
-          </Button>
-          <Button
-            type="button"
-            variant={showInfoDrawer ? 'secondary' : 'outline'}
-            size="icon"
-            className="size-8.5 rounded-lg"
-            aria-label="Thông tin hội thoại"
-            onClick={onToggleInfoDrawer}
-          >
-            <PanelRight className="size-4" />
-          </Button>
+          <ChatTooltip label="Tìm kiếm tin nhắn trong phòng">
+            <Button
+              type="button"
+              variant={searchOpen ? 'secondary' : 'outline'}
+              size="icon"
+              className="size-8.5 rounded-lg"
+              aria-label="Tìm kiếm tin nhắn trong phòng"
+              onClick={() => {
+                if (searchOpen) {
+                  closeSearch();
+                } else {
+                  setSearchOpen(true);
+                }
+              }}
+            >
+              <Search className="size-4" />
+            </Button>
+          </ChatTooltip>
+          <ChatTooltip label="Thông tin hội thoại">
+            <Button
+              type="button"
+              variant={showInfoDrawer ? 'secondary' : 'outline'}
+              size="icon"
+              className="size-8.5 rounded-lg"
+              aria-label="Thông tin hội thoại"
+              onClick={onToggleInfoDrawer}
+            >
+              <PanelRight className="size-4" />
+            </Button>
+          </ChatTooltip>
         </div>
       </div>
 
@@ -146,15 +158,18 @@ export function ChatWindowHeader({
             >
               Tìm
             </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="size-8.5"
-              onClick={closeSearch}
-            >
-              <X className="size-4" />
-            </Button>
+            <ChatTooltip label="Đóng tìm kiếm">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="size-8.5"
+                aria-label="Đóng tìm kiếm"
+                onClick={closeSearch}
+              >
+                <X className="size-4" />
+              </Button>
+            </ChatTooltip>
           </div>
           {searchQuery.trim() && (
             <div className="mt-2 max-h-44 overflow-y-auto space-y-1">

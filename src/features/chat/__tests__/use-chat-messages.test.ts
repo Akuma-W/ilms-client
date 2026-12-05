@@ -75,4 +75,27 @@ describe('useChatMessages deduplication', () => {
     expect(result.current.messages[0]?.id).toBe('db-msg-2');
     expect(result.current.messages[0]?.deliveryStatus).toBe('sent');
   });
+
+  it('reuses existing bubble when retrying a failed optimistic message with same clientMessageId', () => {
+    const { result } = renderHook(() => useChatMessages('room-1'));
+    const cid = 'msg-retry-1';
+
+    act(() => {
+      result.current.addOptimisticMessage(
+        makeMessage({ id: cid, clientMessageId: cid, deliveryStatus: 'sending' }),
+      );
+    });
+    act(() => {
+      result.current.markOptimisticFailed(cid);
+    });
+    expect(result.current.messages[0]?.deliveryStatus).toBe('failed');
+
+    act(() => {
+      result.current.addOptimisticMessage(
+        makeMessage({ id: cid, clientMessageId: cid, deliveryStatus: 'sending' }),
+      );
+    });
+    expect(result.current.messages).toHaveLength(1);
+    expect(result.current.messages[0]?.deliveryStatus).toBe('sending');
+  });
 });

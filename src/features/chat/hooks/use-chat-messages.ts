@@ -137,9 +137,15 @@ export function useChatMessages(roomId: string | null) {
     [hasMoreAfter],
   );
 
-  // Appends a temporary optimistic message before server acknowledgement
+  // Appends an optimistic message or resets an existing failed entry matching clientMessageId
   const addOptimisticMessage = useCallback((optimistic: ChatMessageItem) => {
-    setMessages((prev) => [...prev, optimistic].slice(-MAX_DOM_MESSAGES));
+    setMessages((prev) => {
+      const key = optimistic.clientMessageId;
+      if (key && prev.some((m) => m.clientMessageId === key || m.id === key)) {
+        return prev.map((m) => (m.clientMessageId === key || m.id === key ? optimistic : m));
+      }
+      return [...prev, optimistic].slice(-MAX_DOM_MESSAGES);
+    });
   }, []);
 
   // Marks an optimistic message as failed when socket ACK fails

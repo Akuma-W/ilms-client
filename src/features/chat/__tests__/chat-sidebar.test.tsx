@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@/tests/test-utils';
 import type { ChatRoomItem } from '@/types/chat';
 import { ChatSidebar } from '../components/sidebar/chat-sidebar';
 

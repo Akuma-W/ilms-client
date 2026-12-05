@@ -1,7 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import { MessageSquare } from 'lucide-react';
+import { MessageSquare, WifiOff } from 'lucide-react';
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet';
 import type {
   ChatClassResourceOption,
   ChatMessageItem,
@@ -19,6 +26,7 @@ import { MessageList } from './message-list';
 interface ChatWindowProps {
   room: ChatRoomItem | null;
   currentUserId: string;
+  isConnected?: boolean;
   messages: ChatMessageItem[];
   readReceipts: ChatReadReceiptItem[];
   typingUsers: ChatTypingUser[];
@@ -44,6 +52,7 @@ interface ChatWindowProps {
 export function ChatWindow({
   room,
   currentUserId,
+  isConnected = true,
   messages,
   readReceipts,
   typingUsers,
@@ -66,8 +75,17 @@ export function ChatWindow({
   onLeftRoom,
 }: ChatWindowProps) {
   const [showInfoDrawer, setShowInfoDrawer] = useState(true);
+  const [mobileInfoOpen, setMobileInfoOpen] = useState(false);
   const [replyTo, setReplyTo] = useState<ChatMessageItem | null>(null);
   const [resourcePickerOpen, setResourcePickerOpen] = useState(false);
+
+  const handleToggleInfo = () => {
+    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+      setMobileInfoOpen((p) => !p);
+      return;
+    }
+    setShowInfoDrawer((p) => !p);
+  };
 
   if (!room) {
     return (
@@ -108,16 +126,22 @@ export function ChatWindow({
           room={room}
           showInfoDrawer={showInfoDrawer}
           onBackMobile={onBackMobile}
-          onToggleInfoDrawer={() => setShowInfoDrawer((p) => !p)}
+          onToggleInfoDrawer={handleToggleInfo}
           onJumpToMessage={onJumpToMessage}
         />
+
+        {!isConnected && (
+          <div className="px-4 py-1.5 bg-amber-500/15 border-b border-amber-500/30 text-amber-800 dark:text-amber-200 text-xs flex items-center justify-center gap-2 shrink-0">
+            <WifiOff className="size-3.5 shrink-0" />
+            <span>Mất kết nối thời gian thực. Đang tự động kết nối lại...</span>
+          </div>
+        )}
 
         <MessageList
           messages={messages}
           readReceipts={readReceipts}
           typingUsers={typingUsers}
           currentUserId={currentUserId}
-          myRoomRole={room.myRole}
           hasMoreBefore={hasMoreBefore}
           hasMoreAfter={hasMoreAfter}
           isLoadingInitial={isLoadingInitial}
@@ -151,6 +175,27 @@ export function ChatWindow({
           onLeftRoom={onLeftRoom}
         />
       )}
+
+      <Sheet open={mobileInfoOpen} onOpenChange={setMobileInfoOpen}>
+        <SheetContent side="right" className="w-80 p-0 flex flex-col lg:hidden">
+          <SheetHeader className="px-4 py-3 border-b border-border">
+            <SheetTitle className="text-sm font-bold">Thông tin hội thoại</SheetTitle>
+            <SheetDescription className="sr-only">
+              Danh sách thành viên và kho tài liệu đã chia sẻ trong phòng chat
+            </SheetDescription>
+          </SheetHeader>
+          <ChatInfoDrawer
+            room={room}
+            currentUserId={currentUserId}
+            onRoomUpdated={onRoomUpdated}
+            onLeftRoom={(id) => {
+              setMobileInfoOpen(false);
+              onLeftRoom(id);
+            }}
+            embedded
+          />
+        </SheetContent>
+      </Sheet>
 
       {room.type === 'class_group' && (
         <ClassResourcePickerModal

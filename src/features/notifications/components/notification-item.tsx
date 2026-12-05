@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   AlertTriangle,
@@ -11,8 +12,9 @@ import {
   Sparkles,
   Trash2,
 } from 'lucide-react';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
-import type { NotificationItem as NotificationItemType } from '@/types/notification';
+import type { NotificationItemType as NotificationItemType } from '@/types/notification';
 import {
   getNotificationLink,
   getNotificationVisualMeta,
@@ -56,9 +58,11 @@ export function NotificationItem({
   onClosePopover,
 }: NotificationItemProps) {
   const router = useRouter();
+  const [expanded, setExpanded] = useState(false);
   const meta = getNotificationVisualMeta(item.type);
   const relativeTime = getRelativeTime(item.createdAt);
   const destinationUrl = getNotificationLink(item);
+  const isLongContent = item.content.length > 180;
 
   const handleClick = () => {
     if (!item.isRead && onRead) {
@@ -92,14 +96,31 @@ export function NotificationItem({
 
       {/* Content */}
       <div className="flex-1 min-w-0 pr-1">
-        <div className="flex items-center gap-1.5 mb-0.5">
-          <span className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">
+        <div className="flex items-start gap-1.5 mb-0.5">
+          <span className="text-xs font-bold text-slate-800 dark:text-slate-100 wrap-break-word leading-snug">
             {item.title}
           </span>
         </div>
-        <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed">
+        <p
+          className={cn(
+            'text-xs text-slate-600 dark:text-slate-400 whitespace-pre-line wrap-break-word leading-relaxed',
+            isLongContent && !expanded && 'line-clamp-4',
+          )}
+        >
           {item.content}
         </p>
+        {isLongContent && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setExpanded((prev) => !prev);
+            }}
+            className="mt-1 text-[11px] font-semibold text-cyan-700 dark:text-cyan-400 hover:underline cursor-pointer"
+          >
+            {expanded ? 'Thu gọn' : 'Xem thêm'}
+          </button>
+        )}
         <div className="flex items-center gap-2 mt-1.5">
           <span className="text-[10px] text-slate-600 dark:text-slate-400 font-medium">
             {relativeTime}
@@ -121,19 +142,23 @@ export function NotificationItem({
           <div className="size-2" />
         )}
         {onDelete && (
-          <button
-            type="button"
-            data-testid="delete-notification-btn"
-            onClick={(e) => {
-              e.stopPropagation();
-              onDelete(item.id);
-            }}
-            className="opacity-0 group-hover:opacity-100 p-1 text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded transition-all"
-            title="Xóa thông báo"
-            aria-label="Xóa thông báo"
-          >
-            <Trash2 className="w-3.5 h-3.5" />
-          </button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                data-testid="delete-notification-btn"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onDelete(item.id);
+                }}
+                className="opacity-0 group-hover:opacity-100 p-1 text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded transition-all"
+                aria-label="Xóa thông báo"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="left">Xóa thông báo</TooltipContent>
+          </Tooltip>
         )}
       </div>
     </div>

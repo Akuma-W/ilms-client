@@ -8,7 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { NotificationItem } from './notification-item';
 import { NotificationEmpty } from './notification-empty';
 import { useNotifications } from '../hooks/use-notifications';
-import type { NotificationItem as NotificationItemType } from '@/types/notification';
+import type { NotificationItemType } from '@/types/notification';
 
 interface NotificationPopoverProps {
   onClose?: () => void;
@@ -29,7 +29,7 @@ export function NotificationPopover({ onClose }: NotificationPopoverProps) {
   const unreadItems = notifications.filter((item) => !item.isRead);
 
   return (
-    <div className="w-90 sm:w-98 flex flex-col bg-white dark:bg-slate-900 rounded-xl overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800">
+    <div className="w-92 sm:w-105 flex flex-col bg-white dark:bg-slate-900 rounded-xl overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800">
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/80 backdrop-blur-xs">
         <div className="flex items-center gap-2">
