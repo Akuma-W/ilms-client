@@ -40,6 +40,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { DebouncedSearchBar } from '@/components/shared/debounced-search-bar';
 import { DataPagination } from '@/components/shared/data-pagination';
 import { AdminSchool, AdminUser } from '@/types/admin';
+import { AdminCombobox } from '../shared/admin-combobox';
 import {
   getRoleBadgeConfig,
   getUserStatusBadgeConfig,
@@ -140,22 +141,20 @@ export function AdminUsersTable({
             </SelectContent>
           </Select>
 
-          <Select
-            value={schoolId || 'all'}
-            onValueChange={(val) => onSchoolChange(val === 'all' ? undefined : val)}
-          >
-            <SelectTrigger className="w-40 shrink-0 rounded-xl h-9 border-border/80 text-xs">
-              <SelectValue placeholder="Trường trực thuộc" />
-            </SelectTrigger>
-            <SelectContent className="rounded-xl max-h-60">
-              <SelectItem value="all">Tất cả trường</SelectItem>
-              {schools.map((s) => (
-                <SelectItem key={s.id} value={s.id}>
-                  {s.shortname} - {s.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          {/* Searchable School Combobox */}
+          <AdminCombobox
+            options={schools.map((s) => ({
+              value: s.id,
+              label: s.name,
+              badge: s.shortname || undefined,
+            }))}
+            value={schoolId}
+            onChange={onSchoolChange}
+            placeholder="Lọc theo trường"
+            searchPlaceholder="Tìm kiếm trường..."
+            allLabel="Tất cả trường"
+            popoverWidth="w-80"
+          />
         </div>
 
         <Button

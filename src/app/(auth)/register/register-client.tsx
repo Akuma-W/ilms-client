@@ -20,10 +20,10 @@ export default function RegisterClient() {
         <div className="flex justify-center lg:hidden mb-2">
           <Logo size="md" variant="light" />
         </div>
-        <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
+        <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
           Đăng ký tài khoản
         </h1>
-        <p className="text-xs sm:text-sm text-slate-500">
+        <p className="text-xs sm:text-sm text-muted-foreground">
           Tham gia nền tảng học tập tương tác thế hệ mới KEIVerse
         </p>
       </div>
@@ -33,10 +33,10 @@ export default function RegisterClient() {
 
       <div className="relative my-4">
         <div className="absolute inset-0 flex items-center">
-          <span className="w-full border-t border-slate-200"></span>
+          <span className="w-full border-t border-border"></span>
         </div>
         <div className="relative flex justify-center text-xs uppercase">
-          <span className="bg-white px-3 text-slate-400 font-semibold tracking-wider">
+          <span className="bg-card px-3 text-muted-foreground font-semibold tracking-wider">
             Hoặc tiếp tục với
           </span>
         </div>
@@ -45,18 +45,18 @@ export default function RegisterClient() {
       <Button
         type="button"
         variant="outline"
-        className="w-full h-11 border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium rounded-xl shadow-xs transition-all gap-2"
+        className="w-full h-11 border-border bg-card hover:bg-accent text-foreground font-medium rounded-xl shadow-xs transition-all gap-2"
         onClick={authService.googleLogin}
       >
         <GoogleIcon className="size-4" />
         <span>Đăng ký với Google</span>
       </Button>
 
-      <div className="flex flex-wrap items-center justify-center gap-1.5 text-xs sm:text-sm text-slate-500 pt-2">
+      <div className="flex flex-wrap items-center justify-center gap-1.5 text-xs sm:text-sm text-muted-foreground pt-2">
         <span>Đã có tài khoản?</span>
         <Link
           href="/login"
-          className="font-bold text-indigo-600 hover:text-indigo-700 hover:underline transition-colors"
+          className="font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 hover:underline transition-colors"
         >
           Đăng nhập ngay
         </Link>

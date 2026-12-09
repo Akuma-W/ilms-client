@@ -132,4 +132,39 @@ describe('AdminUsersTable Component Integration', () => {
       screen.getByText('Không tìm thấy người dùng nào phù hợp với bộ lọc'),
     ).toBeInTheDocument();
   });
+
+  it('filters users by school using searchable combobox', async () => {
+    Element.prototype.scrollIntoView = vi.fn();
+    const user = userEvent.setup();
+    const handleSchoolChange = vi.fn();
+
+    render(
+      <AdminUsersTable
+        users={mockUsers}
+        schools={mockSchools}
+        total={2}
+        page={1}
+        limit={10}
+        totalPages={1}
+        search=""
+        actionLoadingId={null}
+        onSearchChange={vi.fn()}
+        onRoleChange={vi.fn()}
+        onStatusChange={vi.fn()}
+        onSchoolChange={handleSchoolChange}
+        onPageChange={vi.fn()}
+        onOpenCreateModal={vi.fn()}
+        onOpenEditModal={vi.fn()}
+        onOpenResetPasswordModal={vi.fn()}
+        onToggleLock={vi.fn()}
+        onBanUser={vi.fn()}
+      />,
+    );
+
+    await user.click(screen.getByText('Lọc theo trường'));
+    await user.type(screen.getByPlaceholderText('Tìm kiếm trường...'), 'HCMUT');
+    await user.click(screen.getByRole('option', { name: /Đại học Bách Khoa/i }));
+
+    expect(handleSchoolChange).toHaveBeenCalledWith('school-1');
+  });
 });

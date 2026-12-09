@@ -21,7 +21,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { formatForumDateTime, isEntityEdited } from '../utils/forum.utils';
+import { formatDateTimeVi } from '@/lib/formatters';
+import { isEntityEdited } from '../utils/forum.utils';
 import { Role } from '@/types/enum';
 import type { Comment } from '@/types/forum';
 import type { User } from '@/types/user';
@@ -100,9 +101,9 @@ export function CommentItem({
   const canEdit = isOwnComment;
   const isTeacherAuthor = comment.author?.role === Role.teacher;
 
-  const formattedDate = formatForumDateTime(comment.createdAt);
+  const formattedDate = formatDateTimeVi(comment.createdAt, comment.createdAt);
   const hasBeenEdited = isEntityEdited(comment.createdAt, comment.updatedAt);
-  const formattedUpdatedDate = comment.updatedAt ? formatForumDateTime(comment.updatedAt) : '';
+  const formattedUpdatedDate = comment.updatedAt ? formatDateTimeVi(comment.updatedAt, '') : '';
 
   const authorDisplayName = comment.isAnonymous
     ? 'Học viên ẩn danh'

@@ -9,7 +9,7 @@ export default async function ClassLayout({ children }: { children: React.ReactN
   const data = await enrollmentServerService.getStarredClasses();
 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50">
+    <div className="min-h-screen flex flex-col bg-background text-foreground">
       {/* Top Header */}
       <Header initialUser={user} />
 

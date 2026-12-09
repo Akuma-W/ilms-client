@@ -21,7 +21,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { formatForumDateTime, isEntityEdited } from '../utils/forum.utils';
+import { formatDateTimeVi } from '@/lib/formatters';
+import { isEntityEdited } from '../utils/forum.utils';
 import { Role } from '@/types/enum';
 import type { Forum } from '@/types/forum';
 import type { User } from '@/types/user';
@@ -52,9 +53,9 @@ export function ForumDetailView({
   const isTeacherAuthor = forum.author?.role === Role.teacher;
   const commentCount = forum.commentCount ?? forum.comments?.length ?? 0;
 
-  const formattedDate = formatForumDateTime(forum.createdAt);
+  const formattedDate = formatDateTimeVi(forum.createdAt, forum.createdAt);
   const hasBeenEdited = isEntityEdited(forum.createdAt, forum.updatedAt);
-  const formattedUpdatedDate = forum.updatedAt ? formatForumDateTime(forum.updatedAt) : '';
+  const formattedUpdatedDate = forum.updatedAt ? formatDateTimeVi(forum.updatedAt, '') : '';
 
   return (
     <div className="space-y-4">

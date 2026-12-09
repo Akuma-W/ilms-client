@@ -76,16 +76,18 @@ export function LoginForm() {
           name="email"
           render={({ field }) => (
             <FormItem className="space-y-1.5">
-              <FormLabel className="text-xs font-semibold text-slate-700">Địa chỉ Email</FormLabel>
+              <FormLabel className="text-xs font-semibold text-foreground/85">
+                Địa chỉ Email
+              </FormLabel>
               <FormControl>
                 <div className="relative">
-                  <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-slate-400 pointer-events-none" />
+                  <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
                   <Input
                     {...field}
                     type="email"
                     autoComplete="email"
                     placeholder="name@example.com"
-                    className="pl-10 h-11 bg-white border-slate-200 text-slate-900 placeholder:text-slate-400 rounded-xl focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                    className="pl-10 h-11 bg-background border-border text-foreground placeholder:text-muted-foreground rounded-xl focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
                   />
                 </div>
               </FormControl>
@@ -101,10 +103,10 @@ export function LoginForm() {
           render={({ field }) => (
             <FormItem className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <FormLabel className="text-xs font-semibold text-slate-700">Mật khẩu</FormLabel>
+                <FormLabel className="text-xs font-semibold text-foreground/85">Mật khẩu</FormLabel>
                 <Link
                   href="/forgot-password"
-                  className="text-xs font-medium text-indigo-600 hover:text-indigo-700 hover:underline transition-colors"
+                  className="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 hover:underline transition-colors"
                 >
                   Quên mật khẩu?
                 </Link>
@@ -114,7 +116,7 @@ export function LoginForm() {
                   {...field}
                   autoComplete="current-password"
                   placeholder="Password@123"
-                  className="h-11 bg-white border-slate-200 text-slate-900 placeholder:text-slate-400 rounded-xl focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                  className="h-11 bg-background border-border text-foreground placeholder:text-muted-foreground rounded-xl focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
                 />
               </FormControl>
               <FormMessage className="text-xs text-rose-500 font-medium" />

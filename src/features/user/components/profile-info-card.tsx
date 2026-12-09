@@ -56,15 +56,15 @@ export function ProfileInfoCard({ user, mutateUser }: ProfileInfoCardProps) {
   };
 
   return (
-    <Card className="shadow-xs border border-slate-200/90 bg-white rounded-3xl overflow-hidden text-slate-800">
-      <CardHeader className="px-6 sm:px-8 pt-6 pb-4 border-b border-slate-100 flex flex-row items-center justify-between gap-4">
+    <Card className="shadow-xs border border-border bg-card rounded-3xl overflow-hidden text-card-foreground">
+      <CardHeader className="px-6 sm:px-8 pt-6 pb-4 border-b border-border flex flex-row items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-indigo-600 mb-1">
+          <div className="flex items-center gap-2 text-indigo-600 dark:text-indigo-400 mb-1">
             <UserCheck className="size-4.5" />
             <span className="text-xs font-bold uppercase tracking-wider">Hồ sơ cá nhân</span>
           </div>
-          <CardTitle className="text-xl font-bold text-slate-900">Thông tin tài khoản</CardTitle>
-          <CardDescription className="text-xs sm:text-sm text-slate-500">
+          <CardTitle className="text-xl font-bold text-foreground">Thông tin tài khoản</CardTitle>
+          <CardDescription className="text-xs sm:text-sm text-muted-foreground">
             Dữ liệu định danh được áp dụng cho toàn bộ hoạt động học tập trên hệ thống KEIVerse.
           </CardDescription>
         </div>
@@ -76,7 +76,7 @@ export function ProfileInfoCard({ user, mutateUser }: ProfileInfoCardProps) {
               variant="outline"
               size="sm"
               onClick={() => setIsEditing(true)}
-              className="bg-white hover:bg-slate-50 text-indigo-700 border-indigo-200 rounded-xl shadow-xs font-semibold gap-1.5 text-xs"
+              className="bg-card hover:bg-accent text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800/70 rounded-xl shadow-xs font-semibold gap-1.5 text-xs"
             >
               <Edit3 className="size-3.5" />
               <span>Chỉnh sửa</span>
@@ -89,7 +89,7 @@ export function ProfileInfoCard({ user, mutateUser }: ProfileInfoCardProps) {
                 size="sm"
                 onClick={handleCancelEdit}
                 disabled={isSaving}
-                className="bg-white hover:bg-slate-50 text-slate-600 border-slate-200 rounded-xl shadow-xs text-xs"
+                className="bg-card hover:bg-accent text-muted-foreground border-border rounded-xl shadow-xs text-xs"
               >
                 <X className="size-3.5 mr-1" />
                 Hủy
@@ -119,21 +119,24 @@ export function ProfileInfoCard({ user, mutateUser }: ProfileInfoCardProps) {
           <form onSubmit={handleSaveProfile} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label htmlFor="profile-fullName" className="text-xs font-semibold text-slate-700">
+                <Label
+                  htmlFor="profile-fullName"
+                  className="text-xs font-semibold text-foreground/85"
+                >
                   Họ và tên
                 </Label>
                 <Input
                   id="profile-fullName"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  className="h-10 text-xs sm:text-sm rounded-xl bg-white border-indigo-400 text-slate-900 focus:ring-1 focus:ring-indigo-500"
+                  className="h-10 text-xs sm:text-sm rounded-xl bg-background border-indigo-400 dark:border-indigo-500 text-foreground focus:ring-1 focus:ring-indigo-500"
                 />
               </div>
 
               <div className="space-y-1.5">
                 <Label
                   htmlFor="profile-identityCode"
-                  className="text-xs font-semibold text-slate-700"
+                  className="text-xs font-semibold text-foreground/85"
                 >
                   {user.role === 'student' ? 'Mã số sinh viên (MSSV)' : 'Mã số giảng viên (MSGV)'}
                 </Label>
@@ -142,49 +145,49 @@ export function ProfileInfoCard({ user, mutateUser }: ProfileInfoCardProps) {
                   value={identityCode}
                   onChange={(e) => setIdentityCode(e.target.value)}
                   placeholder="Nhập mã định danh..."
-                  className="h-10 text-xs sm:text-sm rounded-xl bg-white border-indigo-400 text-slate-900 focus:ring-1 focus:ring-indigo-500"
+                  className="h-10 text-xs sm:text-sm rounded-xl bg-background border-indigo-400 dark:border-indigo-500 text-foreground focus:ring-1 focus:ring-indigo-500"
                 />
               </div>
             </div>
           </form>
         ) : (
-          /* View Mode: Text has 100% opacity, pure black / dark readable text */
+          /* View Mode: High-contrast readable text */
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Full Name */}
-            <div className="p-3.5 rounded-2xl bg-slate-50/90 border border-slate-200/80 space-y-1">
-              <span className="text-xs font-medium text-slate-500 block">Họ và tên</span>
-              <p className="text-sm font-bold text-slate-900 opacity-100">{user.fullName}</p>
+            <div className="p-3.5 rounded-2xl bg-muted/50 border border-border space-y-1">
+              <span className="text-xs font-medium text-muted-foreground block">Họ và tên</span>
+              <p className="text-sm font-bold text-foreground">{user.fullName}</p>
             </div>
 
             {/* Email */}
-            <div className="p-3.5 rounded-2xl bg-slate-50/90 border border-slate-200/80 space-y-1">
+            <div className="p-3.5 rounded-2xl bg-muted/50 border border-border space-y-1">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-slate-500 block">Địa chỉ Email</span>
-                <span className="text-[10px] text-slate-400 flex items-center gap-1">
+                <span className="text-xs font-medium text-muted-foreground block">
+                  Địa chỉ Email
+                </span>
+                <span className="text-[10px] text-muted-foreground flex items-center gap-1">
                   <Lock className="size-3" /> Cố định
                 </span>
               </div>
-              <p className="text-sm font-semibold text-slate-900 opacity-100 font-mono">
-                {user.email}
-              </p>
+              <p className="text-sm font-semibold text-foreground font-mono">{user.email}</p>
             </div>
 
             {/* Identity Code (MSSV / MSGV) */}
-            <div className="p-3.5 rounded-2xl bg-slate-50/90 border border-slate-200/80 space-y-1">
-              <span className="text-xs font-medium text-slate-500 block">
+            <div className="p-3.5 rounded-2xl bg-muted/50 border border-border space-y-1">
+              <span className="text-xs font-medium text-muted-foreground block">
                 {user.role === 'student' ? 'Mã số sinh viên (MSSV)' : 'Mã số giảng viên (MSGV)'}
               </span>
-              <p className="text-sm font-bold text-slate-900 opacity-100 font-mono">
+              <p className="text-sm font-bold text-foreground font-mono">
                 {user.identityCode || 'Chưa cập nhật'}
               </p>
             </div>
 
             {/* School Affiliation */}
-            <div className="p-3.5 rounded-2xl bg-slate-50/90 border border-slate-200/80 space-y-1">
-              <span className="text-xs font-medium text-slate-500 block">
+            <div className="p-3.5 rounded-2xl bg-muted/50 border border-border space-y-1">
+              <span className="text-xs font-medium text-muted-foreground block">
                 Trường học trực thuộc
               </span>
-              <p className="text-sm font-semibold text-slate-900 opacity-100 truncate">
+              <p className="text-sm font-semibold text-foreground truncate">
                 {user.school?.name
                   ? `(${user.school.shortname}) ${user.school.name}`
                   : 'Chưa liên kết trường'}
@@ -194,21 +197,21 @@ export function ProfileInfoCard({ user, mutateUser }: ProfileInfoCardProps) {
         )}
 
         {/* Metadata Footer */}
-        <div className="pt-5 mt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
+        <div className="pt-5 mt-5 border-t border-border flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
           <div className="flex items-center gap-2">
-            <Calendar className="size-3.5 text-slate-400" />
+            <Calendar className="size-3.5 text-muted-foreground" />
             <span>
               Thành viên từ:{' '}
-              <strong className="text-slate-900 font-semibold opacity-100">
+              <strong className="text-foreground font-semibold">
                 {new Date(user.createdAt).toLocaleDateString('vi-VN')}
               </strong>
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <Shield className="size-3.5 text-slate-400" />
+            <Shield className="size-3.5 text-muted-foreground" />
             <span>
               Trạng thái tài khoản:{' '}
-              <strong className="text-emerald-700 font-bold opacity-100">
+              <strong className="text-emerald-700 dark:text-emerald-400 font-bold">
                 {user.status === 'active' ? 'Đang hoạt động' : user.status}
               </strong>
             </span>

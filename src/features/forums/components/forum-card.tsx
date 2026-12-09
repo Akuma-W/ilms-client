@@ -21,7 +21,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { formatForumDateTime, isEntityEdited } from '../utils/forum.utils';
+import { formatDateTimeVi } from '@/lib/formatters';
+import { isEntityEdited, isForumUnanswered } from '../utils/forum.utils';
 import { Role } from '@/types/enum';
 import type { Forum } from '@/types/forum';
 import type { User } from '@/types/user';
@@ -52,11 +53,11 @@ export function ForumCard({
 
   const isTeacherAuthor = forum.author?.role === Role.teacher;
   const commentCount = forum.commentCount ?? forum.comments?.length ?? 0;
-  const isUnanswered = commentCount === 0;
+  const isUnanswered = isForumUnanswered(forum);
 
-  const formattedDate = formatForumDateTime(forum.createdAt);
+  const formattedDate = formatDateTimeVi(forum.createdAt, forum.createdAt);
   const hasBeenEdited = isEntityEdited(forum.createdAt, forum.updatedAt);
-  const formattedUpdatedDate = forum.updatedAt ? formatForumDateTime(forum.updatedAt) : '';
+  const formattedUpdatedDate = forum.updatedAt ? formatDateTimeVi(forum.updatedAt, '') : '';
 
   return (
     <Card className="rounded-2xl border border-border/80 bg-card hover:border-border transition-all duration-200 shadow-2xs hover:shadow-xs overflow-hidden">
@@ -191,6 +192,8 @@ export function ForumCard({
               <span className="text-amber-600 dark:text-amber-400 font-semibold">
                 Chưa có câu trả lời
               </span>
+            ) : commentCount === 0 ? (
+              <span className="text-muted-foreground">Chưa có bình luận</span>
             ) : (
               <span className="text-muted-foreground">
                 <strong className="text-foreground">{commentCount}</strong> câu trả lời

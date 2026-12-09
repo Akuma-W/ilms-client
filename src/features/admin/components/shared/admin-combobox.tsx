@@ -66,7 +66,7 @@ export function AdminCombobox({
               !selectedOption && 'text-muted-foreground',
             )}
           >
-            <div className="flex items-center gap-1.5 truncate">
+            <div className={cn('flex items-center gap-1.5 truncate', value && 'pr-5')}>
               {selectedOption?.badge && (
                 <Badge
                   variant="outline"

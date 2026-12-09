@@ -16,8 +16,8 @@ export default function GoogleRegisterClient() {
   if (isLoading) {
     return (
       <div className="w-full max-w-md mx-auto flex flex-col items-center justify-center p-8 text-center">
-        <Loader2 className="w-8 h-8 animate-spin text-indigo-600 mb-4" />
-        <p className="text-sm text-slate-600 font-medium">Đang tải thông tin tài khoản...</p>
+        <Loader2 className="w-8 h-8 animate-spin text-indigo-600 dark:text-indigo-400 mb-4" />
+        <p className="text-sm text-muted-foreground font-medium">Đang tải thông tin tài khoản...</p>
       </div>
     );
   }
@@ -25,12 +25,12 @@ export default function GoogleRegisterClient() {
   if (error || !user) {
     return (
       <div className="w-full max-w-md mx-auto space-y-4">
-        <Card className="w-full border border-rose-200 bg-rose-50/50 rounded-2xl overflow-hidden text-center shadow-xs">
+        <Card className="w-full border border-rose-200 dark:border-rose-900/60 bg-rose-50/50 dark:bg-rose-950/30 rounded-2xl overflow-hidden text-center shadow-xs">
           <CardHeader className="space-y-2 pt-6">
-            <CardTitle className="text-lg font-bold text-slate-900">
+            <CardTitle className="text-lg font-bold text-foreground">
               Phiên đăng nhập đã hết hạn
             </CardTitle>
-            <CardDescription className="text-xs text-slate-600">
+            <CardDescription className="text-xs text-muted-foreground">
               Vui lòng đăng nhập lại với Google để tiếp tục hoàn tất hồ sơ tài khoản.
             </CardDescription>
           </CardHeader>
@@ -45,7 +45,7 @@ export default function GoogleRegisterClient() {
 
             <Button
               variant="outline"
-              className="w-full h-10 border-slate-200 bg-white hover:bg-slate-50 text-slate-700 rounded-xl"
+              className="w-full h-10 border-border bg-card hover:bg-accent text-foreground rounded-xl"
               onClick={() => router.replace('/')}
             >
               Quay lại trang chủ
@@ -67,10 +67,10 @@ export default function GoogleRegisterClient() {
         <div className="flex justify-center lg:hidden mb-2">
           <Logo size="md" variant="light" />
         </div>
-        <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
+        <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
           Hoàn tất hồ sơ
         </h1>
-        <p className="text-xs sm:text-sm text-slate-500">
+        <p className="text-xs sm:text-sm text-muted-foreground">
           Bổ sung thông tin trường học và định danh để bắt đầu trải nghiệm KEIVerse
         </p>
       </div>
@@ -78,7 +78,7 @@ export default function GoogleRegisterClient() {
       {/* Google Register Form */}
       <GoogleRegisterForm user={user} />
 
-      <p className="text-[11px] text-center text-slate-500 px-4 pt-2">
+      <p className="text-[11px] text-center text-muted-foreground px-4 pt-2">
         Bằng cách nhấn hoàn tất, bạn đồng ý với các điều khoản dịch vụ và chính sách bảo mật của
         chúng tôi.
       </p>

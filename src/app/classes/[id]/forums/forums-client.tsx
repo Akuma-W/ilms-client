@@ -11,6 +11,7 @@ import { ClassTabToolbar } from '@/features/classes/components/layout/class-tab-
 import { ForumCard } from '@/features/forums/components/forum-card';
 import { CreateForumModal } from '@/features/forums/components/create-forum-modal';
 import { forumsService } from '@/features/forums/services/forums.service';
+import { isForumUnanswered } from '@/features/forums/utils/forum.utils';
 import type { CreateForumFormData } from '@/features/forums/schemas/forum.schema';
 import type { Forum, ForumFilterTab } from '@/types/forum';
 import { useCurrentUser } from '@/features/user/hooks/use-current-user';
@@ -53,7 +54,7 @@ export function ForumsClient({
 
   // Calculate statistics
   const unansweredCount = useMemo(() => {
-    return forums.filter((f) => (f.commentCount ?? f.comments?.length ?? 0) === 0).length;
+    return forums.filter(isForumUnanswered).length;
   }, [forums]);
 
   const myPostsCount = useMemo(() => {
@@ -72,9 +73,8 @@ export function ForumsClient({
 
       if (!matchesSearch) return false;
 
-      const commentCount = f.commentCount ?? f.comments?.length ?? 0;
       if (filterTab === 'unanswered') {
-        return commentCount === 0;
+        return isForumUnanswered(f);
       }
       if (filterTab === 'my_posts' && currentUser) {
         return f.createdBy === currentUser.id;

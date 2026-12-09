@@ -111,12 +111,12 @@ export function LearningProgressTab({ user }: LearningProgressTabProps) {
       {isStudent && overview && <StudentOverviewBanner overview={overview} />}
 
       {/* Overview Stat & Filter Ribbon */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs flex flex-wrap items-center justify-between gap-4">
+      <div className="p-4 sm:p-5 rounded-2xl bg-card border border-border shadow-xs flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
-          <h3 className="text-base font-bold text-slate-900">
+          <h3 className="text-base font-bold text-foreground">
             {isStudent ? 'Tiến độ học tập theo từng lớp' : 'Danh sách lớp học đang phụ trách'}
           </h3>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted-foreground">
             {isStudent
               ? `Hiển thị ${displayedClasses.length} lớp học trên hệ thống`
               : `Hiển thị ${displayedClasses.length} lớp học với vai trò giảng viên`}
@@ -125,19 +125,19 @@ export function LearningProgressTab({ user }: LearningProgressTabProps) {
 
         {/* Filter Toggle Buttons & View All */}
         <div className="flex items-center gap-2">
-          <div className="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 text-xs font-semibold">
+          <div className="inline-flex rounded-xl bg-muted p-1 border border-border text-xs font-semibold">
             <button
               type="button"
               onClick={() => setFilterTab('active')}
               className={cn(
                 'px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5',
                 filterTab === 'active'
-                  ? 'bg-white text-indigo-600 shadow-2xs font-bold'
-                  : 'text-slate-600 hover:text-slate-900',
+                  ? 'bg-card text-indigo-600 dark:text-indigo-400 shadow-2xs font-bold'
+                  : 'text-muted-foreground hover:text-foreground',
               )}
             >
               <span>{isStudent ? 'Đang học' : 'Đang phụ trách'}</span>
-              <span className="text-[11px] font-semibold px-1.5 py-0.2 rounded-full bg-slate-200/70 text-slate-700">
+              <span className="text-[11px] font-semibold px-1.5 py-0.2 rounded-full bg-background/80 text-foreground/80">
                 {activeClasses.length}
               </span>
             </button>
@@ -147,13 +147,13 @@ export function LearningProgressTab({ user }: LearningProgressTabProps) {
               className={cn(
                 'px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5',
                 filterTab === 'archived'
-                  ? 'bg-white text-indigo-600 shadow-2xs font-bold'
-                  : 'text-slate-600 hover:text-slate-900',
+                  ? 'bg-card text-indigo-600 dark:text-indigo-400 shadow-2xs font-bold'
+                  : 'text-muted-foreground hover:text-foreground',
               )}
             >
               <Archive className="size-3.5" />
               <span>Đã lưu trữ</span>
-              <span className="text-[11px] font-semibold px-1.5 py-0.2 rounded-full bg-slate-200/70 text-slate-700">
+              <span className="text-[11px] font-semibold px-1.5 py-0.2 rounded-full bg-background/80 text-foreground/80">
                 {archivedClasses.length}
               </span>
             </button>
@@ -163,7 +163,7 @@ export function LearningProgressTab({ user }: LearningProgressTabProps) {
             asChild
             variant="outline"
             size="sm"
-            className="rounded-xl border-slate-200 text-xs font-semibold gap-1.5"
+            className="rounded-xl border-border text-xs font-semibold gap-1.5"
           >
             <Link href="/classes">
               <span>Xem tất cả lớp</span>
@@ -175,31 +175,31 @@ export function LearningProgressTab({ user }: LearningProgressTabProps) {
 
       {/* Loading State */}
       {loading ? (
-        <div className="flex flex-col items-center justify-center p-12 text-center bg-white rounded-3xl border border-slate-200/90 shadow-xs">
-          <Loader2 className="size-8 animate-spin text-indigo-600 mb-3" />
-          <p className="text-xs sm:text-sm text-slate-500 font-medium">
+        <div className="flex flex-col items-center justify-center p-12 text-center bg-card rounded-3xl border border-border shadow-xs">
+          <Loader2 className="size-8 animate-spin text-indigo-600 dark:text-indigo-400 mb-3" />
+          <p className="text-xs sm:text-sm text-muted-foreground font-medium">
             {filterTab === 'archived'
               ? 'Đang tải danh sách lớp học đã lưu trữ...'
               : 'Đang tải danh sách lớp học...'}
           </p>
         </div>
       ) : displayedClasses.length === 0 ? (
-        <Card className="p-8 sm:p-12 text-center rounded-3xl border border-slate-200/90 bg-white shadow-xs">
-          <div className="size-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-4 border border-indigo-100">
+        <Card className="p-8 sm:p-12 text-center rounded-3xl border border-border bg-card shadow-xs">
+          <div className="size-14 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto mb-4 border border-indigo-100 dark:border-indigo-800/60">
             {filterTab === 'archived' ? (
               <Archive className="size-7" />
             ) : (
               <BookOpen className="size-7" />
             )}
           </div>
-          <h3 className="text-lg font-bold text-slate-900">
+          <h3 className="text-lg font-bold text-foreground">
             {filterTab === 'archived'
               ? 'Chưa có lớp học nào được lưu trữ'
               : isStudent
                 ? 'Chưa tham gia lớp học nào'
                 : 'Chưa có lớp học được tạo'}
           </h3>
-          <p className="text-xs sm:text-sm text-slate-500 max-w-md mx-auto mt-1 mb-5">
+          <p className="text-xs sm:text-sm text-muted-foreground max-w-md mx-auto mt-1 mb-5">
             {filterTab === 'archived'
               ? 'Các lớp học khi được lưu trữ sẽ xuất hiện tại đây và chuyển sang chế độ chỉ đọc.'
               : isStudent

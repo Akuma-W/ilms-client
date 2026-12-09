@@ -48,7 +48,7 @@ export function NotificationPopover({ onClose }: NotificationPopoverProps) {
               variant="ghost"
               size="sm"
               onClick={() => void markAllAsRead()}
-              className="h-7 text-xs text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 px-2"
+              className="h-7 text-xs text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 px-2"
             >
               <CheckCheck className="w-3.5 h-3.5 mr-1 text-cyan-600 dark:text-cyan-400" />
               Đã đọc
@@ -70,7 +70,7 @@ export function NotificationPopover({ onClose }: NotificationPopoverProps) {
             variant="ghost"
             size="icon"
             asChild
-            className="size-7 text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
+            className="size-7 text-slate-400 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
             title="Cài đặt thông báo Email"
           >
             <Link href="/profile?tab=settings&section=notifications" onClick={() => onClose?.()}>

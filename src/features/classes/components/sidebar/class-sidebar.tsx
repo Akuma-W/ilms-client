@@ -52,17 +52,17 @@ export function ClassSidebar({ initialStarredClasses }: ClassSidebarProps) {
     <motion.div
       initial={false}
       animate={{ width: isCollapsed ? 76 : 272 }}
-      className="h-full flex flex-col z-40 bg-linear-to-b from-indigo-50/90 via-purple-50/75 to-slate-50/90 dark:from-slate-900/95 dark:via-purple-950/20 dark:to-slate-900/95 border-r border-indigo-200/70 text-slate-900 dark:text-slate-100 shadow-xs transition-all duration-200 select-none shrink-0"
+      className="h-full flex flex-col z-40 overflow-hidden bg-linear-to-b from-indigo-50/90 via-purple-50/75 to-slate-50/90 dark:from-slate-900/95 dark:via-purple-950/20 dark:to-slate-900/95 border-r border-indigo-200/70 dark:border-slate-800 text-slate-900 dark:text-slate-100 shadow-xs transition-all duration-200 select-none shrink-0"
     >
       {/* Top Action Row: Header label & collapse toggle */}
       <div
         className={cn(
-          'h-14 border-b border-indigo-200/70 flex items-center px-3 shrink-0',
+          'h-14 border-b border-indigo-200/70 dark:border-slate-800 flex items-center px-3 shrink-0',
           isCollapsed ? 'justify-center' : 'justify-between',
         )}
       >
         {!isCollapsed && (
-          <span className="text-xs font-black uppercase tracking-wider text-indigo-950/80 truncate">
+          <span className="text-xs font-black uppercase tracking-wider text-indigo-950/80 dark:text-slate-200 truncate">
             {classId ? 'Không gian lớp học' : 'Điều hướng'}
           </span>
         )}
@@ -70,7 +70,7 @@ export function ClassSidebar({ initialStarredClasses }: ClassSidebarProps) {
           variant="ghost"
           size="icon"
           onClick={toggle}
-          className="size-8 rounded-lg text-indigo-900 hover:text-indigo-950 hover:bg-white/80 border border-indigo-200/60 shadow-2xs transition-colors"
+          className="size-8 rounded-lg text-indigo-900 dark:text-slate-200 hover:text-indigo-950 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-800 border border-indigo-200/60 dark:border-slate-700 shadow-2xs transition-colors"
           title={isCollapsed ? 'Mở rộng sidebar' : 'Thu gọn sidebar'}
         >
           {isCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
@@ -78,8 +78,8 @@ export function ClassSidebar({ initialStarredClasses }: ClassSidebarProps) {
       </div>
 
       {/* Main Independent Scrolling Navigation */}
-      <ScrollArea className="flex-1 py-3 px-2.5">
-        <div className="space-y-4">
+      <ScrollArea className="flex-1 min-w-0 w-full py-3 px-2.5 [&_[data-slot=scroll-area-viewport]>div]:block! [&_[data-slot=scroll-area-viewport]>div]:w-full!">
+        <div className="space-y-4 w-full min-w-0 overflow-hidden">
           {/* Active Class Context Banner */}
           {classId && (
             <div className="px-1 mb-2">
@@ -88,11 +88,11 @@ export function ClassSidebar({ initialStarredClasses }: ClassSidebarProps) {
                   <Link
                     href={isTeacher ? '/classes?tab=created' : '/classes?tab=joined'}
                     className={cn(
-                      'flex items-center gap-2.5 rounded-xl text-xs font-bold text-indigo-950 bg-indigo-100/70 dark:bg-indigo-950/40 hover:bg-white border border-indigo-200/80 shadow-2xs transition-all group',
+                      'flex items-center gap-2.5 rounded-xl text-xs font-bold text-indigo-950 dark:text-indigo-200 bg-indigo-100/70 dark:bg-indigo-950/40 hover:bg-white dark:hover:bg-slate-800 border border-indigo-200/80 dark:border-indigo-900/60 shadow-2xs transition-all group',
                       isCollapsed ? 'justify-center p-2.5' : 'px-3 py-2',
                     )}
                   >
-                    <ArrowLeft className="w-4 h-4 shrink-0 group-hover:-translate-x-0.5 transition-transform text-indigo-600" />
+                    <ArrowLeft className="w-4 h-4 shrink-0 group-hover:-translate-x-0.5 transition-transform text-indigo-600 dark:text-indigo-400" />
                     {!isCollapsed && <span className="truncate">Đổi / Xem lớp khác</span>}
                   </Link>
                 </TooltipTrigger>
@@ -108,7 +108,7 @@ export function ClassSidebar({ initialStarredClasses }: ClassSidebarProps) {
           {/* Global Main Menu (Always accessible whether inside or outside a class) */}
           <div className="space-y-1">
             {!isCollapsed && (
-              <h3 className="px-3 mb-2 text-[11px] font-black uppercase tracking-wider text-indigo-950/80">
+              <h3 className="px-3 mb-2 text-[11px] font-black uppercase tracking-wider text-indigo-950/80 dark:text-slate-400">
                 Menu chính
               </h3>
             )}
@@ -129,7 +129,7 @@ export function ClassSidebar({ initialStarredClasses }: ClassSidebarProps) {
                         isCollapsed ? 'justify-center p-2.5' : 'px-3 py-2.5',
                         active
                           ? 'bg-galaxy text-white shadow-md shadow-indigo-900/20 font-bold'
-                          : 'text-slate-800 font-semibold hover:text-indigo-950 hover:bg-white/75 hover:shadow-2xs',
+                          : 'text-slate-800 dark:text-slate-200 font-semibold hover:text-indigo-950 dark:hover:text-white hover:bg-white/75 dark:hover:bg-slate-800/80 hover:shadow-2xs',
                       )}
                     >
                       <item.icon
@@ -154,15 +154,15 @@ export function ClassSidebar({ initialStarredClasses }: ClassSidebarProps) {
             })}
           </div>
 
-          <Separator className="bg-indigo-200/70" />
+          <Separator className="bg-indigo-200/70 dark:bg-slate-800" />
 
           {/* Starred Classes Section */}
           <div className="space-y-2">
             {!isCollapsed ? (
               <div className="px-3 flex items-center justify-between">
-                <h3 className="text-[11px] font-black uppercase tracking-wider text-indigo-950/80 flex items-center gap-1.5">
+                <h3 className="text-[11px] font-black uppercase tracking-wider text-indigo-950/80 dark:text-slate-400 flex items-center gap-1.5">
                   Lớp đã lưu
-                  <span className="text-[10px] bg-white text-indigo-950 border border-indigo-200 rounded-full px-2 py-0.2 font-black shadow-2xs">
+                  <span className="text-[10px] bg-white dark:bg-slate-800 text-indigo-950 dark:text-slate-200 border border-indigo-200 dark:border-slate-700 rounded-full px-2 py-0.2 font-black shadow-2xs">
                     {total}
                   </span>
                 </h3>
@@ -187,33 +187,37 @@ export function ClassSidebar({ initialStarredClasses }: ClassSidebarProps) {
                           href={`/classes/${cls.id}/overview`}
                           style={{ '--class-theme': clsTheme.hex } as React.CSSProperties}
                           className={cn(
-                            'flex items-center rounded-xl transition-all group relative border border-transparent',
+                            'flex items-center w-full min-w-0 overflow-hidden rounded-xl transition-all group relative border border-transparent',
                             isCollapsed ? 'justify-center p-2' : 'px-2.5 py-2',
                             isCurrentClass
-                              ? 'bg-white border-indigo-300 shadow-2xs text-indigo-950 font-bold'
-                              : 'hover:bg-white/80 hover:shadow-2xs text-slate-800',
+                              ? 'bg-white dark:bg-slate-800 border-indigo-300 dark:border-indigo-700 shadow-2xs text-indigo-950 dark:text-white font-bold'
+                              : 'hover:bg-white/80 dark:hover:bg-slate-800/70 hover:shadow-2xs text-slate-800 dark:text-slate-200',
                           )}
                         >
                           <div
                             className={cn(
                               'size-8 rounded-lg flex items-center justify-center font-black text-xs shrink-0 transition-transform group-hover:scale-105 shadow-2xs',
                               'border border-(--class-theme) text-(--class-theme)',
-                              isCurrentClass ? 'bg-(--class-theme) text-white' : 'bg-white',
+                              isCurrentClass
+                                ? 'bg-(--class-theme) text-white'
+                                : 'bg-white dark:bg-slate-900',
                             )}
                           >
                             {cls.courseCode.slice(0, 3)}
                           </div>
                           {!isCollapsed && (
-                            <div className="ml-2.5 min-w-0 flex-1">
+                            <div className="ml-2.5 min-w-0 flex-1 overflow-hidden">
                               <p
                                 className={cn(
                                   'text-xs font-bold truncate',
-                                  isCurrentClass ? 'text-indigo-950' : 'text-slate-900',
+                                  isCurrentClass
+                                    ? 'text-indigo-950 dark:text-white'
+                                    : 'text-slate-900 dark:text-slate-100',
                                 )}
                               >
                                 {cls.title}
                               </p>
-                              <p className="text-[11px] font-semibold text-indigo-600 truncate">
+                              <p className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 truncate">
                                 {cls.courseCode}
                               </p>
                             </div>
@@ -240,13 +244,15 @@ export function ClassSidebar({ initialStarredClasses }: ClassSidebarProps) {
           {/* Deadline Widget Section */}
           {!isCollapsed && (
             <>
-              <Separator className="bg-indigo-200/70" />
+              <Separator className="bg-indigo-200/70 dark:bg-slate-800" />
               <div className="px-1 pt-1 w-full max-w-full overflow-hidden">
-                <h3 className="text-[11px] font-black uppercase tracking-wider text-indigo-950/80 mb-2 px-1 truncate">
+                <h3 className="text-[11px] font-black uppercase tracking-wider text-indigo-950/80 dark:text-slate-400 mb-2 px-1 truncate">
                   {isTeacher ? 'Tiến độ & Cột mốc' : 'Hạn nộp sắp tới'}
                 </h3>
                 <Suspense
-                  fallback={<div className="h-10 w-full rounded-lg bg-white/70 animate-pulse" />}
+                  fallback={
+                    <div className="h-10 w-full rounded-lg bg-white/70 dark:bg-slate-800/70 animate-pulse" />
+                  }
                 >
                   <DeadlineWidget classId={classId} />
                 </Suspense>

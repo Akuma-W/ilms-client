@@ -87,19 +87,19 @@ export function GoogleRegisterForm({ user }: GoogleRegisterFormProps) {
         <div className="space-y-3.5">
           {/* Email Read-only */}
           <div className="space-y-1">
-            <Label className="text-xs font-semibold text-slate-700">Địa chỉ Email</Label>
+            <Label className="text-xs font-semibold text-foreground/85">Địa chỉ Email</Label>
             <div className="relative">
-              <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-slate-400 pointer-events-none" />
+              <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
               <Input
                 value={user.email}
                 disabled
-                className="pl-10 h-10 text-xs sm:text-sm rounded-xl border-slate-200 bg-slate-100 text-slate-500 cursor-not-allowed"
+                className="pl-10 h-10 text-xs sm:text-sm rounded-xl border-border bg-muted text-muted-foreground cursor-not-allowed"
               />
             </div>
           </div>
 
           {/* Role Selector Tabs */}
-          <div className="p-1 bg-slate-100 border border-slate-200 rounded-xl flex gap-1">
+          <div className="p-1 bg-muted border border-border rounded-xl flex gap-1">
             {(['student', 'teacher'] as const).map((role) => (
               <button
                 key={role}
@@ -108,7 +108,7 @@ export function GoogleRegisterForm({ user }: GoogleRegisterFormProps) {
                 className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg transition-all text-xs font-bold ${
                   role === selectedRole
                     ? 'bg-linear-to-r from-blue-600 to-indigo-600 text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
                 {role === 'student' ? (
@@ -127,14 +127,16 @@ export function GoogleRegisterForm({ user }: GoogleRegisterFormProps) {
             name="fullName"
             render={({ field }) => (
               <FormItem className="space-y-1">
-                <FormLabel className="text-xs font-semibold text-slate-700">Họ và tên</FormLabel>
+                <FormLabel className="text-xs font-semibold text-foreground/85">
+                  Họ và tên
+                </FormLabel>
                 <FormControl>
                   <div className="relative">
-                    <UserIcon className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-slate-400 pointer-events-none" />
+                    <UserIcon className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
                     <Input
                       {...field}
                       placeholder="Nguyễn Văn A"
-                      className="pl-10 h-10 text-xs sm:text-sm rounded-xl border-slate-200 bg-white text-slate-900 placeholder:text-slate-400 focus:border-indigo-500"
+                      className="pl-10 h-10 text-xs sm:text-sm rounded-xl border-border bg-background text-foreground placeholder:text-muted-foreground focus:border-indigo-500"
                     />
                   </div>
                 </FormControl>
@@ -149,7 +151,7 @@ export function GoogleRegisterForm({ user }: GoogleRegisterFormProps) {
             name="schoolId"
             render={({ field }) => (
               <FormItem className="space-y-1">
-                <FormLabel className="text-xs font-semibold text-slate-700">
+                <FormLabel className="text-xs font-semibold text-foreground/85">
                   Trường học / Đơn vị
                 </FormLabel>
                 <FormControl>
@@ -171,18 +173,18 @@ export function GoogleRegisterForm({ user }: GoogleRegisterFormProps) {
             name="identityCode"
             render={({ field }) => (
               <FormItem className="space-y-1">
-                <FormLabel className="text-xs font-semibold text-slate-700">
+                <FormLabel className="text-xs font-semibold text-foreground/85">
                   {selectedRole === 'student'
                     ? 'Mã số sinh viên (MSSV)'
                     : 'Mã số giảng viên (MSGV)'}
                 </FormLabel>
                 <FormControl>
                   <div className="relative">
-                    <IdCard className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-slate-400 pointer-events-none" />
+                    <IdCard className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
                     <Input
                       {...field}
                       placeholder={selectedRole === 'student' ? '21120001' : 'GV12345 (Tùy chọn)'}
-                      className="pl-10 h-10 text-xs sm:text-sm rounded-xl border-slate-200 bg-white text-slate-900 placeholder:text-slate-400 focus:border-indigo-500"
+                      className="pl-10 h-10 text-xs sm:text-sm rounded-xl border-border bg-background text-foreground placeholder:text-muted-foreground focus:border-indigo-500"
                     />
                   </div>
                 </FormControl>

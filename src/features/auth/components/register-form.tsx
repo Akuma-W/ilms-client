@@ -119,7 +119,7 @@ export function RegisterForm() {
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onFormSubmit)} className="space-y-3.5">
                 {/* Role Selector Tabs */}
-                <div className="p-1 bg-slate-100 rounded-xl flex gap-1 border border-slate-200">
+                <div className="p-1 bg-muted rounded-xl flex gap-1 border border-border">
                   {(['student', 'teacher'] as const).map((role) => (
                     <button
                       type="button"
@@ -128,7 +128,7 @@ export function RegisterForm() {
                       className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-bold transition-all ${
                         role === selectedRole
                           ? 'bg-linear-to-r from-blue-600 to-indigo-600 text-white shadow-xs'
-                          : 'text-slate-600 hover:text-slate-900'
+                          : 'text-muted-foreground hover:text-foreground'
                       }`}
                     >
                       {role === 'student' ? (
@@ -147,16 +147,16 @@ export function RegisterForm() {
                   name="fullName"
                   render={({ field }) => (
                     <FormItem className="space-y-1">
-                      <FormLabel className="text-xs font-semibold text-slate-700">
+                      <FormLabel className="text-xs font-semibold text-foreground/85">
                         Họ và tên
                       </FormLabel>
                       <FormControl>
                         <div className="relative">
-                          <UserIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-slate-400 pointer-events-none" />
+                          <UserIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
                           <Input
                             {...field}
                             placeholder="Nguyễn Văn A"
-                            className="pl-9 h-10 text-xs sm:text-sm bg-white border-slate-200 text-slate-900 rounded-xl focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                            className="pl-9 h-10 text-xs sm:text-sm bg-background border-border text-foreground rounded-xl focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
                           />
                         </div>
                       </FormControl>
@@ -171,17 +171,17 @@ export function RegisterForm() {
                   name="email"
                   render={({ field }) => (
                     <FormItem className="space-y-1">
-                      <FormLabel className="text-xs font-semibold text-slate-700">
+                      <FormLabel className="text-xs font-semibold text-foreground/85">
                         Địa chỉ Email
                       </FormLabel>
                       <FormControl>
                         <div className="relative">
-                          <Mail className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-slate-400 pointer-events-none" />
+                          <Mail className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
                           <Input
                             {...field}
                             type="email"
                             placeholder="student@school.edu.vn"
-                            className="pl-9 h-10 text-xs sm:text-sm bg-white border-slate-200 text-slate-900 rounded-xl focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                            className="pl-9 h-10 text-xs sm:text-sm bg-background border-border text-foreground rounded-xl focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
                           />
                         </div>
                       </FormControl>
@@ -197,7 +197,7 @@ export function RegisterForm() {
                     name="schoolId"
                     render={({ field }) => (
                       <FormItem className="space-y-1 min-w-0">
-                        <FormLabel className="text-xs font-semibold text-slate-700">
+                        <FormLabel className="text-xs font-semibold text-foreground/85">
                           Trường học
                         </FormLabel>
                         <FormControl>
@@ -218,7 +218,7 @@ export function RegisterForm() {
                     name="identityCode"
                     render={({ field }) => (
                       <FormItem className="space-y-1 min-w-0">
-                        <FormLabel className="text-xs font-semibold text-slate-700">
+                        <FormLabel className="text-xs font-semibold text-foreground/85">
                           {selectedRole === 'student'
                             ? 'Mã số sinh viên (MSSV)'
                             : 'Mã số giảng viên (MSGV)'}
@@ -231,7 +231,7 @@ export function RegisterForm() {
                                 ? 'VD: SV21120001'
                                 : 'VD: GV123456 (Tùy chọn)'
                             }
-                            className="h-10 text-xs sm:text-sm bg-white border-slate-200 text-slate-900 rounded-xl focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                            className="h-10 text-xs sm:text-sm bg-background border-border text-foreground rounded-xl focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
                           />
                         </FormControl>
                         <FormMessage className="text-xs text-rose-500 font-medium" />
@@ -247,14 +247,14 @@ export function RegisterForm() {
                     name="password"
                     render={({ field }) => (
                       <FormItem className="space-y-1 min-w-0">
-                        <FormLabel className="text-xs font-semibold text-slate-700">
+                        <FormLabel className="text-xs font-semibold text-foreground/85">
                           Mật khẩu
                         </FormLabel>
                         <FormControl>
                           <PasswordInput
                             {...field}
                             placeholder="Password@123"
-                            className="h-10 text-xs sm:text-sm bg-white border-slate-200 text-slate-900 rounded-xl focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                            className="h-10 text-xs sm:text-sm bg-background border-border text-foreground rounded-xl focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
                           />
                         </FormControl>
                         <FormMessage className="text-xs text-rose-500 font-medium" />
@@ -267,14 +267,14 @@ export function RegisterForm() {
                     name="confirmPassword"
                     render={({ field }) => (
                       <FormItem className="space-y-1 min-w-0">
-                        <FormLabel className="text-xs font-semibold text-slate-700">
+                        <FormLabel className="text-xs font-semibold text-foreground/85">
                           Xác nhận mật khẩu
                         </FormLabel>
                         <FormControl>
                           <PasswordInput
                             {...field}
                             placeholder="Password@123"
-                            className="h-10 text-xs sm:text-sm bg-white border-slate-200 text-slate-900 rounded-xl focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                            className="h-10 text-xs sm:text-sm bg-background border-border text-foreground rounded-xl focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
                           />
                         </FormControl>
                         <FormMessage className="text-xs text-rose-500 font-medium" />

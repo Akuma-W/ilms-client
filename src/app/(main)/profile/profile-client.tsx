@@ -66,21 +66,21 @@ export function ProfileClient({ initialUser, initialTab, initialSection }: Profi
   if (isLoading && !currentUser) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh]">
-        <Loader2 className="size-8 animate-spin text-indigo-600 mb-3" />
-        <p className="text-slate-500 text-xs sm:text-sm">Đang tải thông tin hồ sơ...</p>
+        <Loader2 className="size-8 animate-spin text-indigo-600 dark:text-indigo-400 mb-3" />
+        <p className="text-muted-foreground text-xs sm:text-sm">Đang tải thông tin hồ sơ...</p>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-800 py-6 sm:py-8 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-background text-foreground py-6 sm:py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-5xl mx-auto space-y-6">
         {/* Persistent Profile Header: Avatar, Name, Email, Role, School, Joined Date */}
         <ProfileHeader user={currentUser} mutateUser={mutateUser} />
 
         {/* Tab Navigation Hub with URL query tag sync */}
         <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full space-y-6">
-          <TabsList className="bg-white border border-slate-200 p-1 rounded-2xl shadow-xs inline-flex h-auto">
+          <TabsList className="bg-card border border-border p-1 rounded-2xl shadow-xs inline-flex h-auto">
             {/* TAB 1: Thông tin cá nhân */}
             <TabsTrigger
               value="info"

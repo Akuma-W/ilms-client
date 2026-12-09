@@ -46,4 +46,20 @@ describe('ForumCard Component Integration Tests', () => {
 
     expect(screen.getByText('Học viên ẩn danh')).toBeInTheDocument();
   });
+
+  it('should not show unanswered warning for a teacher discussion with zero comments', () => {
+    const teacherForum: Forum = {
+      ...mockForum,
+      commentCount: 0,
+      author: {
+        ...mockForum.author!,
+        role: 'teacher' as Role,
+      },
+    };
+
+    render(<ForumCard forum={teacherForum} classId="cls-1" />);
+
+    expect(screen.queryByText('Chưa có câu trả lời')).not.toBeInTheDocument();
+    expect(screen.getByText('Chưa có bình luận')).toBeInTheDocument();
+  });
 });

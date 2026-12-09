@@ -7,7 +7,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
   const { slogan } = SITE_CONFIG;
 
   return (
-    <div className="min-h-screen w-full flex flex-col justify-between bg-white selection:bg-indigo-500 selection:text-white relative overflow-hidden">
+    <div className="min-h-screen w-full flex flex-col justify-between bg-background text-foreground selection:bg-indigo-500 selection:text-white relative overflow-hidden">
       {/* Ambient Cosmic Galaxy Blobs */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
         <div className="absolute top-0 left-1/4 w-140 h-140 bg-indigo-600/15 rounded-full blur-[140px]" />
@@ -25,14 +25,14 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <span>Quay về Trang chủ</span>
         </Link>
         <div className="flex sm:hidden">
-          <Logo size="sm" variant="dark" withSlogan={false} />
+          <Logo size="sm" variant="light" withSlogan={false} />
         </div>
       </header>
 
       {/* Main Centered Auth Shell with Galaxy Border Glow */}
       <div className="relative z-10 flex-1 flex items-center justify-center p-4 sm:p-6 w-full max-w-6xl mx-auto my-auto">
         <div className="w-full p-0.5 rounded-3xl bg-linear-to-r from-blue-500/40 via-indigo-500/50 to-purple-500/40 shadow-2xl shadow-indigo-950/70">
-          <div className="w-full grid grid-cols-1 lg:grid-cols-12 rounded-3xl overflow-hidden bg-white shadow-2xl">
+          <div className="w-full grid grid-cols-1 lg:grid-cols-12 rounded-3xl overflow-hidden bg-card border border-border/60 shadow-2xl">
             {/* Left Column: Visual Galaxy Branding Panel (Desktop Only, takes 5 cols) */}
             <aside className="hidden lg:flex lg:col-span-5 flex-col justify-between p-10 relative overflow-hidden bg-linear-to-br from-slate-900 via-indigo-950 to-slate-900 text-white border-r border-indigo-900/40">
               {/* Subtle Cosmic Ring Accent */}
@@ -104,7 +104,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             </aside>
 
             {/* Right Column: Form Container (Spacious, longer, comfortable form with min-height) */}
-            <main className="lg:col-span-7 flex flex-col justify-center items-center px-6 sm:px-10 lg:px-12 py-10 sm:py-12 w-full bg-white text-slate-800 min-h-155">
+            <main className="lg:col-span-7 flex flex-col justify-center items-center px-6 sm:px-10 lg:px-12 py-10 sm:py-12 w-full bg-card text-foreground min-h-155">
               <div className="w-full max-w-lg mx-auto">{children}</div>
             </main>
           </div>

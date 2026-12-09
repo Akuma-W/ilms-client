@@ -124,10 +124,10 @@ export function ForgotPasswordClient() {
         <div className="flex justify-center lg:hidden mb-2">
           <Logo size="md" variant="light" />
         </div>
-        <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
+        <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
           Khôi phục mật khẩu
         </h1>
-        <p className="text-xs sm:text-sm text-slate-500">
+        <p className="text-xs sm:text-sm text-muted-foreground">
           {step === 'email' && 'Nhập địa chỉ email đăng ký tài khoản để nhận mã OTP'}
           {step === 'otp' && 'Nhập mã xác thực 6 số gửi đến hòm thư của bạn'}
           {step === 'password' && 'Thiết lập mật khẩu mới an toàn cho tài khoản'}
@@ -150,17 +150,17 @@ export function ForgotPasswordClient() {
                   name="email"
                   render={({ field }) => (
                     <FormItem className="space-y-1.5">
-                      <FormLabel className="text-xs font-semibold text-slate-700">
+                      <FormLabel className="text-xs font-semibold text-foreground/85">
                         Địa chỉ Email
                       </FormLabel>
                       <FormControl>
                         <div className="relative">
-                          <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-slate-400 pointer-events-none" />
+                          <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
                           <Input
                             {...field}
                             type="email"
                             placeholder="name@example.com"
-                            className="pl-10 h-11 bg-white border-slate-200 text-slate-900 placeholder:text-slate-400 rounded-xl focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                            className="pl-10 h-11 bg-background border-border text-foreground placeholder:text-muted-foreground rounded-xl focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
                           />
                         </div>
                       </FormControl>
@@ -218,8 +218,8 @@ export function ForgotPasswordClient() {
           >
             <Form {...passwordForm}>
               <form onSubmit={passwordForm.handleSubmit(onPasswordSubmit)} className="space-y-4">
-                <div className="p-3 bg-indigo-50 border border-indigo-200 rounded-xl flex items-center gap-2.5 text-xs text-indigo-700 font-medium">
-                  <Lock className="size-4 shrink-0 text-indigo-600" />
+                <div className="p-3 bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800/60 rounded-xl flex items-center gap-2.5 text-xs text-indigo-700 dark:text-indigo-300 font-medium">
+                  <Lock className="size-4 shrink-0 text-indigo-600 dark:text-indigo-400" />
                   <span>Mã OTP đã được xác thực thành công. Vui lòng nhập mật khẩu mới.</span>
                 </div>
 
@@ -228,14 +228,14 @@ export function ForgotPasswordClient() {
                   name="newPassword"
                   render={({ field }) => (
                     <FormItem className="space-y-1.5">
-                      <FormLabel className="text-xs font-semibold text-slate-700">
+                      <FormLabel className="text-xs font-semibold text-foreground/85">
                         Mật khẩu mới
                       </FormLabel>
                       <FormControl>
                         <PasswordInput
                           {...field}
                           placeholder="••••••••"
-                          className="h-11 bg-white border-slate-200 text-slate-900 rounded-xl focus:border-indigo-500"
+                          className="h-11 bg-background border-border text-foreground rounded-xl focus:border-indigo-500"
                         />
                       </FormControl>
                       <FormMessage className="text-xs text-rose-500 font-medium" />
@@ -248,14 +248,14 @@ export function ForgotPasswordClient() {
                   name="confirmPassword"
                   render={({ field }) => (
                     <FormItem className="space-y-1.5">
-                      <FormLabel className="text-xs font-semibold text-slate-700">
+                      <FormLabel className="text-xs font-semibold text-foreground/85">
                         Xác nhận mật khẩu mới
                       </FormLabel>
                       <FormControl>
                         <PasswordInput
                           {...field}
                           placeholder="••••••••"
-                          className="h-11 bg-white border-slate-200 text-slate-900 rounded-xl focus:border-indigo-500"
+                          className="h-11 bg-background border-border text-foreground rounded-xl focus:border-indigo-500"
                         />
                       </FormControl>
                       <FormMessage className="text-xs text-rose-500 font-medium" />
@@ -289,7 +289,7 @@ export function ForgotPasswordClient() {
       <div className="flex justify-center pt-2">
         <Link
           href="/login"
-          className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-indigo-600 hover:text-indigo-700 hover:underline transition-colors"
+          className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 hover:underline transition-colors"
         >
           <ArrowLeft className="size-4" />
           <span>Quay lại Đăng nhập</span>

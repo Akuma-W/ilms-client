@@ -51,19 +51,19 @@ export function MemberDetailDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md bg-white border border-slate-200 text-slate-800 rounded-3xl p-6 shadow-2xl">
+      <DialogContent className="sm:max-w-md bg-card border border-border text-card-foreground rounded-3xl p-6 shadow-2xl">
         <DialogHeader className="space-y-1 text-center sm:text-left">
-          <DialogTitle className="text-lg font-bold text-slate-900">
+          <DialogTitle className="text-lg font-bold text-foreground">
             Thông tin thành viên lớp học
           </DialogTitle>
-          <DialogDescription className="text-xs text-slate-500">
+          <DialogDescription className="text-xs text-muted-foreground">
             Dữ liệu định danh được đồng bộ trong phạm vi không gian lớp học này.
           </DialogDescription>
         </DialogHeader>
 
         {/* User Card Header */}
-        <div className="flex flex-col sm:flex-row items-center gap-4 py-4 border-y border-slate-100">
-          <Avatar className="size-16 rounded-2xl border-2 border-indigo-100 shadow-xs">
+        <div className="flex flex-col sm:flex-row items-center gap-4 py-4 border-y border-border">
+          <Avatar className="size-16 rounded-2xl border-2 border-indigo-100 dark:border-indigo-900/60 shadow-xs">
             <AvatarImage src={avatarUrl} alt={fullName} className="object-cover" />
             <AvatarFallback className="rounded-2xl bg-linear-to-br from-blue-600 to-indigo-600 text-white font-bold text-lg">
               {fullName.substring(0, 2).toUpperCase()}
@@ -71,27 +71,29 @@ export function MemberDetailDialog({
           </Avatar>
 
           <div className="space-y-1.5 text-center sm:text-left min-w-0">
-            <h4 className="text-base font-bold text-slate-900 truncate">{fullName}</h4>
+            <h4 className="text-base font-bold text-foreground truncate">{fullName}</h4>
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-1.5">
               {isHeadTeacher ? (
-                <Badge className="bg-amber-50 text-amber-700 border border-amber-200 text-xs font-bold gap-1 px-2.5 py-0.5">
+                <Badge className="bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 text-xs font-bold gap-1 px-2.5 py-0.5">
                   <Crown className="size-3 text-amber-500" />
                   <span>Giảng viên chủ nhiệm</span>
                 </Badge>
               ) : member?.role === Role.teacher || targetUser.role === Role.teacher ? (
-                <Badge className="bg-blue-50 text-blue-700 border border-blue-200 text-xs font-semibold gap-1 px-2.5 py-0.5">
+                <Badge className="bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800/60 text-xs font-semibold gap-1 px-2.5 py-0.5">
                   <ShieldCheck className="size-3" />
                   <span>Trợ giảng</span>
                 </Badge>
               ) : (
-                <Badge className="bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold gap-1 px-2.5 py-0.5">
+                <Badge className="bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/60 text-xs font-semibold gap-1 px-2.5 py-0.5">
                   <GraduationCap className="size-3" />
                   <span>Sinh viên</span>
                 </Badge>
               )}
 
               {member?.status === EnrollmentStatus.pending && (
-                <Badge className="bg-amber-100 text-amber-800 text-xs font-medium">Chờ duyệt</Badge>
+                <Badge className="bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-xs font-medium">
+                  Chờ duyệt
+                </Badge>
               )}
             </div>
           </div>
@@ -99,40 +101,40 @@ export function MemberDetailDialog({
 
         {/* Details Grid */}
         <div className="space-y-3 py-2 text-xs sm:text-sm">
-          <div className="flex items-center justify-between py-1.5 border-b border-slate-100">
-            <span className="text-slate-500 flex items-center gap-2">
-              <Mail className="size-4 text-slate-400" />
+          <div className="flex items-center justify-between py-1.5 border-b border-border">
+            <span className="text-muted-foreground flex items-center gap-2">
+              <Mail className="size-4 text-muted-foreground" />
               <span>Email liên hệ</span>
             </span>
-            <span className="font-semibold text-slate-900 font-mono select-all">{email}</span>
+            <span className="font-semibold text-foreground font-mono select-all">{email}</span>
           </div>
 
-          <div className="flex items-center justify-between py-1.5 border-b border-slate-100">
-            <span className="text-slate-500 flex items-center gap-2">
-              <IdCard className="size-4 text-slate-400" />
+          <div className="flex items-center justify-between py-1.5 border-b border-border">
+            <span className="text-muted-foreground flex items-center gap-2">
+              <IdCard className="size-4 text-muted-foreground" />
               <span>{isStudent ? 'Mã số sinh viên (MSSV)' : 'Mã giảng viên'}</span>
             </span>
-            <span className="font-semibold text-slate-900 font-mono">
+            <span className="font-semibold text-foreground font-mono">
               {identityCode || 'Chưa cập nhật'}
             </span>
           </div>
 
           {joinedDate && (
-            <div className="flex items-center justify-between py-1.5 border-b border-slate-100">
-              <span className="text-slate-500 flex items-center gap-2">
-                <Calendar className="size-4 text-slate-400" />
+            <div className="flex items-center justify-between py-1.5 border-b border-border">
+              <span className="text-muted-foreground flex items-center gap-2">
+                <Calendar className="size-4 text-muted-foreground" />
                 <span>Ngày tham gia</span>
               </span>
-              <span className="font-semibold text-slate-900">{joinedDate}</span>
+              <span className="font-semibold text-foreground">{joinedDate}</span>
             </div>
           )}
 
           <div className="flex items-center justify-between py-1.5">
-            <span className="text-slate-500 flex items-center gap-2">
-              <UserIcon className="size-4 text-slate-400" />
+            <span className="text-muted-foreground flex items-center gap-2">
+              <UserIcon className="size-4 text-muted-foreground" />
               <span>Phạm vi hiển thị</span>
             </span>
-            <span className="font-medium text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md text-xs border border-emerald-100">
+            <span className="font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 rounded-md text-xs border border-emerald-100 dark:border-emerald-800/60">
               Nội bộ lớp học
             </span>
           </div>

@@ -1,28 +1,7 @@
-/**
- * Shared date and text formatting utilities for classroom forums.
- * Ensures consistent display of full year, hours, and edit timestamps.
- */
+import { Role } from '@/types/enum';
+import type { Forum } from '@/types/forum';
 
-export function formatForumDateTime(dateString: string): string {
-  try {
-    const d = new Date(dateString);
-    if (isNaN(d.getTime())) return dateString;
-
-    return d.toLocaleDateString('vi-VN', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  } catch {
-    return dateString;
-  }
-}
-
-/**
- * Checks whether an entity has been edited after its creation.
- */
+// Checks whether an entity has been edited after its creation.
 export function isEntityEdited(createdAt: string, updatedAt?: string): boolean {
   if (!updatedAt) return false;
   try {
@@ -33,4 +12,16 @@ export function isEntityEdited(createdAt: string, updatedAt?: string): boolean {
   } catch {
     return false;
   }
+}
+
+/**
+ * Determines whether a discussion post is awaiting a reply.
+ * Excludes discussions started by teachers or administrators.
+ */
+export function isForumUnanswered(forum: Forum): boolean {
+  if (forum.author?.role === Role.teacher || forum.author?.role === Role.admin) {
+    return false;
+  }
+  const commentCount = forum.commentCount ?? forum.comments?.length ?? 0;
+  return commentCount === 0;
 }

@@ -120,21 +120,22 @@ export function OtpPinSection({
           type="button"
           onClick={onBack}
           disabled={isLoading}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-800 transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
         >
           <ArrowLeft className="size-4" />
           <span>Chỉnh sửa thông tin</span>
         </button>
-        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/60">
           <ShieldCheck className="size-3.5" />
           <span>Bảo mật</span>
         </span>
       </div>
 
       <div className="space-y-1 text-center sm:text-left">
-        <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">{title}</h3>
-        <p className="text-xs sm:text-sm text-slate-600">
-          {description} <span className="font-semibold text-indigo-600">{email}</span>
+        <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">{title}</h3>
+        <p className="text-xs sm:text-sm text-muted-foreground">
+          {description}{' '}
+          <span className="font-semibold text-indigo-600 dark:text-indigo-400">{email}</span>
         </p>
       </div>
 
@@ -154,9 +155,9 @@ export function OtpPinSection({
             onKeyDown={(e) => handleKeyDown(idx, e)}
             disabled={isLoading || countdown === 0}
             className={cn(
-              'size-11 sm:size-13 text-center text-lg sm:text-xl font-bold rounded-xl border bg-white text-slate-900 transition-all shadow-xs',
+              'size-11 sm:size-13 text-center text-lg sm:text-xl font-bold rounded-xl border bg-background text-foreground transition-all shadow-xs',
               'focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500',
-              digit ? 'border-indigo-500 bg-indigo-50/50' : 'border-slate-200',
+              digit ? 'border-indigo-500 bg-indigo-50/50 dark:bg-indigo-950/40' : 'border-border',
               countdown === 0 && 'opacity-50 cursor-not-allowed',
             )}
           />
@@ -165,14 +166,18 @@ export function OtpPinSection({
 
       {/* Expiration Timer & Resend Button */}
       <div className="flex items-center justify-between text-xs sm:text-sm pt-1">
-        <div className="text-slate-500">
+        <div className="text-muted-foreground">
           {countdown > 0 ? (
             <span>
               Hết hạn sau:{' '}
-              <strong className="text-amber-600 font-mono">{formatTime(countdown)}</strong>
+              <strong className="text-amber-600 dark:text-amber-400 font-mono">
+                {formatTime(countdown)}
+              </strong>
             </span>
           ) : (
-            <span className="text-rose-600 font-semibold">Mã OTP đã hết hiệu lực</span>
+            <span className="text-rose-600 dark:text-rose-400 font-semibold">
+              Mã OTP đã hết hiệu lực
+            </span>
           )}
         </div>
 
@@ -183,8 +188,8 @@ export function OtpPinSection({
           className={cn(
             'inline-flex items-center gap-1 font-semibold transition-colors',
             canResendAfter > 0
-              ? 'text-slate-400 cursor-not-allowed opacity-60'
-              : 'text-indigo-600 hover:text-indigo-700 hover:underline',
+              ? 'text-muted-foreground/60 cursor-not-allowed opacity-60'
+              : 'text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 hover:underline',
           )}
         >
           {isResending ? (

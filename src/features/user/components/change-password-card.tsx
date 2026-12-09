@@ -77,18 +77,18 @@ export function ChangePasswordCard() {
   };
 
   return (
-    <Card className="shadow-xs border border-slate-200/90 bg-white rounded-3xl overflow-hidden text-slate-800">
+    <Card className="shadow-xs border border-border bg-card rounded-3xl overflow-hidden text-card-foreground">
       <div className="h-1.5 w-full bg-linear-to-r from-amber-400 via-indigo-500 to-purple-600" />
 
       <CardHeader className="px-6 sm:px-8 pt-6 pb-4">
-        <div className="flex items-center gap-2 text-indigo-600 mb-1">
+        <div className="flex items-center gap-2 text-indigo-600 dark:text-indigo-400 mb-1">
           <KeyRound className="size-4.5" />
           <span className="text-xs font-bold uppercase tracking-wider">Cài đặt bảo mật</span>
         </div>
-        <CardTitle className="text-xl font-bold text-slate-900">
+        <CardTitle className="text-xl font-bold text-foreground">
           Bảo mật tài khoản & Mật khẩu
         </CardTitle>
-        <CardDescription className="text-xs sm:text-sm text-slate-500">
+        <CardDescription className="text-xs sm:text-sm text-muted-foreground">
           Quản lý cơ chế xác thực và cập nhật mật khẩu để bảo vệ không gian học tập của bạn.
         </CardDescription>
       </CardHeader>
@@ -103,15 +103,15 @@ export function ChangePasswordCard() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.2 }}
-              className="p-5 sm:p-6 rounded-2xl bg-slate-50/90 border border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-4 max-w-xl mx-auto"
+              className="p-5 sm:p-6 rounded-2xl bg-muted/50 border border-border flex flex-col sm:flex-row items-center justify-between gap-4 max-w-xl mx-auto"
             >
               <div className="flex items-center gap-3.5">
-                <div className="size-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 border border-indigo-100">
+                <div className="size-11 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 border border-indigo-100 dark:border-indigo-800/60">
                   <Lock className="size-5" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-slate-900">Mật khẩu đăng nhập</h4>
-                  <p className="text-xs text-slate-500 font-mono tracking-widest mt-0.5">
+                  <h4 className="text-sm font-bold text-foreground">Mật khẩu đăng nhập</h4>
+                  <p className="text-xs text-muted-foreground font-mono tracking-widest mt-0.5">
                     ••••••••••••
                   </p>
                 </div>
@@ -136,15 +136,15 @@ export function ChangePasswordCard() {
               className="max-w-md mx-auto pt-2"
             >
               <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="flex items-center justify-between pb-1 border-b border-slate-100">
-                  <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                <div className="flex items-center justify-between pb-1 border-b border-border">
+                  <span className="text-xs font-bold text-foreground/85 uppercase tracking-wider">
                     Nhập mật khẩu mới
                   </span>
                   <button
                     type="button"
                     onClick={handleCancel}
                     disabled={isLoading}
-                    className="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-slate-800 font-semibold cursor-pointer"
+                    className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground font-semibold cursor-pointer"
                   >
                     <ArrowLeft className="size-3.5" />
                     <span>Hủy thao tác</span>
@@ -152,34 +152,36 @@ export function ChangePasswordCard() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label className="text-xs font-semibold text-slate-700">Mật khẩu hiện tại</Label>
+                  <Label className="text-xs font-semibold text-foreground/85">
+                    Mật khẩu hiện tại
+                  </Label>
                   <PasswordInput
                     value={oldPassword}
                     onChange={(e) => setOldPassword(e.target.value)}
                     placeholder="Nhập mật khẩu đang dùng"
-                    className="bg-white border-slate-200 text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 rounded-xl h-10 text-xs sm:text-sm"
+                    className="bg-background border-border text-foreground placeholder:text-muted-foreground focus:border-indigo-500 rounded-xl h-10 text-xs sm:text-sm"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label className="text-xs font-semibold text-slate-700">Mật khẩu mới</Label>
+                  <Label className="text-xs font-semibold text-foreground/85">Mật khẩu mới</Label>
                   <PasswordInput
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     placeholder="Tối thiểu 8 ký tự, 1 hoa, 1 số, 1 ký tự đặc biệt"
-                    className="bg-white border-slate-200 text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 rounded-xl h-10 text-xs sm:text-sm"
+                    className="bg-background border-border text-foreground placeholder:text-muted-foreground focus:border-indigo-500 rounded-xl h-10 text-xs sm:text-sm"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label className="text-xs font-semibold text-slate-700">
+                  <Label className="text-xs font-semibold text-foreground/85">
                     Xác nhận mật khẩu mới
                   </Label>
                   <PasswordInput
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Nhập lại mật khẩu mới"
-                    className="bg-white border-slate-200 text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 rounded-xl h-10 text-xs sm:text-sm"
+                    className="bg-background border-border text-foreground placeholder:text-muted-foreground focus:border-indigo-500 rounded-xl h-10 text-xs sm:text-sm"
                   />
                 </div>
 
@@ -189,7 +191,7 @@ export function ChangePasswordCard() {
                     variant="outline"
                     disabled={isLoading}
                     onClick={handleCancel}
-                    className="flex-1 h-10 rounded-xl border-slate-200 text-slate-700 text-xs font-semibold"
+                    className="flex-1 h-10 rounded-xl border-border text-foreground/85 text-xs font-semibold"
                   >
                     Hủy
                   </Button>

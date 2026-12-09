@@ -78,16 +78,16 @@ export function ProfileHeader({ user, mutateUser }: ProfileHeaderProps) {
   };
 
   return (
-    <Card className="shadow-xs border border-slate-200/90 bg-white rounded-3xl overflow-hidden text-slate-800">
+    <Card className="shadow-xs border border-border bg-card rounded-3xl overflow-hidden text-card-foreground">
       {/* Decorative Top Banner */}
-      <div className="h-28 bg-linear-to-r from-sky-100 via-indigo-100 to-purple-100 relative border-b border-indigo-100/60" />
+      <div className="h-28 bg-linear-to-r from-sky-100 via-indigo-100 to-purple-100 dark:from-sky-950/70 dark:via-indigo-950/80 dark:to-purple-950/70 relative border-b border-indigo-100/60 dark:border-indigo-900/50" />
 
       <CardContent className="px-6 sm:px-8 pb-6 pt-0 relative">
         <div className="flex flex-col sm:flex-row items-center sm:items-end justify-between gap-4 -mt-14">
           {/* Avatar and Identity Info */}
           <div className="flex flex-col sm:flex-row items-center sm:items-end gap-5">
             <div className="relative group">
-              <Avatar className="size-24 sm:size-28 border-4 border-white shadow-md bg-white">
+              <Avatar className="size-24 sm:size-28 border-4 border-card shadow-md bg-card">
                 <AvatarImage
                   src={avatarPreview || user.avatar || user.avatarUrl || undefined}
                   alt={user.fullName}
@@ -126,37 +126,37 @@ export function ProfileHeader({ user, mutateUser }: ProfileHeaderProps) {
 
             <div className="text-center sm:text-left space-y-1.5">
               <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-                <h2 className="text-xl sm:text-2xl font-black text-slate-900">{user.fullName}</h2>
+                <h2 className="text-xl sm:text-2xl font-black text-foreground">{user.fullName}</h2>
                 <span
                   className={`text-[10px] px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider ${roleConfig.className}`}
                 >
                   {roleConfig.label}
                 </span>
-                <span className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-md font-medium bg-emerald-50 text-emerald-700 border border-emerald-100">
+                <span className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-md font-medium bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-100 dark:border-emerald-800/60">
                   <CheckCircle2 className="size-3" />
                   Đang hoạt động
                 </span>
               </div>
-              <p className="text-xs sm:text-sm text-slate-600 font-medium">{user.email}</p>
+              <p className="text-xs sm:text-sm text-muted-foreground font-medium">{user.email}</p>
             </div>
           </div>
 
           {/* Quick Metrics Badges */}
           <div className="flex flex-wrap items-center justify-center gap-2 pt-2 sm:pt-0">
             {user.school?.name && (
-              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs font-semibold text-slate-700">
-                <School className="size-3.5 text-slate-500" />
+              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-muted/60 border border-border text-xs font-semibold text-foreground/85">
+                <School className="size-3.5 text-muted-foreground" />
                 <span className="truncate max-w-45">
                   {user.school.shortname || user.school.name}
                 </span>
               </div>
             )}
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-100 text-xs font-bold text-indigo-700">
-              <BookOpen className="size-3.5 text-indigo-600" />
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-100 dark:border-indigo-800/60 text-xs font-bold text-indigo-700 dark:text-indigo-300">
+              <BookOpen className="size-3.5 text-indigo-600 dark:text-indigo-400" />
               <span>{classCount !== null ? `${classCount} lớp học` : '...'}</span>
             </div>
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs font-medium text-slate-600">
-              <Calendar className="size-3.5 text-slate-400" />
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-muted/60 border border-border text-xs font-medium text-muted-foreground">
+              <Calendar className="size-3.5 text-muted-foreground" />
               <span>{new Date(user.createdAt).toLocaleDateString('vi-VN')}</span>
             </div>
           </div>

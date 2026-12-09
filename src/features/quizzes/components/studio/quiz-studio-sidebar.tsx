@@ -193,7 +193,7 @@ export function QuizStudioSidebar({
                         e.stopPropagation();
                         onMoveQuestion(idx, idx - 1);
                       }}
-                      className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-20 cursor-pointer"
+                      className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 disabled:opacity-20 cursor-pointer"
                     >
                       <ArrowUp className="h-3 w-3" />
                     </button>
@@ -204,7 +204,7 @@ export function QuizStudioSidebar({
                         e.stopPropagation();
                         onMoveQuestion(idx, idx + 1);
                       }}
-                      className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-20 cursor-pointer"
+                      className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 disabled:opacity-20 cursor-pointer"
                     >
                       <ArrowDown className="h-3 w-3" />
                     </button>

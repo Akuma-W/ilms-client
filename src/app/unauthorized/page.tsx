@@ -70,7 +70,7 @@ export default function UnauthorizedPage() {
             <Button
               asChild
               variant="ghost"
-              className="rounded-xl h-11 px-4 font-semibold text-slate-700 hover:opacity-80 dark:hover:bg-white/5 gap-1.5"
+              className="rounded-xl h-11 px-4 font-semibold text-slate-700 dark:text-slate-300 hover:opacity-80 dark:hover:bg-white/5 gap-1.5"
             >
               <Link href="/login">
                 <LogIn className="size-4" />

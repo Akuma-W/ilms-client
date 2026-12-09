@@ -45,7 +45,7 @@ export function ClassCard({ classData, index, toggleStar }: ClassCardProps) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.05 }}
       whileHover={{ y: -5 }}
-      className="group relative border border-gray-200 rounded-3xl overflow-hidden flex flex-col h-full transition-all hover:shadow-lg"
+      className="group relative border border-border bg-card rounded-3xl overflow-hidden flex flex-col h-full transition-all hover:shadow-lg"
     >
       {/* Card Header / Banner */}
       <div className={cn('h-28 relative overflow-hidden bg-linear-to-br', classTheme.gradient)}>
@@ -68,12 +68,12 @@ export function ClassCard({ classData, index, toggleStar }: ClassCardProps) {
         </div>
 
         {/* Starred */}
-        <div className="absolute top-4 right-4 z-10">
+        <div className="absolute top-4 right-4 z-20">
           {classData.enrollment?.status === 'approved' && (
             <Button
               variant="ghost"
               size="icon"
-              className="size-7 rounded-lg bg-white/80 hover:bg-white/80 text-gray-900 shadow-sm"
+              className="size-7 rounded-lg bg-white/80 dark:bg-slate-900/80 hover:bg-white dark:hover:bg-slate-900 text-gray-900 dark:text-slate-100 shadow-sm"
               onClick={() => toggleStar(classData.enrollment!.id)}
             >
               <Star
@@ -87,11 +87,11 @@ export function ClassCard({ classData, index, toggleStar }: ClassCardProps) {
         </div>
 
         {/* Title */}
-        <div className="absolute bottom-4 left-6 z-10">
+        <div className="absolute bottom-4 inset-x-6 z-10">
           {(classData.subjectRef || classData.subject) && (
             <span
               className={cn(
-                'inline-flex items-center font-semibold py-1 px-2.5 text-xs text-white rounded-md shadow-xs mb-2 bg-white/40 truncate max-w-50 line-clamp-2',
+                'inline-block font-semibold py-1 px-2.5 text-xs rounded-md shadow-xs mb-2 bg-white/80 dark:bg-slate-950/65 backdrop-blur-md border border-white/40 dark:border-white/15 truncate max-w-full',
                 subjectTheme.text,
               )}
             >
@@ -100,15 +100,13 @@ export function ClassCard({ classData, index, toggleStar }: ClassCardProps) {
                 : classData.subject}
             </span>
           )}
-          <h3 className="text-lg font-bold text-white truncate max-w-55 line-clamp-2">
-            {classData.title}
-          </h3>
+          <h3 className="text-lg font-bold text-white truncate max-w-full">{classData.title}</h3>
         </div>
       </div>
 
       {/* Card Content */}
       <div className="p-5 flex-1 flex flex-col space-y-2">
-        <div className="flex items-center justify-between text-gray-500 text-[10px] font-bold uppercase tracking-widest">
+        <div className="flex items-center justify-between text-muted-foreground text-[10px] font-bold uppercase tracking-widest">
           <div className="flex items-center gap-2">
             <BookOpen className="w-3.5 h-3.5" />
             <span>{classData.courseCode}</span>
@@ -122,7 +120,7 @@ export function ClassCard({ classData, index, toggleStar }: ClassCardProps) {
         </div>
 
         {classData.description && (
-          <p className="text-xs text-gray-500 line-clamp-2 min-h-8">
+          <p className="text-xs text-muted-foreground line-clamp-2 min-h-8">
             {classData.description.length > 100
               ? `${classData.description.substring(0, 100)}...`
               : classData.description}
@@ -130,19 +128,19 @@ export function ClassCard({ classData, index, toggleStar }: ClassCardProps) {
         )}
 
         <div className="flex items-center gap-3">
-          <Avatar className="size-8 rounded-xl bg-gray-50 text-gray-900 font-bold border border-gray-200 overflow-hidden shrink-0">
+          <Avatar className="size-8 rounded-xl bg-muted text-foreground font-bold border border-border overflow-hidden shrink-0">
             <AvatarImage
               src={classData.teacher.avatar || undefined}
               alt={classData.teacher.fullName}
               className="object-cover size-full rounded-xl"
             />
-            <AvatarFallback className="rounded-xl text-xs font-semibold text-gray-700">
+            <AvatarFallback className="rounded-xl text-xs font-semibold text-foreground/80">
               {classData.teacher.fullName.charAt(0)}
             </AvatarFallback>
           </Avatar>
           <div className="flex flex-col">
-            <span className="text-xs font-bold text-gray-900">{classData.teacher.fullName}</span>
-            <span className="text-[9px] font-medium text-gray-400 uppercase tracking-widest">
+            <span className="text-xs font-bold text-foreground">{classData.teacher.fullName}</span>
+            <span className="text-[9px] font-medium text-muted-foreground uppercase tracking-widest">
               Giảng viên
             </span>
           </div>
@@ -151,8 +149,8 @@ export function ClassCard({ classData, index, toggleStar }: ClassCardProps) {
               className={cn(
                 'ml-auto flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md border',
                 classData.maxStudents && classData.totalStudents >= classData.maxStudents
-                  ? 'bg-amber-50 text-amber-700 border-amber-200'
-                  : 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                  ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800/60'
+                  : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60',
               )}
             >
               <Users className="w-3.5 h-3.5" />
