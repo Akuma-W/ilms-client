@@ -78,9 +78,13 @@ const APPEARANCE_TABS: {
 ];
 
 // Admin CMS controller orchestrating 6 colored appearance tabs paired with a Live Preview panel
-export function AppearanceClient() {
+export function AppearanceClient({ initialTab }: { initialTab?: string } = {}) {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<EditableAppearanceSection>('brand');
+  const resolvedInitialTab: EditableAppearanceSection =
+    initialTab && APPEARANCE_TABS.some((t) => t.value === initialTab)
+      ? (initialTab as EditableAppearanceSection)
+      : 'brand';
+  const [activeTab, setActiveTab] = useState<EditableAppearanceSection>(resolvedInitialTab);
   const [savingSection, setSavingSection] = useState<EditableAppearanceSection | null>(null);
   const [resettingSection, setResettingSection] = useState<EditableAppearanceSection | null>(null);
   const [draftOverrides, setDraftOverrides] = useState<Partial<SiteSettingsMap>>({});

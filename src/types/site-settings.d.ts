@@ -95,6 +95,12 @@ export interface HomeStepSetting {
   icon: string;
 }
 
+export interface HomeFeedbackHighlight {
+  enabled: boolean;
+  count: string;
+  label: string;
+}
+
 export interface HomeAboutSetting {
   badge: string;
   title: string;
@@ -102,6 +108,7 @@ export interface HomeAboutSetting {
   description: string;
   image: string;
   stats: HomeStatItem[];
+  feedbackHighlight?: HomeFeedbackHighlight;
   primaryCta: HomeCtaLink;
   secondaryCta: HomeCtaLink;
 }
@@ -124,6 +131,22 @@ export interface MapLocationItem {
   query: string;
 }
 
+export type FeedbackServiceProvider = 'web3forms' | 'formspree' | 'external_link';
+
+export interface FeedbackServiceSetting {
+  provider: FeedbackServiceProvider;
+  web3formsAccessKey?: string;
+  formspreeEndpoint?: string;
+  externalFormUrl?: string;
+  inboxEmail?: string;
+  dashboardUrl?: string;
+}
+
+export interface FeedbackMetrics {
+  recordedCount: number;
+  lastSubmittedAt: string | null;
+}
+
 export interface ContactSetting {
   phone: string;
   email: string;
@@ -132,6 +155,7 @@ export interface ContactSetting {
   defaultMapLocationId: string;
   mapLocations: MapLocationItem[];
   socialLinks: SocialLinkItem[];
+  feedbackService?: FeedbackServiceSetting;
 }
 
 export interface LegalSectionItem {

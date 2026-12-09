@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { CheckCheck, Trash2 } from 'lucide-react';
+import Link from 'next/link';
+import { CheckCheck, Settings, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -65,6 +66,17 @@ export function NotificationPopover({ onClose }: NotificationPopoverProps) {
               Xóa hết
             </Button>
           )}
+          <Button
+            variant="ghost"
+            size="icon"
+            asChild
+            className="size-7 text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
+            title="Cài đặt thông báo Email"
+          >
+            <Link href="/profile?tab=settings&section=notifications" onClick={() => onClose?.()}>
+              <Settings className="w-3.5 h-3.5" />
+            </Link>
+          </Button>
         </div>
       </div>
 

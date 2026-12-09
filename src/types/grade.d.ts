@@ -14,13 +14,25 @@ export interface DirectGradeItemConfig {
   weight: number;
 }
 
+export type CompositeGradeStrategy = 'average' | 'highest' | 'composite_weighted';
+
 export interface CompositeGradeItemConfig {
   type: 'assignment' | 'quiz';
   id: string;
+  title?: string;
+  weight?: number;
 }
 
 export interface GradeCategoryConfig {
-  strategy?: 'manual' | 'attendance_threshold' | 'composite_average' | 'progress_unified' | string;
+  strategy?:
+    | 'manual'
+    | 'attendance_threshold'
+    | 'composite_average'
+    | 'composite_weighted'
+    | 'average'
+    | 'highest'
+    | 'progress_unified'
+    | string;
   pillars?: {
     meetings?: PillarConfig;
     materials?: PillarConfig;

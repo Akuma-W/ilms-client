@@ -67,3 +67,29 @@ export interface UrgentAlertsResponse {
   items: UrgentAlertItem[];
   total: number;
 }
+
+export type EmailNotificationCategoryKey =
+  | 'classMembership'
+  | 'assignmentsAndGrades'
+  | 'deadlinesAndReminders'
+  | 'discussionsAndMessages'
+  | 'systemAnnouncements';
+
+export interface EmailNotificationCategories {
+  classMembership: boolean;
+  assignmentsAndGrades: boolean;
+  deadlinesAndReminders: boolean;
+  discussionsAndMessages: boolean;
+  systemAnnouncements: boolean;
+}
+
+export interface EmailNotificationPreferences {
+  emailEnabled: boolean;
+  categories: EmailNotificationCategories;
+  updatedAt?: string | null;
+}
+
+export interface UpdateEmailPreferencesPayload {
+  emailEnabled?: boolean;
+  categories?: Partial<EmailNotificationCategories>;
+}

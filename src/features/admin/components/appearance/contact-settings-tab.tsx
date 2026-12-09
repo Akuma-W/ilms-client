@@ -15,8 +15,10 @@ import {
 } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { SocialBrandIcon } from '@/features/site-settings/components/social-brand-icon';
+import { DEFAULT_SITE_SETTINGS } from '@/features/site-settings/utils/site-settings-defaults';
 import type { ContactSetting, MapLocationItem, SocialLinkItem } from '@/types/site-settings';
 import { AppearanceActionBar } from './appearance-action-bar';
+import { FeedbackServiceCard } from './feedback-service-card';
 
 interface ContactSettingsTabProps {
   initialValue: ContactSetting;
@@ -303,6 +305,11 @@ export function ContactSettingsTab({
             </div>
           ))}
         </div>
+
+        <FeedbackServiceCard
+          value={form.feedbackService ?? DEFAULT_SITE_SETTINGS.contact.feedbackService!}
+          onChange={(feedbackService) => commit({ ...form, feedbackService })}
+        />
 
         <AppearanceActionBar
           previewHref="/contact"

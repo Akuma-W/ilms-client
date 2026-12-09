@@ -5,6 +5,7 @@ import { Layers, ChevronDown, ChevronUp, Settings } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import type { GradeCategory } from '@/types/grade';
+import { getCompositeStrategyLabel } from '../utils/grade-strategy.utils';
 
 interface GradeStructureRibbonProps {
   categories: GradeCategory[];
@@ -64,7 +65,7 @@ export function GradeStructureRibbon({
     }
     if (cat.sourceType === 'assignment' || cat.sourceType === 'quiz') {
       const config = cat.config as { strategy?: string; items?: unknown[] } | null;
-      const strategyLabel = config?.strategy === 'highest' ? 'Điểm cao nhất' : 'Trung bình cộng';
+      const strategyLabel = getCompositeStrategyLabel(config?.strategy);
       const itemCount = config?.items?.length || 0;
       return itemCount > 0
         ? `Tự động nạp từ ${itemCount} bài tập & quiz (${strategyLabel}).`

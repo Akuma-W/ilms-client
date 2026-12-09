@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRight, BookOpen, Sparkles, Users } from 'lucide-react';
+import { ArrowRight, BookOpen, MessageSquareHeart, Sparkles, Users } from 'lucide-react';
 import { ContactSection } from '@/components/common/contact-section';
 import { BannerCarousel } from '@/components/home/banner-carousel';
 import { Button } from '@/components/ui/button';
@@ -113,7 +113,14 @@ export default async function Home() {
               </h2>
               <p className="text-muted-foreground leading-relaxed text-base">{about.description}</p>
 
-              <div className="grid grid-cols-2 gap-4 pt-2">
+              <div
+                className={cn(
+                  'grid gap-4 pt-2',
+                  about.stats.length + (about.feedbackHighlight?.enabled ? 1 : 0) >= 3
+                    ? 'grid-cols-2 sm:grid-cols-3'
+                    : 'grid-cols-2',
+                )}
+              >
                 {about.stats.map((stat, index) => {
                   const StatIcon = index % 2 === 0 ? Users : BookOpen;
                   const statColor =
@@ -135,6 +142,19 @@ export default async function Home() {
                     </div>
                   );
                 })}
+                {about.feedbackHighlight?.enabled && (
+                  <div className="p-4 rounded-xl bg-emerald-500/5 border border-emerald-500/25">
+                    <div className="flex items-center gap-2 mb-1 text-emerald-600 dark:text-emerald-400">
+                      <MessageSquareHeart className="size-4" />
+                      <span className="text-xl sm:text-2xl font-black text-foreground">
+                        {about.feedbackHighlight.count}
+                      </span>
+                    </div>
+                    <div className="text-xs sm:text-sm text-muted-foreground font-medium">
+                      {about.feedbackHighlight.label}
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div className="flex flex-wrap items-center gap-3 pt-2">

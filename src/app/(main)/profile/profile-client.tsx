@@ -1,19 +1,61 @@
 'use client';
 
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import type { User } from '@/types/user';
 import { useCurrentUser } from '@/features/user/hooks/use-current-user';
 import { ProfileHeader } from '@/features/user/components/profile-header';
 import { ProfileInfoCard } from '@/features/user/components/profile-info-card';
-import { ChangePasswordCard } from '@/features/user/components/change-password-card';
 import { LearningProgressTab } from '@/features/user/components/learning-progress-tab';
+import {
+  ProfileSettingsTab,
+  type ProfileSettingsSection,
+} from '@/features/user/components/profile-settings-tab';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Award, BookOpen, KeyRound, Loader2, User as UserIcon } from 'lucide-react';
 
+type ProfileTabKey = 'info' | 'classes' | 'settings';
+
 interface ProfileClientProps {
   initialUser: User;
+  initialTab?: string;
+  initialSection?: string;
 }
 
-export function ProfileClient({ initialUser }: ProfileClientProps) {
+function resolveProfileTab(raw?: string): ProfileTabKey {
+  if (raw === 'settings' || raw === 'classes' || raw === 'info') {
+    return raw;
+  }
+  return 'info';
+}
+
+export function ProfileClient({ initialUser, initialTab, initialSection }: ProfileClientProps) {
+  const router = useRouter();
+  const [tabState, setTabState] = useState<{
+    syncedProp?: string;
+    value: ProfileTabKey;
+  }>(() => ({
+    syncedProp: initialTab,
+    value: resolveProfileTab(initialTab),
+  }));
+
+  const activeTab =
+    tabState.syncedProp !== initialTab ? resolveProfileTab(initialTab) : tabState.value;
+
+  const handleTabChange = (nextTabRaw: string) => {
+    const nextTab = resolveProfileTab(nextTabRaw);
+    setTabState({ syncedProp: initialTab, value: nextTab });
+    const query =
+      nextTab === 'settings' && initialSection
+        ? `/profile?tab=settings&section=${encodeURIComponent(initialSection)}`
+        : `/profile?tab=${nextTab}`;
+    router.replace(query, { scroll: false });
+  };
+
+  const handleSettingsSectionChange = (section: ProfileSettingsSection) => {
+    router.replace(`/profile?tab=settings&section=${section}`, { scroll: false });
+  };
+
   const { user, isLoading, mutateUser } = useCurrentUser({
     initialUser,
   });
@@ -36,8 +78,8 @@ export function ProfileClient({ initialUser }: ProfileClientProps) {
         {/* Persistent Profile Header: Avatar, Name, Email, Role, School, Joined Date */}
         <ProfileHeader user={currentUser} mutateUser={mutateUser} />
 
-        {/* Tab Navigation Hub in requested order: 1. Thông tin cá nhân, 2. Tiến độ / Quản lý lớp, 3. Cài đặt */}
-        <Tabs defaultValue="info" className="w-full space-y-6">
+        {/* Tab Navigation Hub with URL query tag sync */}
+        <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full space-y-6">
           <TabsList className="bg-white border border-slate-200 p-1 rounded-2xl shadow-xs inline-flex h-auto">
             {/* TAB 1: Thông tin cá nhân */}
             <TabsTrigger
@@ -77,9 +119,12 @@ export function ProfileClient({ initialUser }: ProfileClientProps) {
             <LearningProgressTab user={currentUser} />
           </TabsContent>
 
-          {/* TAB 3: SETTINGS (PASSWORD SECURITY) */}
+          {/* TAB 3: SETTINGS SIDEBAR (NOTIFICATIONS & PASSWORD) */}
           <TabsContent value="settings" className="space-y-4 focus-visible:outline-hidden">
-            <ChangePasswordCard />
+            <ProfileSettingsTab
+              initialSection={initialSection}
+              onSectionChange={handleSettingsSectionChange}
+            />
           </TabsContent>
         </Tabs>
       </div>

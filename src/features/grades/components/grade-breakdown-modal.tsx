@@ -12,6 +12,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { gradebookService } from '../services/gradebook.service';
 import type { GradeCategoryBreakdown } from '@/types/grade';
+import { getCompositeStrategyLabel } from '../utils/grade-strategy.utils';
 import { cn } from '@/lib/utils';
 
 interface GradeBreakdownModalProps {
@@ -81,10 +82,8 @@ export function GradeBreakdownModal({
                 <span className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">
                   Chiến lược tính toán
                 </span>
-                <p className="text-xs font-medium text-foreground capitalize mt-0.5">
-                  {data.strategy === 'manual'
-                    ? 'Nhập tay bởi Giảng viên'
-                    : data.strategy.replace('_', ' ')}
+                <p className="text-xs font-medium text-foreground mt-0.5">
+                  {getCompositeStrategyLabel(data.strategy)}
                 </p>
               </div>
 

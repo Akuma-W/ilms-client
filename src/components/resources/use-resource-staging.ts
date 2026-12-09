@@ -2,10 +2,7 @@
 
 import { useState, useCallback } from 'react';
 import { estimateFileReadingDuration } from '@/features/upload/utils/file-duration.utils';
-import {
-  getBaseFileName,
-  inferMaterialTypeFromFileName,
-} from '@/features/upload/utils/file.utils';
+import { getBaseFileName, inferMaterialTypeFromFileName } from '@/features/upload/utils/file.utils';
 import type { FileType } from '@/types/enum';
 import type { StagedMaterialItem } from '@/types/material';
 import { formatFileSize } from '@/lib/formatters';

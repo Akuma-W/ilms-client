@@ -7,6 +7,7 @@ import { AdminKpiCards } from '@/features/admin/components/dashboard/admin-kpi-c
 import { AdminGrowthChart } from '@/features/admin/components/dashboard/admin-growth-chart';
 import { AdminTopSchoolsCard } from '@/features/admin/components/dashboard/admin-top-schools-card';
 import { AdminRecentActivitiesCard } from '@/features/admin/components/dashboard/admin-recent-activities-card';
+import { AdminFeedbackShortcutCard } from '@/features/admin/components/dashboard/admin-feedback-shortcut-card';
 
 export function AdminDashboardClient() {
   const {
@@ -60,6 +61,9 @@ export function AdminDashboardClient() {
         <AdminTopSchoolsCard schools={topSchools} isLoading={isTopSchoolsLoading} />
         <AdminRecentActivitiesCard activities={recentActivities} isLoading={isActivitiesLoading} />
       </div>
+
+      {/* External Feedback Reception Shortcut & Home Stat Sync */}
+      <AdminFeedbackShortcutCard />
     </div>
   );
 }

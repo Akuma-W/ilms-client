@@ -199,6 +199,11 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsMap = {
         { value: '10k+', label: 'Học sinh & Giảng viên tin dùng' },
         { value: '500+', label: 'Lớp học & Khóa học đa dạng' },
       ],
+      feedbackHighlight: {
+        enabled: false,
+        count: '0',
+        label: 'Phản hồi từ người học',
+      },
       primaryCta: { label: 'Khám phá lớp học', href: '/classes' },
       secondaryCta: { label: 'Liên hệ hỗ trợ', href: '/contact' },
     },
@@ -227,6 +232,14 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsMap = {
       { platform: 'github', label: 'GitHub', href: 'https://www.github.com', enabled: true },
       { platform: 'youtube', label: 'YouTube', href: 'https://www.youtube.com', enabled: true },
     ],
+    feedbackService: {
+      provider: 'web3forms',
+      web3formsAccessKey: '',
+      formspreeEndpoint: '',
+      externalFormUrl: '',
+      inboxEmail: 'keiverse41@gmail.com',
+      dashboardUrl: 'https://web3forms.com',
+    },
   },
   terms: {
     badge: 'Pháp lý & Quy chế',
@@ -358,11 +371,19 @@ export function mergeSiteSettings(remote?: Partial<SiteSettingsMap> | null): Sit
       about: {
         ...DEFAULT_SITE_SETTINGS.home.about,
         ...(remote.home?.about || {}),
+        feedbackHighlight: {
+          ...DEFAULT_SITE_SETTINGS.home.about.feedbackHighlight!,
+          ...(remote.home?.about?.feedbackHighlight || {}),
+        },
       },
     },
     contact: {
       ...DEFAULT_SITE_SETTINGS.contact,
       ...(remote.contact || {}),
+      feedbackService: {
+        ...DEFAULT_SITE_SETTINGS.contact.feedbackService!,
+        ...(remote.contact?.feedbackService || {}),
+      },
       mapLocations: remote.contact?.mapLocations?.length
         ? remote.contact.mapLocations
         : DEFAULT_SITE_SETTINGS.contact.mapLocations,
@@ -399,4 +420,12 @@ export function resolveCmsImageUrl(src?: string | null, fallback = '/images/logo
     return trimmed;
   }
   return resolveStorageUrl(trimmed) || fallback;
+}
+
+// Increments the numeric prefix in a formatted feedback stat string like "48+" -> "49+"
+export function incrementFeedbackCountText(raw: string): string {
+  const match = /^(\d+)(.*)$/.exec(raw.trim());
+  if (!match) return '1';
+  const nextNum = parseInt(match[1], 10) + 1;
+  return `${nextNum}${match[2]}`;
 }

@@ -58,13 +58,13 @@ export function AdminTopSchoolsCard({ schools, isLoading }: AdminTopSchoolsCardP
         </Link>
       </CardHeader>
 
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-4 max-h-85 overflow-y-auto pr-2">
         {schools.length === 0 ? (
           <div className="py-8 text-center text-xs text-slate-500">
             Chưa có dữ liệu thống kê trường học
           </div>
         ) : (
-          schools.slice(0, 5).map((school, index) => {
+          schools.slice(0, 10).map((school, index) => {
             const score =
               school.activityScore || school.totalClasses * 10 + school.totalStudents * 2;
             const progress = Math.round((score / maxScore) * 100);

@@ -50,14 +50,14 @@ export function AdminRecentActivitiesCard({
         </CardDescription>
       </CardHeader>
 
-      <CardContent>
+      <CardContent className="max-h-85 overflow-y-auto pr-2">
         {activities.length === 0 ? (
           <div className="py-8 text-center text-xs text-slate-500">
             Chưa có sự kiện nào được ghi nhận
           </div>
         ) : (
           <div className="space-y-3">
-            {activities.slice(0, 8).map((act) => {
+            {activities.slice(0, 15).map((act) => {
               const { icon: EventIcon, colorClass } = getActivityIconConfig(act.type);
               const timeFormatted = formatDateTimeVi(act.createdAt, '-');
 

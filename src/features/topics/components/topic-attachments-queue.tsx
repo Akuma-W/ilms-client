@@ -3,10 +3,7 @@
 import { Paperclip } from 'lucide-react';
 import { ResourceDropzone, ResourceLinkInput, ResourceQueueRow } from '@/components/resources';
 import { estimateFileReadingDuration } from '@/features/upload/utils/file-duration.utils';
-import {
-  inferMaterialTypeFromFileName,
-  getBaseFileName,
-} from '@/features/upload/utils/file.utils';
+import { inferMaterialTypeFromFileName, getBaseFileName } from '@/features/upload/utils/file.utils';
 import type { StagedMaterialItem } from '@/types/material';
 import { formatFileSize } from '@/lib/formatters';
 

@@ -9,12 +9,16 @@ export const metadata: Metadata = {
   description: 'Quản lý thông tin tài khoản và bảo mật cá nhân trên hệ thống KEIVerse.',
 };
 
-export default async function ProfilePage() {
-  const user = await userServerService.getMe();
+export default async function ProfilePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string; section?: string }>;
+}) {
+  const [user, { tab, section }] = await Promise.all([userServerService.getMe(), searchParams]);
 
   if (!user) {
     redirect('/login');
   }
 
-  return <ProfileClient initialUser={user} />;
+  return <ProfileClient initialUser={user} initialTab={tab} initialSection={section} />;
 }

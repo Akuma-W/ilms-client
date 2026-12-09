@@ -11,10 +11,17 @@ import type { QuizClassItem } from '@/types/quiz';
 interface SyncGradesItemPickerProps {
   assignments: Assignment[];
   quizzes: QuizClassItem[];
-  selectedItems: Array<{ id: string; type: 'assignment' | 'quiz'; title?: string }>;
+  selectedItems: Array<{
+    id: string;
+    type: 'assignment' | 'quiz';
+    title?: string;
+    weight?: number;
+  }>;
   onToggleItem: (id: string, type: 'assignment' | 'quiz', title?: string) => void;
   onSelectAll: () => void;
   onDeselectAll: () => void;
+  showWeights?: boolean;
+  onWeightChange?: (id: string, weight: number) => void;
 }
 
 export function SyncGradesItemPicker({
@@ -24,10 +31,14 @@ export function SyncGradesItemPicker({
   onToggleItem,
   onSelectAll,
   onDeselectAll,
+  showWeights = false,
+  onWeightChange,
 }: SyncGradesItemPickerProps) {
   const [tab, setTab] = useState<'all' | 'assignment' | 'quiz'>('all');
   const [search, setSearch] = useState('');
 
+  const getSelectedWeight = (id: string) =>
+    selectedItems.find((item) => item.id === id)?.weight ?? 1;
   const isAssignSelected = (id: string) => selectedItems.some((item) => item.id === id);
   const isQuizSelected = (q: QuizClassItem) =>
     selectedItems.some((item) => item.id === q.publicationId || item.id === q.id);
@@ -140,9 +151,30 @@ export function SyncGradesItemPicker({
                       )}
                       <span className="truncate text-foreground font-medium">{a.title}</span>
                     </div>
-                    <Badge variant="outline" className="text-[10px] shrink-0 font-mono">
-                      {a.maxScore || 10} điểm
-                    </Badge>
+                    <div className="flex items-center gap-2 shrink-0">
+                      {showWeights && checked && onWeightChange && (
+                        <div
+                          className="flex items-center gap-1"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <span className="text-[10px] text-muted-foreground font-medium">HS:</span>
+                          <Input
+                            type="number"
+                            min={0.1}
+                            step={0.5}
+                            value={getSelectedWeight(a.id)}
+                            onChange={(e) =>
+                              onWeightChange(a.id, Math.max(0.1, parseFloat(e.target.value) || 1))
+                            }
+                            className="h-6 w-14 text-center text-[11px] font-semibold px-1 rounded-md"
+                            aria-label={`Hệ số ${a.title}`}
+                          />
+                        </div>
+                      )}
+                      <Badge variant="outline" className="text-[10px] shrink-0 font-mono">
+                        {a.maxScore || 10} điểm
+                      </Badge>
+                    </div>
                   </div>
                 );
               })
@@ -179,9 +211,30 @@ export function SyncGradesItemPicker({
                       )}
                       <span className="truncate text-foreground font-medium">{q.title}</span>
                     </div>
-                    <Badge variant="outline" className="text-[10px] shrink-0 font-mono">
-                      {q.questionCount || 0} câu
-                    </Badge>
+                    <div className="flex items-center gap-2 shrink-0">
+                      {showWeights && checked && onWeightChange && (
+                        <div
+                          className="flex items-center gap-1"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <span className="text-[10px] text-muted-foreground font-medium">HS:</span>
+                          <Input
+                            type="number"
+                            min={0.1}
+                            step={0.5}
+                            value={getSelectedWeight(quizId)}
+                            onChange={(e) =>
+                              onWeightChange(quizId, Math.max(0.1, parseFloat(e.target.value) || 1))
+                            }
+                            className="h-6 w-14 text-center text-[11px] font-semibold px-1 rounded-md"
+                            aria-label={`Hệ số ${q.title}`}
+                          />
+                        </div>
+                      )}
+                      <Badge variant="outline" className="text-[10px] shrink-0 font-mono">
+                        {q.questionCount || 0} câu
+                      </Badge>
+                    </div>
                   </div>
                 );
               })

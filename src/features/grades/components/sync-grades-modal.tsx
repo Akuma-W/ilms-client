@@ -20,7 +20,16 @@ import { assignmentsService } from '@/features/assignments/services/assignments.
 import { quizPublicationsService } from '@/features/quizzes/services/quiz-publications.service';
 import { SyncGradesItemPicker } from './sync-grades-item-picker';
 import { SyncGradesStrategySelector } from './sync-grades-strategy-selector';
-import type { GradeCategory } from '@/types/grade';
+import {
+  buildNormalizedCompositeItems,
+  getCompositeStrategyLabel,
+  resolveCompositeStrategy,
+} from '../utils/grade-strategy.utils';
+import type {
+  CompositeGradeItemConfig,
+  CompositeGradeStrategy,
+  GradeCategory,
+} from '@/types/grade';
 import type { Assignment } from '@/types/assignment';
 import type { QuizClassItem } from '@/types/quiz';
 
@@ -53,11 +62,8 @@ export function SyncGradesModal({
   const [quizzes, setQuizzes] = useState<QuizClassItem[]>([]);
 
   // Selection state
-  const [selectedItems, setSelectedItems] = useState<
-    Array<{ id: string; type: 'assignment' | 'quiz'; title?: string }>
-  >([]);
-  const [strategy, setStrategy] = useState<'average' | 'highest' | 'threshold'>('average');
-  const [thresholdCount, setThresholdCount] = useState<number>(1);
+  const [selectedItems, setSelectedItems] = useState<CompositeGradeItemConfig[]>([]);
+  const [strategy, setStrategy] = useState<CompositeGradeStrategy>('average');
   const [preserveOverrides, setPreserveOverrides] = useState<boolean>(false);
 
   useEffect(() => {
@@ -90,27 +96,19 @@ export function SyncGradesModal({
       if (cat) {
         const config =
           (cat.config as {
-            items?: Array<{ id: string; type: 'assignment' | 'quiz'; title?: string }>;
-            strategy?: 'average' | 'highest' | 'threshold';
-            thresholdCount?: number;
+            items?: CompositeGradeItemConfig[];
+            strategy?: string;
           }) || {};
 
         if (config.items && config.items.length > 0) {
-          setSelectedItems(config.items);
+          setSelectedItems(config.items.map((item) => ({ ...item, weight: item.weight ?? 1 })));
         } else if (cat.sourceId) {
           const type = cat.sourceType === 'quiz' ? 'quiz' : 'assignment';
-          setSelectedItems([{ id: cat.sourceId, type }]);
+          setSelectedItems([{ id: cat.sourceId, type, weight: 1 }]);
         } else {
           setSelectedItems([]);
         }
-        setStrategy(
-          config.strategy === 'highest'
-            ? 'highest'
-            : config.strategy === 'threshold'
-              ? 'threshold'
-              : 'average',
-        );
-        setThresholdCount(config.thresholdCount || config.items?.length || 1);
+        setStrategy(resolveCompositeStrategy(config.strategy));
       }
     }
   }, [selectedCategoryId, categories]);
@@ -121,8 +119,12 @@ export function SyncGradesModal({
       if (exists) {
         return prev.filter((item) => item.id !== id);
       }
-      return [...prev, { id, type, title }];
+      return [...prev, { id, type, title, weight: 1 }];
     });
+  };
+
+  const handleWeightChange = (id: string, weight: number) => {
+    setSelectedItems((prev) => prev.map((item) => (item.id === id ? { ...item, weight } : item)));
   };
 
   const handleSelectAll = () => {
@@ -130,11 +132,13 @@ export function SyncGradesModal({
       id: a.id,
       type: 'assignment' as const,
       title: a.title,
+      weight: 1,
     }));
     const allQuizzes = quizzes.map((q) => ({
       id: q.publicationId || q.id,
       type: 'quiz' as const,
       title: q.title,
+      weight: 1,
     }));
     setSelectedItems([...allAssignments, ...allQuizzes]);
   };
@@ -157,13 +161,14 @@ export function SyncGradesModal({
           ? 'quiz'
           : 'assignment';
 
+      const normalizedItems = buildNormalizedCompositeItems(selectedItems, strategy);
+
       await gradeCategoriesService.updateCategory(classId, targetCat.id, {
         sourceType: primaryType,
-        sourceId: selectedItems.length === 1 ? selectedItems[0].id : undefined,
+        sourceId: normalizedItems.length === 1 ? normalizedItems[0].id : undefined,
         config: {
-          items: selectedItems,
+          items: normalizedItems,
           strategy,
-          ...(strategy === 'threshold' && { thresholdCount }),
         },
       });
 
@@ -172,12 +177,7 @@ export function SyncGradesModal({
         preserveOverrides,
       });
 
-      const strategyLabel =
-        strategy === 'highest'
-          ? 'lấy điểm cao nhất'
-          : strategy === 'threshold'
-            ? `đạt ngưỡng (${thresholdCount} bài)`
-            : 'trung bình cộng';
+      const strategyLabel = getCompositeStrategyLabel(strategy).toLowerCase();
 
       toast.success(res.message || 'Đồng bộ điểm thành công!', {
         description: `Đã tính điểm ${strategyLabel} từ ${selectedItems.length} bài.`,
@@ -271,14 +271,14 @@ export function SyncGradesModal({
                 onToggleItem={toggleItem}
                 onSelectAll={handleSelectAll}
                 onDeselectAll={handleDeselectAll}
+                showWeights={strategy === 'composite_weighted'}
+                onWeightChange={handleWeightChange}
               />
 
               {/* Strategy Selector */}
               <SyncGradesStrategySelector
                 strategy={strategy}
                 setStrategy={setStrategy}
-                thresholdCount={thresholdCount}
-                setThresholdCount={setThresholdCount}
                 itemCount={selectedItems.length}
               />
 

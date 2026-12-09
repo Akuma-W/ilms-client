@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowRight, BookOpen, Sparkles, Users } from 'lucide-react';
+import { ArrowRight, BookOpen, MessageSquareHeart, Sparkles, Users } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { CmsImage } from '@/features/site-settings/components/cms-image';
 import { HOME_ICON_MAP } from '@/features/site-settings/utils/site-settings-defaults';
@@ -101,6 +101,17 @@ export function HomePreviewSection({ home, darkPreview }: HomePreviewSectionProp
               </div>
             );
           })}
+          {about.feedbackHighlight?.enabled && (
+            <div className={cn('p-2.5 rounded-lg border space-y-0.5', cardInnerClass)}>
+              <div className="flex items-center gap-1.5 text-emerald-500 dark:text-emerald-400">
+                <MessageSquareHeart className="size-3.5 shrink-0" />
+                <span className="text-sm font-black text-current">
+                  {about.feedbackHighlight.count}
+                </span>
+              </div>
+              <p className="text-xs opacity-75">{about.feedbackHighlight.label}</p>
+            </div>
+          )}
         </div>
 
         <div className="flex flex-wrap gap-2 pt-1">

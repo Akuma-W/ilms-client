@@ -1,9 +1,11 @@
 import { clientApiClient } from '@/lib/api/client-api-client';
 import type {
+  EmailNotificationPreferences,
   NotificationItemType,
   NotificationListResponse,
   NotificationQuery,
   UnreadCountResponse,
+  UpdateEmailPreferencesPayload,
   UrgentAlertItem,
   UrgentAlertsResponse,
 } from '@/types/notification';
@@ -91,5 +93,28 @@ export const notificationService = {
       items,
       total: payload?.total ?? items.length,
     };
+  },
+
+  // Fetches email notification preferences for the authenticated user
+  async getEmailPreferences(): Promise<EmailNotificationPreferences> {
+    const res = await clientApiClient<EmailNotificationPreferences>('/notifications/preferences');
+    if (res.success === false || !res.data) {
+      throw new Error(res.message || 'Không thể tải cài đặt thông báo Email');
+    }
+    return res.data;
+  },
+
+  // Updates email notification preferences for the authenticated user
+  async updateEmailPreferences(
+    payload: UpdateEmailPreferencesPayload,
+  ): Promise<EmailNotificationPreferences> {
+    const res = await clientApiClient<EmailNotificationPreferences>('/notifications/preferences', {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    });
+    if (res.success === false || !res.data) {
+      throw new Error(res.message || 'Không thể cập nhật cài đặt thông báo Email');
+    }
+    return res.data;
   },
 };

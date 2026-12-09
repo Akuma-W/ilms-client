@@ -11,10 +11,7 @@ import {
   Eye,
   Download,
 } from 'lucide-react';
-import {
-  getCleanDisplayName,
-  resolveStorageUrl,
-} from '@/features/upload/utils/file.utils';
+import { getCleanDisplayName, resolveStorageUrl } from '@/features/upload/utils/file.utils';
 import { Button } from '@/components/ui/button';
 import { AssignmentFilePreviewModal } from './assignment-file-preview-modal';
 import { FileType } from '@/types/enum';

@@ -5,6 +5,11 @@ export const metadata: Metadata = {
   title: 'Quản lý Giao diện & CMS | Admin',
 };
 
-export default function AdminAppearancePage() {
-  return <AppearanceClient />;
+export default async function AdminAppearancePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string }>;
+}) {
+  const { tab } = await searchParams;
+  return <AppearanceClient initialTab={tab} />;
 }

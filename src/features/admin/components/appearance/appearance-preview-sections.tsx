@@ -193,6 +193,12 @@ export function ContactPreviewSection({
         <p>
           <strong>Giờ làm việc:</strong> {contact.workingTime}
         </p>
+        {contact.feedbackService && (
+          <p>
+            <strong>Kênh nhận Feedback:</strong> {contact.feedbackService.provider}
+            {contact.feedbackService.inboxEmail ? ` (${contact.feedbackService.inboxEmail})` : ''}
+          </p>
+        )}
       </div>
 
       <div className="space-y-1.5">

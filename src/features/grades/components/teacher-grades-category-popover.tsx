@@ -8,6 +8,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { assignmentsService } from '@/features/assignments/services/assignments.service';
 import { quizPublicationsService } from '@/features/quizzes/services/quiz-publications.service';
 import type { GradeCategory } from '@/types/grade';
+import { getCompositeStrategyLabel } from '../utils/grade-strategy.utils';
 
 interface TeacherGradesCategoryPopoverProps {
   cat: GradeCategory;
@@ -177,11 +178,9 @@ export function TeacherGradesCategoryPopover({
               const cfg =
                 (cat.config as {
                   strategy?: string;
-                  thresholdCount?: number;
-                  items?: Array<{ id: string; type: string; title?: string }>;
+                  items?: Array<{ id: string; type: string; title?: string; weight?: number }>;
                 }) || {};
-              const isHighest = cfg.strategy === 'highest';
-              const isThreshold = cfg.strategy === 'threshold';
+              const isWeighted = cfg.strategy === 'composite_weighted';
               const items =
                 cfg.items || (cat.sourceId ? [{ id: cat.sourceId, type: cat.sourceType }] : []);
               const itemCount = items.length;
@@ -190,21 +189,9 @@ export function TeacherGradesCategoryPopover({
                   <div className="flex items-center justify-between">
                     <span className="text-muted-foreground">Chiến lược tính:</span>
                     <span className="font-semibold text-primary">
-                      {isHighest
-                        ? 'Lấy điểm cao nhất'
-                        : isThreshold
-                          ? 'Đạt ngưỡng số bài'
-                          : 'Trung bình cộng'}
+                      {getCompositeStrategyLabel(cfg.strategy)}
                     </span>
                   </div>
-                  {isThreshold && (
-                    <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground">Ngưỡng đạt đủ điểm:</span>
-                      <span className="font-semibold text-amber-600 dark:text-amber-400">
-                        {cfg.thresholdCount || itemCount} / {itemCount} bài
-                      </span>
-                    </div>
-                  )}
                   <div className="flex items-center justify-between">
                     <span className="text-muted-foreground">Số bài liên kết:</span>
                     <span className="font-semibold text-foreground">
@@ -229,21 +216,28 @@ export function TeacherGradesCategoryPopover({
                           return (
                             <div
                               key={i.id || idx}
-                              className="flex items-center gap-1.5 text-[10px] text-foreground truncate"
+                              className="flex items-center justify-between gap-1.5 text-[10px] text-foreground"
                             >
-                              <Badge
-                                variant="secondary"
-                                className={`text-[9px] px-1 py-0 font-medium ${
-                                  i.type === 'quiz'
-                                    ? 'bg-purple-500/10 text-purple-600'
-                                    : 'bg-blue-500/10 text-blue-600'
-                                }`}
-                              >
-                                {i.type === 'quiz' ? 'Quiz' : 'Bài tập'}
-                              </Badge>
-                              <span className="truncate" title={resolvedTitle}>
-                                {resolvedTitle}
-                              </span>
+                              <div className="flex items-center gap-1.5 min-w-0">
+                                <Badge
+                                  variant="secondary"
+                                  className={`text-[9px] px-1 py-0 font-medium shrink-0 ${
+                                    i.type === 'quiz'
+                                      ? 'bg-purple-500/10 text-purple-600'
+                                      : 'bg-blue-500/10 text-blue-600'
+                                  }`}
+                                >
+                                  {i.type === 'quiz' ? 'Quiz' : 'Bài tập'}
+                                </Badge>
+                                <span className="truncate" title={resolvedTitle}>
+                                  {resolvedTitle}
+                                </span>
+                              </div>
+                              {isWeighted && (
+                                <span className="text-[10px] font-mono font-semibold text-indigo-600 dark:text-indigo-400 shrink-0">
+                                  ×{i.weight ?? 1}
+                                </span>
+                              )}
                             </div>
                           );
                         })}
